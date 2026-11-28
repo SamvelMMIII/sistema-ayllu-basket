@@ -31,3 +31,33 @@ class Jugador(models.Model):
 
     def __str__(self):
         return f"{self.nombre_completo} - {self.rut_jugador}"
+
+
+class SolicitudInscripcion(models.Model):
+    class Estado(models.TextChoices):
+        PENDIENTE = "pendiente", "Pendiente"
+        APROBADA = "aprobada", "Aprobada"
+        RECHAZADA = "rechazada", "Rechazada"
+
+    nombre_jugador = models.CharField(max_length=150)
+    rut_jugador = models.CharField(max_length=15)
+    fecha_nacimiento = models.DateField()
+    correo_contacto = models.EmailField()
+    nombre_apoderado = models.CharField(max_length=150, blank=True)
+    rut_apoderado = models.CharField(max_length=15, blank=True)
+    telefono_apoderado = models.CharField(max_length=20, blank=True)
+    estado = models.CharField(
+        max_length=10,
+        choices=Estado.choices,
+        default=Estado.PENDIENTE,
+    )
+    fecha_solicitud = models.DateTimeField(auto_now_add=True)
+    motivo_rechazo = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-fecha_solicitud"]
+        verbose_name = "solicitud de inscripción"
+        verbose_name_plural = "solicitudes de inscripción"
+
+    def __str__(self):
+        return f"{self.nombre_jugador} ({self.get_estado_display()})"

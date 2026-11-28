@@ -1,0 +1,99 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Solicitud de inscripción | Ayllu Basket</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/estilos.css' %}">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/acceso.css' %}">
+  </head>
+
+
+  <body class="auth-page">
+    <main class="auth-card">
+      <section class="auth-brand">
+        <a class="brand" href="{% url 'cuentas:login' %}">
+          <img src="{% static 'gestion/recursos/img/ayllu-basket-logo.jpg' %}" alt="">
+          <span>AYLLU <b>BASKET</b></span>
+        </a>
+
+
+        <div class="auth-brand-copy">
+          <span class="auth-mark"><i class="bi bi-person-plus"></i></span>
+          <h1>Inscripción de jugadores</h1>
+          <p>Club de Básquetbol Ayllu Basket</p>
+        </div>
+
+        <div class="auth-brand-mark"><small>Solicitud sujeta a revisión</small></div>
+      </section>
+      <section class="auth-panel">
+        <h2>Solicitar inscripción</h2>
+        <p>Completa los datos del jugador para enviar la solicitud al club.</p>
+        {% if messages %}
+          {% for message in messages %}
+            <p class="auth-message" role="status">{{ message }}</p>
+          {% endfor %}
+        {% endif %}
+        <form class="auth-form" method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="auth-error" role="alert">{{ form.non_field_errors }}</div>
+          {% endif %}
+          <div class="form-field">
+            <label for="{{ form.nombre_jugador.id_for_label }}">{{ form.nombre_jugador.label }}</label>
+            {{ form.nombre_jugador }}
+            {{ form.nombre_jugador.errors }}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.rut_jugador.id_for_label }}">{{ form.rut_jugador.label }}</label>
+            {{ form.rut_jugador }}
+            {{ form.rut_jugador.errors }}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.fecha_nacimiento.id_for_label }}">{{ form.fecha_nacimiento.label }}</label>
+            {{ form.fecha_nacimiento }}
+            {{ form.fecha_nacimiento.errors }}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.correo_contacto.id_for_label }}">{{ form.correo_contacto.label }}</label>
+            {{ form.correo_contacto }}
+            {{ form.correo_contacto.errors }}
+          </div>
+
+          <h3>Datos del apoderado</h3>
+          <p class="form-hint">Obligatorios para jugadores menores de 18 años.</p>
+          <div class="form-field">
+            <label for="{{ form.nombre_apoderado.id_for_label }}">{{ form.nombre_apoderado.label }}</label>
+            {{ form.nombre_apoderado }}
+            {{ form.nombre_apoderado.errors }}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.rut_apoderado.id_for_label }}">{{ form.rut_apoderado.label }}</label>
+            {{ form.rut_apoderado }}
+            {{ form.rut_apoderado.errors }}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.telefono_apoderado.id_for_label }}">{{ form.telefono_apoderado.label }}</label>
+            {{ form.telefono_apoderado }}
+            {{ form.telefono_apoderado.errors }}
+          </div>
+
+          <button class="btn btn-primary" type="submit">
+            Enviar solicitud <i class="bi bi-arrow-right"></i>
+          </button>
+        </form>
+        <p class="auth-switch">
+          ¿Ya tienes una cuenta?
+          <a href="{% url 'cuentas:login' %}">Iniciar sesión</a>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,11 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth import login, logout
-from django.db import transaction
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .forms import InicioSesionForm, RegistroUsuarioForm
+from .forms import InicioSesionForm
 
 
 def iniciar_sesion(request):
@@ -29,17 +28,7 @@ def iniciar_sesion(request):
 
 
 def registrar_usuario(request):
-    if request.user.is_authenticated:
-        return redirect("gestion:home")
-
-    form = RegistroUsuarioForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            form.save()
-        messages.success(request, "La cuenta fue creada. Ya puedes iniciar sesi\u00f3n.")
-        return redirect("cuentas:login")
-
-    return render(request, "cuentas/registro.html", {"form": form})
+    return redirect("gestion:solicitar_inscripcion")
 
 
 @require_POST

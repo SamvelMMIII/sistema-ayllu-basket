@@ -6,12 +6,34 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from cuentas.permisos import roles_requeridos
 
-from .forms import ActualizarJugadorForm, ApoderadoForm, JugadorForm
+from .forms import (
+    ActualizarJugadorForm,
+    ApoderadoForm,
+    JugadorForm,
+    SolicitudInscripcionForm,
+)
 from .models import Apoderado, Categoria, Jugador
 
 
 def acceso(request):
     return redirect("cuentas:login")
+
+
+def solicitar_inscripcion(request):
+    form = SolicitudInscripcionForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(
+            request,
+            "La solicitud fue enviada y quedó pendiente de revisión.",
+        )
+        return redirect("gestion:solicitar_inscripcion")
+
+    return render(
+        request,
+        "gestion/solicitar_inscripcion.html",
+        {"form": form},
+    )
 
 
 @roles_requeridos("tesorera", "secretaria")
