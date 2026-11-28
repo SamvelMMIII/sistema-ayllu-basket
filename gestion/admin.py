@@ -9,7 +9,14 @@ admin.site.register(Jugador)
 
 @admin.register(SolicitudInscripcion)
 class SolicitudInscripcionAdmin(admin.ModelAdmin):
-    list_display = ("nombre_jugador", "rut_jugador", "fecha_solicitud", "estado")
+    list_display = (
+        "nombre_jugador",
+        "rut_jugador",
+        "fecha_solicitud",
+        "estado",
+        "revisado_por",
+        "fecha_revision",
+    )
     list_filter = ("estado",)
     search_fields = ("nombre_jugador", "rut_jugador", "correo_contacto")
     readonly_fields = (
@@ -23,4 +30,6 @@ class SolicitudInscripcionAdmin(admin.ModelAdmin):
         "estado",
         "fecha_solicitud",
         "motivo_rechazo",
+        "revisado_por",
+        "fecha_revision",
     )

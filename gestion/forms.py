@@ -235,3 +235,15 @@ class SolicitudInscripcionForm(forms.ModelForm):
                 continue
 
         return False
+
+class RechazoSolicitudForm(forms.Form):
+    motivo_rechazo = forms.CharField(
+        label="Motivo del rechazo",
+        max_length=500,
+        widget=forms.Textarea(
+            attrs={
+                "rows": 4,
+                "placeholder": "Explica brevemente por qué se rechaza la solicitud.",
+            }
+        ),
+    )

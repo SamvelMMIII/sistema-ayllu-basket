@@ -1,0 +1,66 @@
+{% extends "gestion/base.html" %}
+{% load static %}
+
+{% block title %}Solicitudes de inscripción | Ayllu Basket{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/solicitudes.css' %}">
+{% endblock %}
+
+{% block topbar_title %}Solicitudes de inscripción{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión del club / Inscripciones</p>
+      <h1>Solicitudes pendientes</h1>
+      <p>Revisa los datos antes de aprobar o rechazar una inscripción.</p>
+    </div>
+  </section>
+
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Pendientes de revisión</h2>
+        <p class="card-subtitle">{{ solicitudes|length }} solicitud{{ solicitudes|length|pluralize:"es" }}</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Jugador</th>
+            <th>RUT</th>
+            <th>Fecha de envío</th>
+            <th>Correo de contacto</th>
+            <th>Revisión</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for solicitud in solicitudes %}
+            <tr>
+              <td>{{ solicitud.nombre_jugador }}</td>
+              <td>{{ solicitud.rut_jugador }}</td>
+              <td>{{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}</td>
+              <td>{{ solicitud.correo_contacto }}</td>
+              <td>
+                <a
+                  class="btn btn-primary btn-sm"
+                  href="{% url 'gestion:revisar_solicitud' solicitud.pk %}"
+                >
+                  Revisar
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td class="table-empty" colspan="5">
+                No hay solicitudes pendientes.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+{% endblock %}

@@ -22,6 +22,12 @@
 {% if puede_gestionar_jugadores %}
           <a class="nav-link {% if request.resolver_match.url_name == 'apoderados' or request.resolver_match.url_name == 'registrar_apoderado' %}active{% endif %}" href="{% url 'gestion:apoderados' %}"><i class="bi bi-person-heart"></i><span>Apoderados</span></a>
 {% endif %}
+{% if puede_revisar_solicitudes %}
+          <a class="nav-link {% if request.resolver_match.url_name == 'solicitudes_inscripcion' or request.resolver_match.url_name == 'revisar_solicitud' %}active{% endif %}" href="{% url 'gestion:solicitudes_inscripcion' %}">
+            <i class="bi bi-clipboard-check"></i>
+            <span>Solicitudes</span>
+          </a>
+{% endif %}
           <a class="nav-link {% if request.resolver_match.url_name == 'categorias' %}active{% endif %}" href="{% url 'gestion:categorias' %}"><i class="bi bi-collection-fill"></i><span>Categorías</span></a>
           <a class="nav-link {% if request.resolver_match.url_name == 'calendario' %}active{% endif %}" href="{% url 'gestion:calendario' %}"><i class="bi bi-calendar-event-fill"></i><span>Calendario</span></a>
           <a class="nav-link {% if request.resolver_match.url_name == 'pagos' %}active{% endif %}" href="{% url 'gestion:pagos' %}"><i class="bi bi-wallet2"></i><span>Pagos</span></a>
