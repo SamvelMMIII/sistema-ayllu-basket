@@ -27,17 +27,17 @@
   <section class="stat-grid">
     <article class="card stat-card">
       <div class="stat-top">
-        <span>Categorías configuradas</span><span class="stat-icon"><i class="bi bi-trophy"></i></span>
+        <span>Categorías previstas</span><span class="stat-icon"><i class="bi bi-trophy"></i></span>
       </div>
       <div class="stat-value" data-category-count>11</div>
       <div class="stat-foot">Temporada 2026</div>
     </article>
     <article class="card stat-card">
       <div class="stat-top">
-        <span>Jugadores del club</span><span class="stat-icon"><i class="bi bi-people"></i></span>
+        <span>Nómina de jugadores</span><span class="stat-icon"><i class="bi bi-people"></i></span>
       </div>
-      <div class="stat-value">140 aprox.</div>
-      <div class="stat-foot">Total informado por el club</div>
+      <div class="stat-value">Pendiente</div>
+      <div class="stat-foot">Se mostrará al conectar los registros</div>
     </article>
     <article class="card stat-card">
       <div class="stat-top">
@@ -70,7 +70,6 @@
         <div class="category-info">
           <span><i class="bi bi-people"></i> Nómina por vincular</span><span><i class="bi bi-clock"></i> Horario por definir</span><span><i class="bi bi-person-badge"></i> Entrenador por asignar</span>
         </div>
-        {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}?categoria=U11%20Mixto">Ver jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
       </article>
     </section>
   </div>
@@ -90,7 +89,6 @@
         <div class="category-info">
           <span><i class="bi bi-people"></i> Nómina por vincular</span><span><i class="bi bi-clock"></i> Horario por definir</span><span><i class="bi bi-person-badge"></i> Entrenador por asignar</span>
         </div>
-        {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}?categoria=U13%20Damas">Ver jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
       </article>
       <article class="card category-card" data-category-name="U13 Varones">
         <div class="category-top">
@@ -102,7 +100,6 @@
         <div class="category-info">
           <span><i class="bi bi-people"></i> Nómina por vincular</span><span><i class="bi bi-clock"></i> Horario por definir</span><span><i class="bi bi-person-badge"></i> Entrenador por asignar</span>
         </div>
-        {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}?categoria=U13%20Varones">Ver jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
       </article>
       <article class="card category-card" data-category-name="U15 Damas">
         <div class="category-top">
@@ -114,7 +111,6 @@
         <div class="category-info">
           <span><i class="bi bi-people"></i> Nómina por vincular</span><span><i class="bi bi-clock"></i> Horario por definir</span><span><i class="bi bi-person-badge"></i> Entrenador por asignar</span>
         </div>
-        {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}?categoria=U15%20Damas">Ver jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
       </article>
       <article class="card category-card" data-category-name="U15 Varones">
         <div class="category-top">
@@ -126,7 +122,6 @@
         <div class="category-info">
           <span><i class="bi bi-people"></i> Nómina por vincular</span><span><i class="bi bi-clock"></i> Horario por definir</span><span><i class="bi bi-person-badge"></i> Entrenador por asignar</span>
         </div>
-        {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}?categoria=U15%20Varones">Ver jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
       </article>
       <article class="card category-card" data-category-name="U17 Damas">
         <div class="category-top">
@@ -138,7 +133,6 @@
         <div class="category-info">
           <span><i class="bi bi-people"></i> Nómina por vincular</span><span><i class="bi bi-clock"></i> Horario por definir</span><span><i class="bi bi-person-badge"></i> Entrenador por asignar</span>
         </div>
-        {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}?categoria=U17%20Damas">Ver jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
       </article>
       <article class="card category-card" data-category-name="U17 Varones">
         <div class="category-top">
@@ -150,7 +144,6 @@
         <div class="category-info">
           <span><i class="bi bi-people"></i> Nómina por vincular</span><span><i class="bi bi-clock"></i> Horario por definir</span><span><i class="bi bi-person-badge"></i> Entrenador por asignar</span>
         </div>
-        {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}?categoria=U17%20Varones">Ver jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
       </article>
     </section>
   </div>
@@ -170,7 +163,6 @@
         <div class="category-info">
           <span><i class="bi bi-people"></i> Nómina por vincular</span><span><i class="bi bi-clock"></i> Horario por definir</span><span><i class="bi bi-person-badge"></i> Entrenador por asignar</span>
         </div>
-        {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}?categoria=U21%20%2F%20Sub-21">Ver jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
       </article>
       <article class="card category-card" data-category-name="U23 Varones">
         <div class="category-top">
@@ -182,7 +174,6 @@
         <div class="category-info">
           <span><i class="bi bi-people"></i> Nómina por vincular</span><span><i class="bi bi-clock"></i> Horario por definir</span><span><i class="bi bi-person-badge"></i> Entrenador por asignar</span>
         </div>
-        {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}?categoria=U23%20Varones">Ver jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
       </article>
       <article class="card category-card" data-category-name="Varones TC">
         <div class="category-top">
@@ -194,7 +185,6 @@
         <div class="category-info">
           <span><i class="bi bi-people"></i> Nómina por vincular</span><span><i class="bi bi-clock"></i> Horario por definir</span><span><i class="bi bi-person-badge"></i> Entrenador por asignar</span>
         </div>
-        {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}?categoria=Varones%20TC">Ver jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
       </article>
       <article class="card category-card" data-category-name="Máx 35+ Varones">
         <div class="category-top">
@@ -206,11 +196,10 @@
         <div class="category-info">
           <span><i class="bi bi-people"></i> Nómina por vincular</span><span><i class="bi bi-clock"></i> Horario por definir</span><span><i class="bi bi-person-badge"></i> Entrenador por asignar</span>
         </div>
-        {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}?categoria=Máx%2035%2B%20Varones">Ver jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
       </article>
     </section>
   </div>
-  <p class="footer-note">La cantidad de jugadores, entrenadores, horarios y cupos se completa con los datos del club.</p>
+  <p class="footer-note">Esta vista muestra las categorías previstas. La nómina y su asignación todavía no están conectadas.</p>
 {% endblock %}
 
 {% block modals %}

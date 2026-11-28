@@ -1,0 +1,88 @@
+.solicitud-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 28px;
+  margin: 0;
+}
+
+.solicitud-detail-grid dt {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.solicitud-detail-grid dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.solicitud-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.solicitud-action-card {
+  padding: 20px;
+}
+
+.solicitud-action-card > p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.solicitud-action-card form {
+  display: grid;
+  gap: 12px;
+}
+
+.solicitud-action-card .btn {
+  justify-self: start;
+}
+
+.btn-success {
+  background: var(--green);
+  color: #fff;
+}
+
+.btn-success:hover,
+.btn-success:focus-visible {
+  background: #205b3e;
+  color: #fff;
+}
+
+.btn-danger {
+  background: #a12828;
+  color: #fff;
+}
+
+.btn-danger:hover,
+.btn-danger:focus-visible {
+  background: #7f1e1e;
+  color: #fff;
+}
+
+.solicitud-action-card textarea {
+  min-height: 110px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: inherit;
+  resize: vertical;
+}
+
+.solicitud-action-card .errorlist {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: #a12828;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .solicitud-detail-grid,
+  .solicitud-actions {
+    grid-template-columns: 1fr;
+  }
+}

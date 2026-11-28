@@ -1,0 +1,125 @@
+{% extends "gestion/base.html" %}
+{% load static %}
+
+{% block title %}Revisar solicitud | Ayllu Basket{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/solicitudes.css' %}">
+{% endblock %}
+
+{% block topbar_title %}Revisar solicitud{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión del club / Solicitudes</p>
+      <h1>{{ solicitud.nombre_jugador }}</h1>
+      <p>Enviada el {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-light" href="{% url 'gestion:solicitudes_inscripcion' %}">
+        Volver a solicitudes
+      </a>
+    </div>
+  </section>
+
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Datos de la solicitud</h2>
+        <p class="card-subtitle">
+          Estado: <span class="badge badge-yellow">{{ solicitud.get_estado_display }}</span>
+        </p>
+      </div>
+    </div>
+    <div class="card-body">
+      <dl class="solicitud-detail-grid">
+        <div>
+          <dt>Nombre del jugador</dt>
+          <dd>{{ solicitud.nombre_jugador }}</dd>
+        </div>
+        <div>
+          <dt>RUT del jugador</dt>
+          <dd>{{ solicitud.rut_jugador }}</dd>
+        </div>
+        <div>
+          <dt>Fecha de nacimiento</dt>
+          <dd>{{ solicitud.fecha_nacimiento|date:"d/m/Y" }}</dd>
+        </div>
+        <div>
+          <dt>Correo de contacto</dt>
+          <dd>{{ solicitud.correo_contacto }}</dd>
+        </div>
+        {% if es_menor %}
+          <div>
+            <dt>Apoderado</dt>
+            <dd>{{ solicitud.nombre_apoderado }}</dd>
+          </div>
+          <div>
+            <dt>RUT del apoderado</dt>
+            <dd>{{ solicitud.rut_apoderado }}</dd>
+          </div>
+          <div>
+            <dt>Teléfono del apoderado</dt>
+            <dd>{{ solicitud.telefono_apoderado }}</dd>
+          </div>
+        {% else %}
+          <div>
+            <dt>Apoderado</dt>
+            <dd>No requerido para esta edad.</dd>
+          </div>
+        {% endif %}
+      </dl>
+    </div>
+  </article>
+
+  {% if solicitud.estado == "pendiente" %}
+    <div class="solicitud-actions">
+      <article class="card solicitud-action-card">
+        <h2 class="card-title">Aprobar inscripción</h2>
+        <p>
+          Se creará el jugador y se asignará la categoría según su año de nacimiento.
+          {% if es_menor %}También se asociará el apoderado.{% endif %}
+        </p>
+        <form method="post" action="{% url 'gestion:aprobar_solicitud' solicitud.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-success" type="submit">Aprobar solicitud</button>
+        </form>
+      </article>
+
+      <article class="card solicitud-action-card">
+        <h2 class="card-title">Rechazar inscripción</h2>
+        <p>Indica el motivo que se comunicará al correo de contacto.</p>
+        <form
+          method="post"
+          action="{% url 'gestion:rechazar_solicitud' solicitud.pk %}"
+        >
+          {% csrf_token %}
+          <div class="form-field">
+            <label for="{{ form_rechazo.motivo_rechazo.id_for_label }}">
+              {{ form_rechazo.motivo_rechazo.label }}
+            </label>
+            {{ form_rechazo.motivo_rechazo }}
+            {{ form_rechazo.motivo_rechazo.errors }}
+          </div>
+          <button class="btn btn-danger" type="submit">Rechazar solicitud</button>
+        </form>
+      </article>
+    </div>
+  {% elif solicitud.estado == "rechazada" %}
+    <article class="card solicitud-action-card">
+      <h2 class="card-title">Motivo del rechazo</h2>
+      <p>{{ solicitud.motivo_rechazo }}</p>
+      <p class="muted">
+        Revisó {{ solicitud.revisado_por }} el {{ solicitud.fecha_revision|date:"d/m/Y H:i" }}.
+      </p>
+    </article>
+  {% else %}
+    <article class="card solicitud-action-card">
+      <p>La solicitud fue aprobada y el jugador quedó registrado.</p>
+      <p class="muted">
+        Revisó {{ solicitud.revisado_por }} el {{ solicitud.fecha_revision|date:"d/m/Y H:i" }}.
+      </p>
+    </article>
+  {% endif %}
+{% endblock %}

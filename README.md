@@ -14,7 +14,7 @@ pipenv run python manage.py runserver
 
 La clave del archivo `.env.example` es de muestra y `DEBUG=True` es para desarrollo local; reemplaza la clave y no uses ese valor de `DEBUG` al desplegar.
 
-Abre `http://127.0.0.1:8000/` para iniciar sesión. El formulario público está en `/cuentas/registro/`; las cuentas nuevas reciben el rol Apoderado.
+Abre el sitio local para iniciar sesión. El formulario público para solicitar la inscripción de un jugador está en /inscripcion/solicitar/. Las solicitudes quedan pendientes de revisión.
 
 ## Asignar roles del club
 

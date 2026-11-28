@@ -28,7 +28,7 @@
           <div class="form-field"><label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>{{ form.password }}{{ form.password.errors }}</div>
           <button class="btn btn-primary" type="submit">Entrar <i class="bi bi-arrow-right"></i></button>
         </form>
-        <p class="auth-switch">&iquest;A&uacute;n no tienes cuenta? <a href="{% url 'cuentas:registro' %}">Crear cuenta</a></p>
+        <p class="auth-switch">&iquest;Quieres inscribir a un jugador? <a href="{% url 'gestion:solicitar_inscripcion' %}">Enviar solicitud</a></p>
       </section>
     </main>
   </body>
