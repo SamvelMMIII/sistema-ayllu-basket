@@ -368,6 +368,34 @@ def registrar_apoderado(request):
         form = ApoderadoForm()
     return render(request, "gestion/registrar_apoderado.html", {'form': form})
 
+@roles_requeridos("tesorera", "secretaria")
+def apoderado_detalle(request, apoderado_id):
+    apoderado = get_object_or_404(Apoderado, pk=apoderado_id)
+    jugadores_lista = (
+        apoderado.jugador_set
+        .select_related("categoria")
+        .order_by("nombre_completo")
+    )
+    return render(request, "gestion/apoderado_detalle.html", {
+        "apoderado": apoderado,
+        "jugadores": jugadores_lista,
+        "total_jugadores": jugadores_lista.count(),
+    })
+
+@roles_requeridos("tesorera", "secretaria")
+def editar_apoderado(request, apoderado_id):
+    apoderado = get_object_or_404(Apoderado, pk=apoderado_id)
+    if request.method == 'POST':
+        form = ApoderadoForm(request.POST, instance=apoderado)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'El apoderado {apoderado.nombre_completo} fue actualizado.')
+            return redirect('gestion:apoderado_detalle', apoderado_id=apoderado.pk)
+    else:
+        form = ApoderadoForm(instance=apoderado)
+
+    return render(request, "gestion/registrar_apoderado.html", {'form': form})
+
 
 @login_required(login_url="cuentas:login")
 def home(request):
