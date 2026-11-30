@@ -1,0 +1,113 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Categorías | Ayllu Basket{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/categorias.css' %}" />
+{% endblock %}
+
+{% block topbar_title %}Equipos y categorías{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Administración / Categorías</p>
+      <h1>Categorías del club</h1>
+      <p>Divisiones configuradas en el sistema.</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" data-open-modal="category-modal">
+        <i class="bi bi-plus-lg"></i> Agregar categoría
+      </button>
+    </div>
+  </section>
+
+  <section class="stat-grid">
+    <article class="card stat-card">
+      <div class="stat-top">
+        <span>Categorías registradas</span><span class="stat-icon"><i class="bi bi-trophy"></i></span>
+      </div>
+      <div class="stat-value" data-category-count>{{ total_categorias }}</div>
+      <div class="stat-foot">Total en el sistema</div>
+    </article>
+    <article class="card stat-card">
+      <div class="stat-top">
+        <span>Nómina de jugadores</span><span class="stat-icon"><i class="bi bi-people"></i></span>
+      </div>
+      <div class="stat-value">{{ total_jugadores }}</div>
+      <div class="stat-foot">Jugadores registrados</div>
+    </article>
+  </section>
+
+  <div class="category-section">
+    <div class="section-heading">
+      <h2>Categorías activas</h2>
+      <p>Haz clic en una categoría para ver sus jugadores</p>
+    </div>
+    <section class="grid-3">
+      {% for categoria in categorias %}
+        <a href="{% url 'gestion:categoria_detalle' categoria.pk %}"
+           class="card category-card"
+           data-category-name="{{ categoria.nombre_categoria }}"
+           style="display:block; color:inherit; text-decoration:none;">
+          <div class="category-top">
+            <span class="category-mark"><i class="bi bi-trophy"></i></span>
+            <span class="badge badge-blue">{{ categoria.anio_inicio }}–{{ categoria.anio_fin }}</span>
+          </div>
+          <h2>{{ categoria.nombre_categoria }}</h2>
+          <div class="category-info">
+            <span>
+              <i class="bi bi-people"></i>
+              {{ categoria.jugador_set.count }} jugador{{ categoria.jugador_set.count|pluralize:"es" }}
+            </span>
+            <span>
+              <i class="bi bi-arrow-right-circle"></i> Ver detalle
+            </span>
+          </div>
+        </a>
+      {% empty %}
+        <p class="empty-state">No hay categorías registradas todavía.</p>
+      {% endfor %}
+    </section>
+  </div>
+{% endblock %}
+
+{% block modals %}
+  <dialog class="modal" id="category-modal">
+    <form method="post" action="{% url 'gestion:crear_categoria' %}">
+      {% csrf_token %}
+      <div class="modal-head">
+        <div>
+          <h2>Agregar categoría</h2>
+          <p>Registra una nueva división.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Cerrar">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Nombre</label>
+            <input class="field" name="nombre_categoria" required placeholder="Ej. U19 Damas" />
+          </div>
+          <div class="form-field">
+            <label>Año de inicio</label>
+            <input class="field" name="anio_inicio" type="number" required placeholder="2007" />
+          </div>
+          <div class="form-field">
+            <label>Año de fin</label>
+            <input class="field" name="anio_fin" type="number" required placeholder="2008" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-light" data-close-modal>Cancelar</button>
+        <button class="btn btn-primary" type="submit">
+          <i class="bi bi-check2"></i> Guardar categoría
+        </button>
+      </div>
+    </form>
+  </dialog>
+{% endblock %}

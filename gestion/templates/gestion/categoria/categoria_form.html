@@ -1,0 +1,58 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}
+  {% if form.instance.pk %}Editar {{ form.instance.nombre_categoria }}{% else %}Agregar categoría{% endif %} | Ayllu Basket
+{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/categorias.css' %}" />
+{% endblock %}
+
+{% block topbar_title %}
+  {% if form.instance.pk %}Editar categoría{% else %}Agregar categoría{% endif %}
+{% endblock %}
+
+{% block content %}
+  {% if form.instance.pk %}
+    {% url 'gestion:categoria_detalle' form.instance.pk as volver_url %}
+  {% else %}
+    {% url 'gestion:categorias' as volver_url %}
+  {% endif %}
+
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">
+        Administración / <a href="{% url 'gestion:categorias' %}">Categorías</a> /
+        {% if form.instance.pk %}Editar{% else %}Nueva{% endif %}
+      </p>
+      <h1>{% if form.instance.pk %}Editar categoría{% else %}Agregar categoría{% endif %}</h1>
+      <p>
+        {% if form.instance.pk %}
+          {{ form.instance.nombre_categoria }} · {{ form.instance.anio_inicio }}–{{ form.instance.anio_fin }}
+        {% else %}
+          Registra una nueva división.
+        {% endif %}
+      </p>
+    </div>
+    <div class="actions">
+      <a href="{{ volver_url }}" class="btn btn-light">
+        <i class="bi bi-arrow-left"></i> Volver
+      </a>
+    </div>
+  </section>
+
+  <section class="card">
+    <form method="post" class="form-grid">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="modal-actions">
+        <a href="{{ volver_url }}" class="btn btn-light">Cancelar</a>
+        <button class="btn btn-primary" type="submit">
+          <i class="bi bi-check2"></i>
+          {% if form.instance.pk %}Guardar cambios{% else %}Guardar categoría{% endif %}
+        </button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

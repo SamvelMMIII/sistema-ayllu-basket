@@ -1,0 +1,89 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}
+  {{ categoria.nombre_categoria }} | Ayllu Basket
+{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/categorias.css' %}" />
+{% endblock %}
+
+{% block topbar_title %}
+  Detalle de categoría
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">
+        Administración / <a href="{% url 'gestion:categorias' %}">Categorías</a> / {{ categoria.nombre_categoria }}
+      </p>
+      <h1>{{ categoria.nombre_categoria }}</h1>
+      <p>Año de nacimiento: {{ categoria.anio_inicio }}–{{ categoria.anio_fin }}</p>
+    </div>
+    <div class="actions">
+      <a href="{% url 'gestion:editar_categoria' categoria.pk %}" class="btn btn-primary"><i class="bi bi-pencil"></i> Editar categoría</a>
+      <a href="{% url 'gestion:categorias' %}" class="btn btn-light"><i class="bi bi-arrow-left"></i> Volver a categorías</a>
+    </div>
+  </section>
+
+  <section class="stat-grid">
+    <article class="card stat-card">
+      <div class="stat-top">
+        <span>Jugadores en la categoría</span>
+        <span class="stat-icon"><i class="bi bi-people"></i></span>
+      </div>
+      <div class="stat-value">{{ total_jugadores }}</div>
+      <div class="stat-foot">Total registrados</div>
+    </article>
+    <article class="card stat-card">
+      <div class="stat-top">
+        <span>Rango de nacimiento</span>
+        <span class="stat-icon"><i class="bi bi-calendar"></i></span>
+      </div>
+      <div class="stat-value">{{ categoria.anio_inicio }}–{{ categoria.anio_fin }}</div>
+      <div class="stat-foot">Años que cubre</div>
+    </article>
+  </section>
+
+  <section class="card">
+    <div class="section-heading">
+      <h2>Jugadores</h2>
+      <p>Nómina registrada en esta categoría</p>
+    </div>
+
+    {% if jugadores %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>RUT</th>
+              <th>Fecha de nacimiento</th>
+              <th>Apoderado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for jugador in jugadores %}
+              <tr>
+                <td>{{ jugador.nombre_completo }}</td>
+                <td>{{ jugador.rut_jugador }}</td>
+                <td>{{ jugador.fecha_nacimiento|date:'d/m/Y' }}</td>
+                <td>
+                  {% if jugador.apoderado %}
+                    {{ jugador.apoderado.nombre_completo }}
+                  {% else %}
+                    <span style="color:#888;">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-state">No hay jugadores registrados en esta categoría.</p>
+    {% endif %}
+  </section>
+{% endblock %}

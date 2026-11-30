@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block title %}
-  Registrar Apoderado | Ayllu Basket
+  {% if form.instance.pk %}Editar apoderado{% else %}Registrar Apoderado{% endif %} | Ayllu Basket
 {% endblock %}
 
 {% block extra_css %}
@@ -14,14 +14,29 @@
 {% endblock %}
 
 {% block content %}
+  {% if form.instance.pk %}
+    {% url 'gestion:apoderado_detalle' form.instance.pk as volver_url %}
+  {% else %}
+    {% url 'gestion:apoderados' as volver_url %}
+  {% endif %}
+
   <section class="page-heading">
     <div>
-      <p class="eyebrow">Gestión del club / Apoderados / Nuevo</p>
-      <h1>Registrar Apoderado</h1>
-      <p>Ingresa los datos de contacto del apoderado.</p>
+      <p class="eyebrow">
+        Gestión del club / <a href="{% url 'gestion:apoderados' %}">Apoderados</a> /
+        {% if form.instance.pk %}Editar{% else %}Nuevo{% endif %}
+      </p>
+      <h1>{% if form.instance.pk %}Editar apoderado{% else %}Registrar Apoderado{% endif %}</h1>
+      <p>
+        {% if form.instance.pk %}
+          {{ form.instance.nombre_completo }} · {{ form.instance.rut_apoderado }}
+        {% else %}
+          Ingresa los datos de contacto del apoderado.
+        {% endif %}
+      </p>
     </div>
     <div class="actions">
-      <a href="{% url 'gestion:apoderados' %}" class="btn btn-light"><i class="bi bi-arrow-left"></i> Volver</a>
+      <a href="{{ volver_url }}" class="btn btn-light"><i class="bi bi-arrow-left"></i> Volver</a>
     </div>
   </section>
 
@@ -54,8 +69,11 @@
           </div>
         </div>
         <div class="modal-actions" style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 10px;">
-          <a href="{% url 'gestion:apoderados' %}" class="btn btn-light">Cancelar</a>
-          <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Guardar apoderado</button>
+          <a href="{{ volver_url }}" class="btn btn-light">Cancelar</a>
+          <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check2"></i>
+            {% if form.instance.pk %}Guardar cambios{% else %}Guardar apoderado{% endif %}
+          </button>
         </div>
       </form>
     </div>

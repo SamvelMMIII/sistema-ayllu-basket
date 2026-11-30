@@ -1,0 +1,96 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}{{ apoderado.nombre_completo }} | Ayllu Basket{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/jugadores.css' %}" />
+{% endblock %}
+
+{% block topbar_title %}Apoderados{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">
+        Gestión del club / <a href="{% url 'gestion:apoderados' %}">Apoderados</a> / {{ apoderado.nombre_completo }}
+      </p>
+      <h1>{{ apoderado.nombre_completo }}</h1>
+      <p>RUT {{ apoderado.rut_apoderado }} · {{ apoderado.telefono }} · {{ apoderado.correo }}</p>
+    </div>
+    <div class="actions">
+      <a href="{% url 'gestion:editar_apoderado' apoderado.pk %}" class="btn btn-primary">
+        <i class="bi bi-pencil"></i> Editar
+      </a>
+      <a href="{% url 'gestion:apoderados' %}" class="btn btn-light">
+        <i class="bi bi-arrow-left"></i> Volver
+      </a>
+    </div>
+  </section>
+
+  <article class="card" style="margin-bottom: 20px;">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Datos del apoderado</h2>
+        <p class="card-subtitle">Información de contacto</p>
+      </div>
+    </div>
+    <div class="card-body" style="padding: 24px;">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>RUT</label>
+          <p>{{ apoderado.rut_apoderado }}</p>
+        </div>
+        <div class="form-field">
+          <label>Teléfono</label>
+          <p>{{ apoderado.telefono }}</p>
+        </div>
+        <div class="form-field full">
+          <label>Correo</label>
+          <p>{{ apoderado.correo }}</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Jugadores a cargo</h2>
+        <p class="card-subtitle">{{ total_jugadores }} registrado{{ total_jugadores|pluralize:"s" }}</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>RUT</th>
+            <th>Fecha de nacimiento</th>
+            <th>Categoría</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for jugador in jugadores %}
+            <tr>
+              <td>{{ jugador.nombre_completo }}</td>
+              <td>{{ jugador.rut_jugador }}</td>
+              <td>{{ jugador.fecha_nacimiento|date:"d/m/Y" }}</td>
+              <td>
+                <a href="{% url 'gestion:categoria_detalle' jugador.categoria.pk %}">
+                  {{ jugador.categoria.nombre_categoria }}
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" style="text-align: center; padding: 20px; color: #666;">
+                Este apoderado no tiene jugadores registrados.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+{% endblock %}

@@ -40,4 +40,10 @@ urlpatterns = [
     path("usuarios/", views.usuarios, name="usuarios"),
     path("apoderados/", views.apoderados, name="apoderados"),
     path("apoderados/registrar/", views.registrar_apoderado, name="registrar_apoderado"),
+    path("categorias/", views.categorias, name="categorias"),
+    path("categorias/crear/", views.crear_categoria, name="crear_categoria"),
+    path("categorias/<int:categoria_id>/", views.categoria_detalle, name="categoria_detalle"),
+    path("categorias/<int:categoria_id>/editar/", views.editar_categoria, name="editar_categoria"),
+    path("apoderados/<int:apoderado_id>/", views.apoderado_detalle, name="apoderado_detalle"),
+    path("apoderados/<int:apoderado_id>/editar/", views.editar_apoderado, name="editar_apoderado"),
 ]
