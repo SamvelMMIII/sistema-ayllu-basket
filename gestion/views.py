@@ -19,6 +19,7 @@ from .forms import (
     RechazoSolicitudForm,
     SolicitudInscripcionForm,
     normalizar_rut,
+    CategoriaForm
 )
 from .models import Apoderado, Categoria, Jugador, SolicitudInscripcion
 
@@ -391,3 +392,54 @@ def pagos(request):
 @staff_member_required
 def usuarios(request):
     return redirect("admin:cuentas_perfilusuario_changelist")
+
+@roles_requeridos("tesorera", "secretaria")
+def crear_categoria(request):
+    if request.method == 'POST':
+        form = CategoriaForm(request.POST)
+        if form.is_valid():
+            categoria = form.save()
+            messages.success(request, f'La categoría {categoria.nombre_categoria} fue creada.')
+            return redirect('gestion:categorias')
+    else:
+        form = CategoriaForm()
+
+    return render(request, 'gestion/categoria/categoria_form.html', {'form': form})
+
+
+@roles_requeridos("tesorera", "secretaria")
+def editar_categoria(request, categoria_id):
+    categoria = get_object_or_404(Categoria, pk=categoria_id)
+    if request.method == 'POST':
+        form = CategoriaForm(request.POST, instance=categoria)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'La categoría {categoria.nombre_categoria} fue actualizada.')
+            return redirect('gestion:categoria_detalle', categoria_id=categoria.pk)
+    else:
+        form = CategoriaForm(instance=categoria)
+
+    return render(request, 'gestion/categoria/categoria_form.html', {'form': form})
+
+@login_required(login_url="cuentas:login")
+def categorias(request):
+    lista = Categoria.objects.order_by("anio_inicio", "nombre_categoria")
+    return render(request, "gestion/categoria/categorias.html", {
+        "categorias": lista,
+        "total_categorias": lista.count(),
+        "total_jugadores": Jugador.objects.count(),
+    })
+
+@login_required(login_url="cuentas:login")
+def categoria_detalle(request, categoria_id):
+    categoria = get_object_or_404(Categoria, pk=categoria_id)
+    jugadores_lista = (
+        categoria.jugador_set
+        .select_related("apoderado")
+        .order_by("nombre_completo")
+    )
+    return render(request, "gestion/categoria/categoria_detalle.html", {
+        "categoria": categoria,
+        "jugadores": jugadores_lista,
+        "total_jugadores": jugadores_lista.count(),
+    })

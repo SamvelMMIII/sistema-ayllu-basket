@@ -4,8 +4,12 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from .models import Apoderado, Jugador, SolicitudInscripcion
+from .models import Apoderado, Jugador, SolicitudInscripcion, Categoria
 
+class CategoriaForm(forms.ModelForm):
+    class Meta:
+        model = Categoria
+        fields = ["nombre_categoria", "anio_inicio", "anio_fin"]
 
 class ApoderadoForm(forms.ModelForm):
     class Meta:
