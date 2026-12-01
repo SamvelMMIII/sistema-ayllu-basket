@@ -10,8 +10,6 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from cuentas.permisos import roles_requeridos
-
 from .forms import (
     ActualizarJugadorForm,
     ApoderadoForm,
@@ -91,8 +89,13 @@ def _mostrar_revision(request, solicitud, form_rechazo):
     )
 
 
-@roles_requeridos("secretaria")
+@login_required(login_url="cuentas:login")
 def solicitudes_inscripcion(request):
+    if not request.user.is_superuser:
+        perfil = getattr(request.user, "perfil", None)
+        if not perfil or perfil.rol != "secretaria":
+            return redirect("cuentas:sin_permiso")
+
     solicitudes = SolicitudInscripcion.objects.filter(
         estado=SolicitudInscripcion.Estado.PENDIENTE
     )
@@ -103,8 +106,13 @@ def solicitudes_inscripcion(request):
     )
 
 
-@roles_requeridos("secretaria")
+@login_required(login_url="cuentas:login")
 def revisar_solicitud(request, solicitud_id):
+    if not request.user.is_superuser:
+        perfil = getattr(request.user, "perfil", None)
+        if not perfil or perfil.rol != "secretaria":
+            return redirect("cuentas:sin_permiso")
+
     solicitud = get_object_or_404(SolicitudInscripcion, pk=solicitud_id)
     return _mostrar_revision(
         request,
@@ -317,12 +325,18 @@ def solicitar_inscripcion(request):
     )
 
 
-@roles_requeridos("tesorera", "secretaria")
+@login_required(login_url="cuentas:login")
 def jugadores(request):
-    query = request.GET.get('q', '').strip()
-    categoria_id = request.GET.get('categoria', '').strip()
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
 
-    lista_jugadores = Jugador.objects.select_related('categoria', 'apoderado').order_by('nombre_completo')
+    query = request.GET.get("q", "").strip()
+    categoria_id = request.GET.get("categoria", "").strip()
+
+    lista_jugadores = (
+        Jugador.objects.select_related("categoria", "apoderado")
+        .order_by("nombre_completo")
+    )
     if query:
         lista_jugadores = lista_jugadores.filter(
             Q(nombre_completo__icontains=query)
@@ -336,19 +350,22 @@ def jugadores(request):
     if categoria_id.isdigit():
         categoria_seleccionada = int(categoria_id)
     elif categoria_id:
-        categoria = Categoria.objects.filter(nombre_categoria__iexact=categoria_id).first()
+        categoria = (
+            Categoria.objects.filter(nombre_categoria__iexact=categoria_id)
+            .first()
+        )
         categoria_seleccionada = categoria.pk if categoria else None
-        categoria_id = str(categoria_seleccionada) if categoria else ''
+        categoria_id = str(categoria_seleccionada) if categoria else ""
     if categoria_seleccionada:
         lista_jugadores = lista_jugadores.filter(categoria_id=categoria_seleccionada)
 
     return render(request, "gestion/jugadores.html", {
-        'jugadores': lista_jugadores,
-        'categorias': Categoria.objects.order_by('nombre_categoria'),
-        'query': query,
-        'categoria_id': categoria_id,
-        'categoria_seleccionada': categoria_seleccionada,
-        'total_jugadores': Jugador.objects.count(),
+        "jugadores": lista_jugadores,
+        "categorias": Categoria.objects.order_by("nombre_categoria"),
+        "query": query,
+        "categoria_id": categoria_id,
+        "categoria_seleccionada": categoria_seleccionada,
+        "total_jugadores": Jugador.objects.count(),
     })
 
 
@@ -379,47 +396,61 @@ def registrar_jugador(request):
     return render(request, "gestion/registrar_jugador.html", {"form": form})
 
 
-@roles_requeridos("tesorera", "secretaria")
+@login_required(login_url="cuentas:login")
 def editar_jugador(request, jugador_id):
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
+
     jugador = get_object_or_404(
-        Jugador.objects.select_related('categoria', 'apoderado'),
+        Jugador.objects.select_related("categoria", "apoderado"),
         pk=jugador_id,
     )
-    if request.method == 'POST':
+    if request.method == "POST":
         form = ActualizarJugadorForm(request.POST, instance=jugador)
         if form.is_valid():
             form.save()
-            messages.success(request, f'Los datos de {jugador.nombre_completo} fueron actualizados.')
-            return redirect('gestion:jugadores')
+            messages.success(
+                request,
+                f"Los datos de {jugador.nombre_completo} fueron actualizados.",
+            )
+            return redirect("gestion:jugadores")
     else:
         form = ActualizarJugadorForm(instance=jugador)
 
-    return render(request, 'gestion/editar_jugador.html', {
-        'form': form,
-        'jugador': jugador,
+    return render(request, "gestion/editar_jugador.html", {
+        "form": form,
+        "jugador": jugador,
     })
 
 
-@roles_requeridos("tesorera", "secretaria")
+@login_required(login_url="cuentas:login")
 def apoderados(request):
-    lista = Apoderado.objects.all().order_by('nombre_completo')
-    return render(request, "gestion/apoderados.html", {'apoderados': lista})
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
+
+    lista = Apoderado.objects.all().order_by("nombre_completo")
+    return render(request, "gestion/apoderados.html", {"apoderados": lista})
 
 
-@roles_requeridos("tesorera", "secretaria")
+@login_required(login_url="cuentas:login")
 def registrar_apoderado(request):
-    if request.method == 'POST':
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
+
+    if request.method == "POST":
         form = ApoderadoForm(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, 'El apoderado fue registrado correctamente.')
-            return redirect('gestion:apoderados')
+            messages.success(request, "El apoderado fue registrado correctamente.")
+            return redirect("gestion:apoderados")
     else:
         form = ApoderadoForm()
-    return render(request, "gestion/registrar_apoderado.html", {'form': form})
+    return render(request, "gestion/registrar_apoderado.html", {"form": form})
 
-@roles_requeridos("tesorera", "secretaria")
+@login_required(login_url="cuentas:login")
 def apoderado_detalle(request, apoderado_id):
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
     apoderado = get_object_or_404(Apoderado, pk=apoderado_id)
     jugadores_lista = (
         apoderado.jugador_set
@@ -432,19 +463,24 @@ def apoderado_detalle(request, apoderado_id):
         "total_jugadores": jugadores_lista.count(),
     })
 
-@roles_requeridos("tesorera", "secretaria")
+@login_required(login_url="cuentas:login")
 def editar_apoderado(request, apoderado_id):
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
     apoderado = get_object_or_404(Apoderado, pk=apoderado_id)
-    if request.method == 'POST':
+    if request.method == "POST":
         form = ApoderadoForm(request.POST, instance=apoderado)
         if form.is_valid():
             form.save()
-            messages.success(request, f'El apoderado {apoderado.nombre_completo} fue actualizado.')
-            return redirect('gestion:apoderado_detalle', apoderado_id=apoderado.pk)
+            messages.success(
+                request,
+                f"El apoderado {apoderado.nombre_completo} fue actualizado.",
+            )
+            return redirect("gestion:apoderado_detalle", apoderado_id=apoderado.pk)
     else:
         form = ApoderadoForm(instance=apoderado)
 
-    return render(request, "gestion/registrar_apoderado.html", {'form': form})
+    return render(request, "gestion/registrar_apoderado.html", {"form": form})
 
 
 @login_required(login_url="cuentas:login")
