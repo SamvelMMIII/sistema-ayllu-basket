@@ -15,6 +15,13 @@ class PerfilUsuario(models.Model):
         on_delete=models.CASCADE,
         related_name="perfil",
     )
+    rut = models.CharField(
+        max_length=12,
+        unique=True,
+        null=True,
+        blank=True,
+        verbose_name="RUT",
+    )
     telefono = models.CharField(max_length=20, blank=True)
     rol = models.CharField(max_length=20, choices=Rol.choices, default=Rol.APODERADO)
 

@@ -27,10 +27,6 @@ def iniciar_sesion(request):
     return render(request, "cuentas/acceso.html", {"form": form, "next": siguiente})
 
 
-def registrar_usuario(request):
-    return redirect("gestion:solicitar_inscripcion")
-
-
 @require_POST
 def cerrar_sesion(request):
     logout(request)
