@@ -25,6 +25,7 @@
         <p class="card-subtitle">{{ solicitudes|length }} solicitud{{ solicitudes|length|pluralize:"es" }}</p>
       </div>
     </div>
+
     <div class="table-wrap">
       <table>
         <thead>
@@ -36,6 +37,7 @@
             <th>Revisión</th>
           </tr>
         </thead>
+
         <tbody>
           {% for solicitud in solicitudes %}
             <tr>
@@ -46,12 +48,12 @@
               <td>
                 <a
                   class="btn btn-primary btn-sm"
-                  href="{% url 'gestion:revisar_solicitud' solicitud.pk %}"
-                >
+                  href="{% url 'gestion:revisar_solicitud' solicitud.pk %}">
                   Revisar
                 </a>
               </td>
             </tr>
+
           {% empty %}
             <tr>
               <td class="table-empty" colspan="5">

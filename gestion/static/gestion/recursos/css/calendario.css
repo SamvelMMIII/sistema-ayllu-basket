@@ -94,27 +94,6 @@
   color: var(--green);
 }
 
-.attendance-list {
-  display: grid;
-  gap: 8px;
-}
-
-.attendance-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 12px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  font-size: 14px;
-}
-
-.attendance-row input {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--wine);
-}
-
 .event-objective {
   display: block;
   margin-top: 4px;
@@ -126,8 +105,4 @@
   margin: 6px 0 0;
   color: var(--muted);
   font-size: 12px;
-}
-
-.attendance-action {
-  margin-top: 8px;
 }

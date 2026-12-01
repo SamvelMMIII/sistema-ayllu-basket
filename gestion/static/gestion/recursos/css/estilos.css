@@ -274,6 +274,21 @@ button {
   color: var(--wine-dark);
 }
 
+.btn-danger {
+  background: #a12828;
+  color: #fff;
+}
+
+.btn-danger:hover,
+.btn-danger:focus-visible {
+  background: #7f1e1e;
+  color: #fff;
+}
+
+.actions form {
+  margin: 0;
+}
+
 .btn-sm {
   min-height: 32px;
   padding: 6px 10px;

@@ -21,39 +21,49 @@
       <p>Revisa los pagos recibidos, identifica cuotas pendientes y registra abonos.</p>
     </div>
     <div class="actions">
-      <button class="btn btn-light" onclick="window.print()"><i class="bi bi-download"></i> Exportar reporte</button><button class="btn btn-primary" data-open-modal="payment-modal"><i class="bi bi-plus-lg"></i> Registrar pago</button>
+      <button class="btn btn-light" onclick="window.print()"><i class="bi bi-download"></i> Exportar reporte</button>
+      <button class="btn btn-primary" data-open-modal="payment-modal"><i class="bi bi-plus-lg"></i> Registrar pago</button>
     </div>
   </section>
+
   <section class="stat-grid">
     <article class="card stat-card">
       <div class="stat-top">
-        <span>Recaudado en noviembre</span><span class="stat-icon"><i class="bi bi-cash-stack"></i></span>
+        <span>Recaudado en noviembre</span>
+        <span class="stat-icon"><i class="bi bi-cash-stack"></i></span>
       </div>
       <div class="stat-value" data-raised>$5,49 M</div>
       <div class="stat-foot">122 cuotas pagadas</div>
     </article>
+
     <article class="card stat-card">
       <div class="stat-top">
-        <span>Cuotas pendientes</span><span class="stat-icon"><i class="bi bi-exclamation-circle"></i></span>
+        <span>Cuotas pendientes</span>
+        <span class="stat-icon"><i class="bi bi-exclamation-circle"></i></span>
       </div>
       <div class="stat-value" data-pending>18</div>
       <div class="stat-foot">De 140 jugadores activos</div>
     </article>
+
     <article class="card stat-card">
       <div class="stat-top">
-        <span>Porcentaje de pago</span><span class="stat-icon"><i class="bi bi-pie-chart"></i></span>
+        <span>Porcentaje de pago</span>
+        <span class="stat-icon"><i class="bi bi-pie-chart"></i></span>
       </div>
       <div class="stat-value" data-paid-rate>87%</div>
       <div class="stat-foot">Meta mensual del club</div>
     </article>
+
     <article class="card stat-card">
       <div class="stat-top">
-        <span>Cuota mensual referencial</span><span class="stat-icon"><i class="bi bi-receipt"></i></span>
+        <span>Cuota mensual referencial</span>
+        <span class="stat-icon"><i class="bi bi-receipt"></i></span>
       </div>
       <div class="stat-value">$45.000</div>
       <div class="stat-foot">Por jugador · noviembre 2026</div>
     </article>
   </section>
+
   <div class="grid-2">
     <section class="stack">
       <article class="card">
@@ -67,7 +77,15 @@
         <div class="toolbar">
           <span class="toolbar-count">Registros de noviembre</span>
           <div class="filters">
-            <label class="search"><i class="bi bi-search"></i><input class="field" type="search" placeholder="Buscar jugador" data-filter-search="payments-table" /></label><select class="field" data-filter-select="payments-table">
+            <label class="search">
+              <i class="bi bi-search"></i>
+              <input
+                class="field"
+                type="search"
+                placeholder="Buscar jugador"
+                data-filter-search="payments-table" />
+            </label>
+            <select class="field" data-filter-select="payments-table">
               <option value="">Todos los estados</option>
               <option>Pendiente</option>
               <option>Pagado</option>
@@ -91,10 +109,12 @@
               <tr data-status="Pendiente">
                 <td>
                   <div class="player-cell">
-                    <span class="player-avatar">ML</span><span><span class="player-name">Matías López</span><br /><span class="muted">Carolina López</span></span>
+                    <span class="player-avatar">ML</span>
+                    <span><span class="player-name">Matías López</span>
+                    <br /><span class="muted">Carolina López</span></span>
                   </div>
                 </td>
-                <td>U11 Mixto</td>
+                <td>U11 / Mini</td>
                 <td>$45.000</td>
                 <td>
                   <span class="badge badge-yellow payment-badge">Pendiente</span>
@@ -108,7 +128,9 @@
               <tr data-status="Pendiente">
                 <td>
                   <div class="player-cell">
-                    <span class="player-avatar">TH</span><span><span class="player-name">Tomás Herrera</span><br /><span class="muted">Jorge Herrera</span></span>
+                    <span class="player-avatar">TH</span>
+                    <span><span class="player-name">Tomás Herrera</span>
+                    <br /><span class="muted">Jorge Herrera</span></span>
                   </div>
                 </td>
                 <td>U15 Varones</td>
@@ -125,7 +147,9 @@
               <tr data-status="Pendiente">
                 <td>
                   <div class="player-cell">
-                    <span class="player-avatar">CD</span><span><span class="player-name">Catalina Díaz</span><br /><span class="muted">Rosa Díaz</span></span>
+                    <span class="player-avatar">CD</span>
+                    <span><span class="player-name">Catalina Díaz</span>
+                    <br /><span class="muted">Rosa Díaz</span></span>
                   </div>
                 </td>
                 <td>U15 Damas</td>
@@ -142,10 +166,12 @@
               <tr data-status="Pagado">
                 <td>
                   <div class="player-cell">
-                    <span class="player-avatar">SR</span><span><span class="player-name">Sofía Rojas</span><br /><span class="muted">María Rojas</span></span>
+                    <span class="player-avatar">SR</span>
+                    <span><span class="player-name">Sofía Rojas</span>
+                    <br /><span class="muted">María Rojas</span></span>
                   </div>
                 </td>
-                <td>U11 Mixto</td>
+                <td>U11 / Mini</td>
                 <td>$45.000</td>
                 <td>
                   <span class="badge badge-green payment-badge">Pagado</span>
@@ -159,7 +185,9 @@
               <tr data-status="Pagado">
                 <td>
                   <div class="player-cell">
-                    <span class="player-avatar">AV</span><span><span class="player-name">Agustina Vera</span><br /><span class="muted">Claudia Vera</span></span>
+                    <span class="player-avatar">AV</span>
+                    <span><span class="player-name">Agustina Vera</span>
+                    <br /><span class="muted">Claudia Vera</span></span>
                   </div>
                 </td>
                 <td>U13 Damas</td>
@@ -176,7 +204,9 @@
               <tr data-status="Pagado">
                 <td>
                   <div class="player-cell">
-                    <span class="player-avatar">DR</span><span><span class="player-name">Diego Ramírez</span><br /><span class="muted">Pedro Ramírez</span></span>
+                    <span class="player-avatar">DR</span>
+                    <span><span class="player-name">Diego Ramírez</span>
+                    <br /><span class="muted">Pedro Ramírez</span></span>
                   </div>
                 </td>
                 <td>U13 Varones</td>
@@ -207,24 +237,29 @@
         </div>
         <div class="card-body">
           <div class="payment-legend">
-            <span>Recibido</span><strong>$5.490.000</strong>
+            <span>Recibido</span>
+            <strong>$5.490.000</strong>
           </div>
           <div class="payment-progress">
             <span></span>
           </div>
           <div class="payment-legend">
-            <span>122 de 140 pagos</span><span>87%</span>
+            <span>122 de 140 pagos</span>
+            <span>87%</span>
           </div>
           <div class="category-metrics" style="justify-content:space-between;margin-bottom:0">
             <div>
-              <strong>$810.000</strong><small>Por recaudar</small>
+              <strong>$810.000</strong>
+              <small>Por recaudar</small>
             </div>
             <div>
-              <strong>$6.300.000</strong><small>Meta mensual</small>
+              <strong>$6.300.000</strong>
+              <small>Meta mensual</small>
             </div>
           </div>
         </div>
       </article>
+
       <article class="card">
         <div class="card-head">
           <div>
@@ -263,6 +298,7 @@
           </div>
         </div>
       </article>
+
       <article class="card">
         <div class="card-head">
           <div>
@@ -274,14 +310,20 @@
           <div class="activity">
             <span class="activity-icon"><i class="bi bi-calendar2-week"></i></span>
             <div class="activity-copy">
-              <strong>Martes 10 de noviembre</strong><small>Envía avisos antes del vencimiento</small>
+              <strong>Martes 10 de noviembre</strong>
+              <small>Envía avisos antes del vencimiento</small>
             </div>
           </div>
-          {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}">Ver directorio de jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
+          {% if puede_gestionar_jugadores %}
+            <a class="link" href="{% url 'gestion:jugadores' %}">
+              Ver directorio de jugadores <i class="bi bi-arrow-right"></i>
+            </a>
+          {% endif %}
         </div>
       </article>
     </aside>
   </div>
+  <p class="footer-note">Los pagos y montos mostrados son de ejemplo; todav?a no se guardan en el sistema.</p>
 {% endblock %}
 
 {% block modals %}
@@ -297,16 +339,20 @@
       <div class="modal-body">
         <div class="form-grid">
           <div class="form-field full">
-            <label>Jugador</label><input class="field" name="player" id="payment-player" required placeholder="Nombre del jugador" />
+            <label>Jugador</label>
+            <input class="field" name="player" id="payment-player" required placeholder="Nombre del jugador" />
           </div>
           <div class="form-field">
-            <label>Mes</label><input class="field" name="month" value="Noviembre 2026" readonly />
+            <label>Mes</label>
+            <input class="field" name="month" value="Noviembre 2026" readonly />
           </div>
           <div class="form-field">
-            <label>Monto</label><input class="field" name="amount" type="number" value="45000" min="1" required />
+            <label>Monto</label>
+            <input class="field" name="amount" type="number" value="45000" min="1" required />
           </div>
           <div class="form-field full">
-            <label>Medio de pago</label><select class="field" name="method" required>
+            <label>Medio de pago</label>
+            <select class="field" name="method" required>
               <option>Transferencia</option>
               <option>Efectivo</option>
               <option>Débito</option>
@@ -316,7 +362,8 @@
         </div>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-light" data-close-modal>Cancelar</button><button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Confirmar pago</button>
+        <button type="button" class="btn btn-light" data-close-modal>Cancelar</button>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Confirmar pago</button>
       </div>
     </form>
   </dialog>
