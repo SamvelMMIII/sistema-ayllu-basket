@@ -47,6 +47,10 @@
           <dd>{{ solicitud.fecha_nacimiento|date:"d/m/Y" }}</dd>
         </div>
         <div>
+          <dt>Rama</dt>
+          <dd>{% if solicitud.rama %}{{ solicitud.get_rama_display }}{% else %}Pendiente de seleccionar{% endif %}</dd>
+        </div>
+        <div>
           <dt>Correo de contacto</dt>
           <dd>{{ solicitud.correo_contacto }}</dd>
         </div>
@@ -83,6 +87,16 @@
         </p>
         <form method="post" action="{% url 'gestion:aprobar_solicitud' solicitud.pk %}">
           {% csrf_token %}
+          {% if not solicitud.rama %}
+            <div class="form-field">
+              <label for="rama-solicitud">Rama</label>
+              <select class="field" id="rama-solicitud" name="rama" required>
+                <option value="">Selecciona una rama</option>
+                <option value="damas">Damas</option>
+                <option value="varones">Varones</option>
+              </select>
+            </div>
+          {% endif %}
           <button class="btn btn-success" type="submit">Aprobar solicitud</button>
         </form>
       </article>
@@ -92,8 +106,7 @@
         <p>Indica el motivo que se comunicará al correo de contacto.</p>
         <form
           method="post"
-          action="{% url 'gestion:rechazar_solicitud' solicitud.pk %}"
-        >
+          action="{% url 'gestion:rechazar_solicitud' solicitud.pk %}">
           {% csrf_token %}
           <div class="form-field">
             <label for="{{ form_rechazo.motivo_rechazo.id_for_label }}">

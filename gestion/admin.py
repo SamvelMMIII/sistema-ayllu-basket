@@ -1,10 +1,31 @@
+from django import forms
 from django.contrib import admin
-
+from .forms import ActualizarJugadorForm, CategoriaForm
+from .validaciones import normalizar_rut
 from .models import Apoderado, Categoria, Jugador, SolicitudInscripcion
 
-admin.site.register(Apoderado)
-admin.site.register(Categoria)
-admin.site.register(Jugador)
+class ApoderadoAdminForm(forms.ModelForm):
+    class Meta:
+        model = Apoderado
+        fields = "__all__"
+
+    def clean_rut_apoderado(self):
+        return normalizar_rut(self.cleaned_data["rut_apoderado"])
+
+
+@admin.register(Apoderado)
+class ApoderadoAdmin(admin.ModelAdmin):
+    form = ApoderadoAdminForm
+
+
+@admin.register(Categoria)
+class CategoriaAdmin(admin.ModelAdmin):
+    form = CategoriaForm
+
+
+@admin.register(Jugador)
+class JugadorAdmin(admin.ModelAdmin):
+    form = ActualizarJugadorForm
 
 
 @admin.register(SolicitudInscripcion)

@@ -29,7 +29,7 @@
       <h1>{% if form.instance.pk %}Editar categoría{% else %}Agregar categoría{% endif %}</h1>
       <p>
         {% if form.instance.pk %}
-          {{ form.instance.nombre_categoria }} · {{ form.instance.anio_inicio }}–{{ form.instance.anio_fin }}
+          {{ form.instance.nombre_categoria }} · desde {{ form.instance.edad_minima }}{% if form.instance.edad_maxima %} hasta {{ form.instance.edad_maxima }} años{% else %} años o más{% endif %}
         {% else %}
           Registra una nueva división.
         {% endif %}

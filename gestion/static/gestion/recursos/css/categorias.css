@@ -81,3 +81,10 @@
 .category-info i {
   color: var(--wine);
 }
+
+.category-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}

@@ -2,10 +2,10 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
-from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.db.models import Q
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -18,28 +18,50 @@ from .forms import (
     JugadorForm,
     RechazoSolicitudForm,
     SolicitudInscripcionForm,
-    normalizar_rut,
-    CategoriaForm
+    CategoriaForm,
 )
-from .models import Apoderado, Categoria, Jugador, SolicitudInscripcion
+from .models import (
+    RAMA_PERSONA_CHOICES,
+    Apoderado,
+    Categoria,
+    Jugador,
+    SolicitudInscripcion,
+)
+from .validaciones import calcular_edad
 
 
 def _es_menor_de_edad(fecha_nacimiento):
-    hoy = timezone.localdate()
-    edad = hoy.year - fecha_nacimiento.year - (
-        (hoy.month, hoy.day) < (fecha_nacimiento.month, fecha_nacimiento.day)
+    return calcular_edad(fecha_nacimiento) < 18
+
+
+def _usuario_puede_gestionar(request):
+    if request.user.is_superuser:
+        return True
+    perfil = getattr(request.user, "perfil", None)
+    return bool(perfil and perfil.rol in ("tesorera", "secretaria"))
+
+
+def _categoria_por_nacimiento(fecha_nacimiento, rama, temporada=None):
+    if temporada is None:
+        temporada = timezone.localdate().year
+
+    edad_en_temporada = temporada - fecha_nacimiento.year
+    categorias = Categoria.objects.filter(
+        edad_minima__lte=edad_en_temporada,
+        rama__in=(rama, "mixta"),
+    ).filter(
+        Q(edad_maxima__gte=edad_en_temporada) | Q(edad_maxima__isnull=True)
     )
-    return edad < 18
 
+    categoria_por_edad = categorias.filter(
+        edad_maxima__isnull=False,
+    ).order_by("-edad_minima", "edad_maxima", "nombre_categoria").first()
+    if categoria_por_edad:
+        return categoria_por_edad
 
-def _buscar_por_rut(modelo, campo, rut):
-    for registro in modelo.objects.all():
-        try:
-            if normalizar_rut(getattr(registro, campo)) == rut:
-                return registro
-        except ValidationError:
-            continue
-    return None
+    return categorias.filter(
+        edad_maxima__isnull=True,
+    ).order_by("-edad_minima", "nombre_categoria").first()
 
 
 def _notificar_revision(request, solicitud, asunto, mensaje):
@@ -91,9 +113,14 @@ def revisar_solicitud(request, solicitud_id):
     )
 
 
-@roles_requeridos("secretaria")
+@login_required(login_url="cuentas:login")
 @require_POST
 def aprobar_solicitud(request, solicitud_id):
+    if not request.user.is_superuser:
+        perfil = getattr(request.user, "perfil", None)
+        if not perfil or perfil.rol != "secretaria":
+            return redirect("cuentas:sin_permiso")
+
     try:
         with transaction.atomic():
             solicitud = get_object_or_404(
@@ -107,11 +134,9 @@ def aprobar_solicitud(request, solicitud_id):
                 )
                 return redirect("gestion:solicitudes_inscripcion")
 
-            jugador_existente = _buscar_por_rut(
-                Jugador,
-                "rut_jugador",
-                solicitud.rut_jugador,
-            )
+            jugador_existente = Jugador.objects.filter(
+                rut_jugador=solicitud.rut_jugador,
+            ).first()
             if jugador_existente:
                 messages.error(
                     request,
@@ -122,11 +147,22 @@ def aprobar_solicitud(request, solicitud_id):
                     solicitud_id=solicitud.pk,
                 )
 
-            anio = solicitud.fecha_nacimiento.year
-            categoria = Categoria.objects.filter(
-                anio_inicio__lte=anio,
-                anio_fin__gte=anio,
-            ).order_by("nombre_categoria").first()
+            rama = solicitud.rama or request.POST.get("rama", "")
+            ramas_validas = dict(RAMA_PERSONA_CHOICES)
+            if rama not in ramas_validas:
+                messages.error(
+                    request,
+                    "Selecciona Damas o Varones antes de aprobar la solicitud.",
+                )
+                return redirect(
+                    "gestion:revisar_solicitud",
+                    solicitud_id=solicitud.pk,
+                )
+
+            categoria = _categoria_por_nacimiento(
+                solicitud.fecha_nacimiento,
+                rama,
+            )
             if not categoria:
                 messages.error(
                     request,
@@ -155,11 +191,9 @@ def aprobar_solicitud(request, solicitud_id):
                         solicitud_id=solicitud.pk,
                     )
 
-                apoderado = _buscar_por_rut(
-                    Apoderado,
-                    "rut_apoderado",
-                    solicitud.rut_apoderado,
-                )
+                apoderado = Apoderado.objects.filter(
+                    rut_apoderado=solicitud.rut_apoderado,
+                ).first()
                 if not apoderado:
                     apoderado = Apoderado.objects.create(
                         nombre_completo=solicitud.nombre_apoderado,
@@ -171,16 +205,19 @@ def aprobar_solicitud(request, solicitud_id):
             Jugador.objects.create(
                 nombre_completo=solicitud.nombre_jugador,
                 rut_jugador=solicitud.rut_jugador,
+                rama=rama,
                 fecha_nacimiento=solicitud.fecha_nacimiento,
                 categoria=categoria,
                 apoderado=apoderado,
             )
             solicitud.estado = SolicitudInscripcion.Estado.APROBADA
+            solicitud.rama = rama
             solicitud.revisado_por = request.user
             solicitud.fecha_revision = timezone.now()
             solicitud.save(
                 update_fields=[
                     "estado",
+                    "rama",
                     "revisado_por",
                     "fecha_revision",
                 ]
@@ -188,7 +225,10 @@ def aprobar_solicitud(request, solicitud_id):
     except IntegrityError:
         messages.error(
             request,
-            "No se pudo aprobar la solicitud porque ya existe un registro con esos datos.",
+            (
+                "No se pudo aprobar la solicitud porque ya existe un "
+                "registro con esos datos."
+            ),
         )
         return redirect(
             "gestion:revisar_solicitud",
@@ -212,9 +252,14 @@ def aprobar_solicitud(request, solicitud_id):
     return redirect("gestion:solicitudes_inscripcion")
 
 
-@roles_requeridos("secretaria")
+@login_required(login_url="cuentas:login")
 @require_POST
 def rechazar_solicitud(request, solicitud_id):
+    if not request.user.is_superuser:
+        perfil = getattr(request.user, "perfil", None)
+        if not perfil or perfil.rol != "secretaria":
+            return redirect("cuentas:sin_permiso")
+
     solicitud = get_object_or_404(SolicitudInscripcion, pk=solicitud_id)
     if solicitud.estado != SolicitudInscripcion.Estado.PENDIENTE:
         messages.warning(request, "Esta solicitud ya fue revisada.")
@@ -307,26 +352,31 @@ def jugadores(request):
     })
 
 
-@roles_requeridos("tesorera", "secretaria")
+@login_required(login_url="cuentas:login")
 def registrar_jugador(request):
-    if request.method == 'POST':
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
+
+    if request.method == "POST":
         form = JugadorForm(request.POST)
         if form.is_valid():
             jugador = form.save(commit=False)
-            anio = jugador.fecha_nacimiento.year
-            categoria = Categoria.objects.filter(
-                anio_inicio__lte=anio,
-                anio_fin__gte=anio
-            ).order_by('nombre_categoria').first()
+            categoria = _categoria_por_nacimiento(
+                jugador.fecha_nacimiento,
+                jugador.rama,
+            )
             if categoria:
                 jugador.categoria = categoria
                 jugador.save()
-                messages.success(request, 'El jugador fue inscrito correctamente.')
-                return redirect('gestion:jugadores')
-            form.add_error('fecha_nacimiento', 'No hay una categoría configurada para el año de nacimiento ingresado.')
+                messages.success(request, "El jugador fue inscrito correctamente.")
+                return redirect("gestion:jugadores")
+            form.add_error(
+                "fecha_nacimiento",
+                "No hay una categoría configurada para el año de nacimiento ingresado.",
+            )
     else:
         form = JugadorForm()
-    return render(request, "gestion/registrar_jugador.html", {'form': form})
+    return render(request, "gestion/registrar_jugador.html", {"form": form})
 
 
 @roles_requeridos("tesorera", "secretaria")
@@ -404,7 +454,27 @@ def home(request):
 
 @login_required(login_url="cuentas:login")
 def categorias(request):
-    return render(request, "gestion/categorias.html")
+    temporada = timezone.localdate().year
+    categorias_club = sorted(
+        Categoria.objects.all(),
+        key=lambda categoria: (
+            categoria.edad_minima,
+            categoria.edad_maxima is None,
+            categoria.edad_maxima or 0,
+            categoria.nombre_categoria,
+        ),
+    )
+    return render(
+        request,
+        "gestion/categoria/categorias.html",
+        {
+            "categorias": categorias_club,
+            "temporada": temporada,
+            "total_categorias": len(categorias_club),
+            "total_jugadores": Jugador.objects.count(),
+            "puede_gestionar": _usuario_puede_gestionar(request),
+        },
+    )
 
 
 @login_required(login_url="cuentas:login")
@@ -421,45 +491,48 @@ def pagos(request):
 def usuarios(request):
     return redirect("admin:cuentas_perfilusuario_changelist")
 
-@roles_requeridos("tesorera", "secretaria")
+@login_required(login_url="cuentas:login")
 def crear_categoria(request):
-    if request.method == 'POST':
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
+    if request.method == "POST":
         form = CategoriaForm(request.POST)
         if form.is_valid():
             categoria = form.save()
-            messages.success(request, f'La categoría {categoria.nombre_categoria} fue creada.')
-            return redirect('gestion:categorias')
+            messages.success(
+                request,
+                f"La categoría {categoria.nombre_categoria} fue creada.",
+            )
+            return redirect("gestion:categorias")
     else:
         form = CategoriaForm()
+    return render(request, "gestion/categoria/categoria_form.html", {"form": form})
 
-    return render(request, 'gestion/categoria/categoria_form.html', {'form': form})
 
-
-@roles_requeridos("tesorera", "secretaria")
+@login_required(login_url="cuentas:login")
 def editar_categoria(request, categoria_id):
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
     categoria = get_object_or_404(Categoria, pk=categoria_id)
-    if request.method == 'POST':
+    if request.method == "POST":
         form = CategoriaForm(request.POST, instance=categoria)
         if form.is_valid():
             form.save()
-            messages.success(request, f'La categoría {categoria.nombre_categoria} fue actualizada.')
-            return redirect('gestion:categoria_detalle', categoria_id=categoria.pk)
+            messages.success(
+                request,
+                f"La categoría {categoria.nombre_categoria} fue actualizada.",
+            )
+            return redirect("gestion:categoria_detalle", categoria_id=categoria.pk)
     else:
         form = CategoriaForm(instance=categoria)
 
-    return render(request, 'gestion/categoria/categoria_form.html', {'form': form})
-
-@login_required(login_url="cuentas:login")
-def categorias(request):
-    lista = Categoria.objects.order_by("anio_inicio", "nombre_categoria")
-    return render(request, "gestion/categoria/categorias.html", {
-        "categorias": lista,
-        "total_categorias": lista.count(),
-        "total_jugadores": Jugador.objects.count(),
-    })
+    return render(request, "gestion/categoria/categoria_form.html", {"form": form})
 
 @login_required(login_url="cuentas:login")
 def categoria_detalle(request, categoria_id):
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
+
     categoria = get_object_or_404(Categoria, pk=categoria_id)
     jugadores_lista = (
         categoria.jugador_set
@@ -470,4 +543,34 @@ def categoria_detalle(request, categoria_id):
         "categoria": categoria,
         "jugadores": jugadores_lista,
         "total_jugadores": jugadores_lista.count(),
+        "temporada": timezone.localdate().year,
+        "puede_gestionar": _usuario_puede_gestionar(request),
     })
+
+
+@login_required(login_url="cuentas:login")
+@require_POST
+def eliminar_categoria(request, categoria_id):
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
+
+    categoria = get_object_or_404(Categoria, pk=categoria_id)
+    if categoria.jugador_set.exists():
+        messages.error(
+            request,
+            "No se puede eliminar esta categoría porque tiene jugadores asociados.",
+        )
+        return redirect("gestion:categoria_detalle", categoria_id=categoria.pk)
+
+    nombre_categoria = categoria.nombre_categoria
+    try:
+        categoria.delete()
+    except ProtectedError:
+        messages.error(
+            request,
+            "No se puede eliminar esta categoría porque tiene jugadores asociados.",
+        )
+        return redirect("gestion:categoria_detalle", categoria_id=categoria.pk)
+
+    messages.success(request, f"La categoría {nombre_categoria} fue eliminada.")
+    return redirect("gestion:categorias")

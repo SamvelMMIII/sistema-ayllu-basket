@@ -1,117 +1,330 @@
-import re
-
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from .models import Apoderado, Jugador, SolicitudInscripcion, Categoria
+from .models import (
+    Apoderado,
+    Categoria,
+    Jugador,
+    RAMA_PERSONA_CHOICES,
+    SolicitudInscripcion,
+)
+from .validaciones import calcular_edad, normalizar_rut
+
 
 class CategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
-        fields = ["nombre_categoria", "anio_inicio", "anio_fin"]
-
-class ApoderadoForm(forms.ModelForm):
-    class Meta:
-        model = Apoderado
-        fields = ['nombre_completo', 'rut_apoderado', 'telefono', 'correo']
+        fields = ["nombre_categoria", "rama", "edad_minima", "edad_maxima"]
         widgets = {
-            'nombre_completo': forms.TextInput(attrs={'class': 'field', 'placeholder': 'Nombre y apellido'}),
-            'rut_apoderado': forms.TextInput(attrs={'class': 'field', 'placeholder': 'RUT con dígito verificador'}),
-            'telefono': forms.TextInput(attrs={'class': 'field', 'placeholder': '+56 9 1234 5678'}),
-            'correo': forms.EmailInput(attrs={'class': 'field', 'placeholder': 'correo@ejemplo.cl'}),
+            "nombre_categoria": forms.TextInput(attrs={"class": "field"}),
+            "rama": forms.Select(attrs={"class": "field"}),
+            "edad_minima": forms.NumberInput(attrs={"class": "field", "min": 1}),
+            "edad_maxima": forms.NumberInput(attrs={"class": "field", "min": 1}),
         }
         labels = {
-            'nombre_completo': 'Nombre completo',
-            'rut_apoderado': 'RUT',
-            'telefono': 'Teléfono',
-            'correo': 'Correo electrónico',
+            "nombre_categoria": "Nombre de la categoría",
+            "rama": "Rama",
+            "edad_minima": "Edad mínima",
+            "edad_maxima": "Edad máxima (opcional para TC)",
+        }
+
+    def clean(self):
+        datos = super().clean()
+        nombre = datos.get("nombre_categoria", "").strip()
+        rama = datos.get("rama")
+        edad_minima = datos.get("edad_minima")
+        edad_maxima = datos.get("edad_maxima")
+
+        if not nombre or not rama or edad_minima is None:
+            return datos
+
+        if edad_minima < 1:
+            self.add_error(
+                "edad_minima",
+                "La edad mínima debe ser al menos 1.",
+            )
+
+        if edad_maxima is not None and edad_maxima < edad_minima:
+            self.add_error(
+                "edad_maxima",
+                "La edad máxima debe ser igual o mayor que la mínima.",
+            )
+
+        categorias = Categoria.objects.all()
+        if self.instance.pk:
+            categorias = categorias.exclude(pk=self.instance.pk)
+
+        if categorias.filter(nombre_categoria__iexact=nombre).exists():
+            self.add_error(
+                "nombre_categoria",
+                "Ya existe una categoría con ese nombre.",
+            )
+
+        nombre_tc = nombre.casefold()
+        es_damas_tc = nombre_tc == "damas tc"
+        es_varones_tc = nombre_tc == "varones tc"
+        es_tc = es_damas_tc or es_varones_tc
+
+        if edad_maxima is None:
+            if es_damas_tc:
+                rama_tc = "damas"
+            elif es_varones_tc:
+                rama_tc = "varones"
+            else:
+                rama_tc = None
+            if not es_tc or rama != rama_tc or edad_minima != 18:
+                self.add_error(
+                    "edad_maxima",
+                    (
+                        "Solo Damas TC o Varones TC puede quedar sin edad máxima; "
+                        "su edad mínima debe ser 18."
+                    ),
+                )
+        elif es_tc:
+            self.add_error(
+                "edad_maxima",
+                "Las categorías TC no tienen una edad máxima.",
+            )
+
+        if (
+            self.instance.pk
+            and self.instance.jugador_set.exists()
+            and (
+                rama != self.instance.rama
+                or edad_minima != self.instance.edad_minima
+                or edad_maxima != self.instance.edad_maxima
+            )
+        ):
+            self.add_error(
+                "edad_minima",
+                (
+                    "No cambies la rama o las edades mientras haya jugadores "
+                    "asociados. Reasigna primero a esos jugadores."
+                ),
+            )
+
+        rangos_validos = (
+            edad_maxima is not None
+            and edad_maxima >= edad_minima
+        )
+        if rangos_validos:
+            for categoria in categorias:
+                ramas_se_superponen = (
+                    rama == "mixta"
+                    or categoria.rama == "mixta"
+                    or rama == categoria.rama
+                )
+                if not ramas_se_superponen:
+                    continue
+
+                categoria_tc = (
+                    categoria.nombre_categoria.casefold()
+                    in ("damas tc", "varones tc")
+                    and categoria.edad_minima == 18
+                    and categoria.edad_maxima is None
+                )
+                if es_tc and edad_maxima is None:
+                    continue
+                if categoria_tc:
+                    continue
+
+                if categoria.edad_maxima is None:
+                    rangos_se_superponen = categoria.edad_minima <= edad_maxima
+                else:
+                    rangos_se_superponen = (
+                        edad_minima <= categoria.edad_maxima
+                        and categoria.edad_minima <= edad_maxima
+                    )
+
+                if rangos_se_superponen:
+                    self.add_error(
+                        "edad_minima",
+                        (
+                            f"El rango se cruza con la categoría "
+                            f"{categoria.nombre_categoria}."
+                        ),
+                    )
+                    break
+        return datos
+
+
+class ApoderadoForm(forms.ModelForm):
+    def clean_rut_apoderado(self):
+        return normalizar_rut(self.cleaned_data["rut_apoderado"])
+
+    class Meta:
+        model = Apoderado
+        fields = ["nombre_completo", "rut_apoderado", "telefono", "correo"]
+        widgets = {
+            "nombre_completo": forms.TextInput(
+                attrs={"class": "field", "placeholder": "Nombre y apellido"}
+            ),
+            "rut_apoderado": forms.TextInput(
+                attrs={"class": "field", "placeholder": "RUT con dígito verificador"}
+            ),
+            "telefono": forms.TextInput(
+                attrs={"class": "field", "placeholder": "+56 9 1234 5678"}
+            ),
+            "correo": forms.EmailInput(
+                attrs={"class": "field", "placeholder": "correo@ejemplo.cl"}
+            ),
+        }
+        labels = {
+            "nombre_completo": "Nombre completo",
+            "rut_apoderado": "RUT",
+            "telefono": "Teléfono",
+            "correo": "Correo electrónico",
         }
 
 
 class JugadorForm(forms.ModelForm):
+    def clean_rut_jugador(self):
+        return normalizar_rut(self.cleaned_data["rut_jugador"])
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['apoderado'].empty_label = 'Sin apoderado (jugador adulto)'
+        self.fields["apoderado"].empty_label = "Sin apoderado (jugador adulto)"
+
+    def clean_fecha_nacimiento(self):
+        fecha = self.cleaned_data["fecha_nacimiento"]
+        if fecha > timezone.localdate():
+            raise ValidationError("La fecha de nacimiento no puede ser futura.")
+        return fecha
+
+    def clean(self):
+        datos = super().clean()
+        fecha = datos.get("fecha_nacimiento")
+        if fecha and calcular_edad(fecha) < 18 and not datos.get("apoderado"):
+            self.add_error(
+                "apoderado",
+                "Selecciona un apoderado para registrar a un jugador menor de edad.",
+            )
+        return datos
 
     class Meta:
         model = Jugador
-        fields = ['nombre_completo', 'rut_jugador', 'fecha_nacimiento', 'apoderado']
+        fields = [
+            "nombre_completo",
+            "rut_jugador",
+            "rama",
+            "fecha_nacimiento",
+            "apoderado",
+        ]
         widgets = {
-            'nombre_completo': forms.TextInput(attrs={'class': 'field', 'placeholder': 'Nombre y apellido'}),
-            'rut_jugador': forms.TextInput(attrs={'class': 'field', 'placeholder': 'RUT con dígito verificador'}),
-            'fecha_nacimiento': forms.DateInput(attrs={'class': 'field', 'type': 'date'}),
-            'apoderado': forms.Select(attrs={'class': 'field'}),
+            "nombre_completo": forms.TextInput(
+                attrs={"class": "field", "placeholder": "Nombre y apellido"}
+            ),
+            "rut_jugador": forms.TextInput(
+                attrs={"class": "field", "placeholder": "RUT con dígito verificador"}
+            ),
+            "fecha_nacimiento": forms.DateInput(
+                attrs={"class": "field", "type": "date"}
+            ),
+            "apoderado": forms.Select(attrs={"class": "field"}),
         }
         labels = {
-            'nombre_completo': 'Nombre del jugador',
-            'rut_jugador': 'RUT del jugador',
-            'fecha_nacimiento': 'Fecha de nacimiento',
-            'apoderado': 'Apoderado responsable',
+            "nombre_completo": "Nombre del jugador",
+            "rut_jugador": "RUT del jugador",
+            "rama": "Rama",
+            "fecha_nacimiento": "Fecha de nacimiento",
+            "apoderado": "Apoderado responsable",
         }
 
 
 class ActualizarJugadorForm(forms.ModelForm):
+    def clean_rut_jugador(self):
+        return normalizar_rut(self.cleaned_data["rut_jugador"])
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['apoderado'].empty_label = 'Sin apoderado (jugador adulto)'
+        self.fields["apoderado"].empty_label = "Sin apoderado (jugador adulto)"
+
+    def clean_fecha_nacimiento(self):
+        fecha = self.cleaned_data["fecha_nacimiento"]
+        if fecha > timezone.localdate():
+            raise ValidationError("La fecha de nacimiento no puede ser futura.")
+        return fecha
+
+    def clean(self):
+        datos = super().clean()
+        fecha = datos.get("fecha_nacimiento")
+        rama = datos.get("rama")
+        categoria = datos.get("categoria")
+
+        if fecha and calcular_edad(fecha) < 18 and not datos.get("apoderado"):
+            self.add_error(
+                "apoderado",
+                "Selecciona un apoderado para mantener el registro de un menor.",
+            )
+
+        if fecha and rama and categoria:
+            edad_temporada = timezone.localdate().year - fecha.year
+            rama_valida = categoria.rama in (rama, "mixta")
+            edad_valida = (
+                edad_temporada >= categoria.edad_minima
+                and (
+                    categoria.edad_maxima is None
+                    or edad_temporada <= categoria.edad_maxima
+                )
+            )
+            if not rama_valida or not edad_valida:
+                self.add_error(
+                    "categoria",
+                    (
+                        "La categoría no corresponde a la rama y edad del "
+                        "jugador para esta temporada."
+                    ),
+                )
+        return datos
 
     class Meta:
         model = Jugador
-        fields = ['nombre_completo', 'rut_jugador', 'fecha_nacimiento', 'categoria', 'apoderado']
+        fields = [
+            "nombre_completo",
+            "rut_jugador",
+            "rama",
+            "fecha_nacimiento",
+            "categoria",
+            "apoderado",
+        ]
         widgets = {
-            'nombre_completo': forms.TextInput(attrs={'class': 'field', 'autocomplete': 'name'}),
-            'rut_jugador': forms.TextInput(attrs={'class': 'field', 'placeholder': 'RUT con dígito verificador'}),
-            'fecha_nacimiento': forms.DateInput(attrs={'class': 'field', 'type': 'date'}),
-            'categoria': forms.Select(attrs={'class': 'field'}),
-            'apoderado': forms.Select(attrs={'class': 'field'}),
+            "nombre_completo": forms.TextInput(
+                attrs={"class": "field", "autocomplete": "name"}
+            ),
+            "rut_jugador": forms.TextInput(
+                attrs={"class": "field", "placeholder": "RUT con dígito verificador"}
+            ),
+            "fecha_nacimiento": forms.DateInput(
+                attrs={"class": "field", "type": "date"}
+            ),
+            "categoria": forms.Select(attrs={"class": "field"}),
+            "apoderado": forms.Select(attrs={"class": "field"}),
         }
         labels = {
-            'nombre_completo': 'Nombre completo',
-            'rut_jugador': 'RUT del jugador',
-            'fecha_nacimiento': 'Fecha de nacimiento',
-            'categoria': 'Categoría',
-            'apoderado': 'Apoderado responsable',
+            "nombre_completo": "Nombre completo",
+            "rut_jugador": "RUT del jugador",
+            "rama": "Rama",
+            "fecha_nacimiento": "Fecha de nacimiento",
+            "categoria": "Categoría",
+            "apoderado": "Apoderado responsable",
         }
-
-
-def normalizar_rut(valor):
-    rut = re.sub(r"[.\s-]", "", valor or "").upper()
-    if len(rut) < 2 or len(rut) > 9 or not rut[:-1].isdigit():
-        raise ValidationError("Ingresa un RUT válido.")
-
-    numero = rut[:-1]
-    if int(numero) == 0:
-        raise ValidationError("Ingresa un RUT válido.")
-
-    suma = 0
-    factor = 2
-
-    for digito in reversed(numero):
-        suma += int(digito) * factor
-        factor = 2 if factor == 7 else factor + 1
-
-    resultado = 11 - suma % 11
-    if resultado == 11:
-        digito_esperado = "0"
-    elif resultado == 10:
-        digito_esperado = "K"
-    else:
-        digito_esperado = str(resultado)
-
-    if rut[-1] != digito_esperado:
-        raise ValidationError("El dígito verificador del RUT no es válido.")
-
-    return f"{int(numero)}-{digito_esperado}"
 
 
 class SolicitudInscripcionForm(forms.ModelForm):
+    rama = forms.ChoiceField(
+        choices=RAMA_PERSONA_CHOICES,
+        label="Rama",
+        widget=forms.Select(attrs={"class": "field"}),
+    )
+
     class Meta:
         model = SolicitudInscripcion
         fields = [
             "nombre_jugador",
             "rut_jugador",
             "fecha_nacimiento",
+            "rama",
             "correo_contacto",
             "nombre_apoderado",
             "rut_apoderado",
@@ -136,6 +349,7 @@ class SolicitudInscripcionForm(forms.ModelForm):
                     "type": "date",
                 }
             ),
+            "rama": forms.Select(attrs={"class": "field"}),
             "correo_contacto": forms.EmailInput(
                 attrs={
                     "class": "field",
@@ -165,6 +379,7 @@ class SolicitudInscripcionForm(forms.ModelForm):
             "nombre_jugador": "Nombre completo del jugador",
             "rut_jugador": "RUT del jugador",
             "fecha_nacimiento": "Fecha de nacimiento",
+            "rama": "Rama",
             "correo_contacto": "Correo de contacto (apoderado si es menor)",
             "nombre_apoderado": "Nombre completo del apoderado",
             "rut_apoderado": "RUT del apoderado",
@@ -173,21 +388,17 @@ class SolicitudInscripcionForm(forms.ModelForm):
 
     def clean_rut_jugador(self):
         rut = normalizar_rut(self.cleaned_data["rut_jugador"])
-        jugadores = Jugador.objects.values_list(
-            "rut_jugador",
-            flat=True,
-        )
-        if self._rut_en_lista(rut, jugadores):
+        if Jugador.objects.filter(rut_jugador=rut).exists():
             raise ValidationError("Ya existe un jugador con este RUT.")
 
-        solicitudes = SolicitudInscripcion.objects.filter(
-            estado=SolicitudInscripcion.Estado.PENDIENTE
-        ).values_list("rut_jugador", flat=True)
-        if self._rut_en_lista(rut, solicitudes):
+        solicitud_pendiente = SolicitudInscripcion.objects.filter(
+            rut_jugador=rut,
+            estado=SolicitudInscripcion.Estado.PENDIENTE,
+        ).exists()
+        if solicitud_pendiente:
             raise ValidationError(
                 "Ya existe una solicitud pendiente para este RUT."
             )
-
         return rut
 
     def clean_rut_apoderado(self):
@@ -210,11 +421,7 @@ class SolicitudInscripcionForm(forms.ModelForm):
         if not fecha:
             return datos
 
-        hoy = timezone.localdate()
-        edad = hoy.year - fecha.year - (
-            (hoy.month, hoy.day) < (fecha.month, fecha.day)
-        )
-        if edad < 18:
+        if calcular_edad(fecha) < 18:
             campos_apoderado = [
                 "nombre_apoderado",
                 "rut_apoderado",
@@ -226,19 +433,8 @@ class SolicitudInscripcionForm(forms.ModelForm):
                         campo,
                         "Este dato es obligatorio para inscribir a un menor.",
                     )
-
         return datos
 
-    @staticmethod
-    def _rut_en_lista(rut, lista):
-        for rut_guardado in lista:
-            try:
-                if normalizar_rut(rut_guardado) == rut:
-                    return True
-            except ValidationError:
-                continue
-
-        return False
 
 class RechazoSolicitudForm(forms.Form):
     motivo_rechazo = forms.CharField(
