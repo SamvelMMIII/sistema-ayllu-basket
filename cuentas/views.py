@@ -30,7 +30,7 @@ def iniciar_sesion(request):
 @require_POST
 def cerrar_sesion(request):
     logout(request)
-    messages.success(request, "Se cerr\u00f3 la sesi\u00f3n.")
+    messages.success(request, "Se cerró la sesión.")
     return redirect("cuentas:login")
 
 

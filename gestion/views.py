@@ -1,14 +1,23 @@
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.crypto import get_random_string
+from django.utils.encoding import force_bytes
+from django.utils.html import strip_tags
+from django.utils.http import urlsafe_base64_encode
 from django.views.decorators.http import require_POST
+
+from cuentas.models import PerfilUsuario
 
 from .forms import (
     ActualizarJugadorForm,
@@ -61,6 +70,110 @@ def _categoria_por_nacimiento(fecha_nacimiento, rama, temporada=None):
         edad_maxima__isnull=True,
     ).order_by("-edad_minima", "nombre_categoria").first()
 
+
+def _crear_cuenta_de_acceso(rut, correo, nombre, rol, jugador=None, apoderado=None):
+    perfil_rut = PerfilUsuario.objects.select_related("usuario").filter(
+        rut=rut,
+    ).first()
+    if jugador:
+        perfil_persona = PerfilUsuario.objects.select_related("usuario").filter(
+            jugador=jugador,
+        ).first()
+    else:
+        perfil_persona = PerfilUsuario.objects.select_related("usuario").filter(
+            apoderado=apoderado,
+        ).first()
+
+    if perfil_rut and perfil_persona and perfil_rut.pk != perfil_persona.pk:
+        raise IntegrityError("El RUT ya esta vinculado a otra cuenta.")
+
+    perfil = perfil_rut or perfil_persona
+    if perfil:
+        if perfil.rol != rol:
+            raise IntegrityError("El RUT ya tiene otro rol de acceso.")
+        if perfil.jugador_id not in (None, jugador.pk if jugador else None):
+            raise IntegrityError("El jugador ya esta vinculado a otra cuenta.")
+        if perfil.apoderado_id not in (None, apoderado.pk if apoderado else None):
+            raise IntegrityError("El apoderado ya esta vinculado a otra cuenta.")
+
+        perfil.rut = rut
+        perfil.jugador = jugador
+        perfil.apoderado = apoderado
+        if apoderado:
+            perfil.telefono = apoderado.telefono
+        perfil.save(update_fields=["rut", "jugador", "apoderado", "telefono"])
+
+        usuario = perfil.usuario
+        if not usuario.has_usable_password():
+            usuario.set_password(get_random_string(50))
+            usuario.save(update_fields=["password"])
+            return perfil, True
+        return perfil, False
+
+    User = get_user_model()
+    usuario = User.objects.filter(username=rut).first()
+    if usuario:
+        perfil_existente = PerfilUsuario.objects.filter(usuario=usuario).exists()
+        if usuario.is_staff or perfil_existente:
+            raise IntegrityError("El RUT ya esta asociado a una cuenta del club.")
+        if usuario.email and usuario.email.casefold() != correo.casefold():
+            raise IntegrityError("El RUT ya esta asociado a otro correo.")
+        if not usuario.email:
+            usuario.email = correo
+        enviar_activacion = not usuario.has_usable_password()
+        if enviar_activacion:
+            usuario.set_password(get_random_string(50))
+            usuario.save(update_fields=["email", "password"])
+        else:
+            usuario.save(update_fields=["email"])
+    else:
+        partes_nombre = nombre.strip().split(maxsplit=1)
+        usuario = User(
+            username=rut,
+            email=correo,
+            first_name=partes_nombre[0][:30] if partes_nombre else "",
+            last_name=partes_nombre[1][:150] if len(partes_nombre) > 1 else "",
+        )
+        usuario.set_password(get_random_string(50))
+        usuario.save()
+        enviar_activacion = True
+
+    perfil = PerfilUsuario.objects.create(
+        usuario=usuario,
+        rut=rut,
+        rol=rol,
+        jugador=jugador,
+        apoderado=apoderado,
+        telefono=apoderado.telefono if apoderado else "",
+    )
+    return perfil, enviar_activacion
+
+
+def _enviar_enlace_activacion(request, usuario):
+    uid = urlsafe_base64_encode(force_bytes(usuario.pk))
+    token = default_token_generator.make_token(usuario)
+    ruta = reverse(
+        "cuentas:password_reset_confirm",
+        kwargs={"uidb64": uid, "token": token},
+    )
+    enlace = request.build_absolute_uri(ruta)
+    contenido_html = render_to_string(
+        "cuentas/activar_cuenta.html",
+        {
+            "nombre": usuario.get_full_name() or usuario.email,
+            "enlace": enlace,
+        },
+    )
+    return bool(
+        send_mail(
+            "Activa tu cuenta de Ayllu Basket",
+            strip_tags(contenido_html),
+            settings.DEFAULT_FROM_EMAIL,
+            [usuario.email],
+            fail_silently=True,
+            html_message=contenido_html,
+        )
+    )
 
 def _notificar_revision(request, solicitud, asunto, mensaje):
     enviado = send_mail(
@@ -129,6 +242,8 @@ def aprobar_solicitud(request, solicitud_id):
         if not perfil or perfil.rol != "secretaria":
             return redirect("cuentas:sin_permiso")
 
+    perfil_acceso = None
+    enviar_activacion = False
     try:
         with transaction.atomic():
             solicitud = get_object_or_404(
@@ -210,7 +325,7 @@ def aprobar_solicitud(request, solicitud_id):
                         correo=solicitud.correo_contacto,
                     )
 
-            Jugador.objects.create(
+            jugador = Jugador.objects.create(
                 nombre_completo=solicitud.nombre_jugador,
                 rut_jugador=solicitud.rut_jugador,
                 rama=rama,
@@ -218,6 +333,22 @@ def aprobar_solicitud(request, solicitud_id):
                 categoria=categoria,
                 apoderado=apoderado,
             )
+            if apoderado:
+                perfil_acceso, enviar_activacion = _crear_cuenta_de_acceso(
+                    apoderado.rut_apoderado,
+                    apoderado.correo,
+                    apoderado.nombre_completo,
+                    PerfilUsuario.Rol.APODERADO,
+                    apoderado=apoderado,
+                )
+            else:
+                perfil_acceso, enviar_activacion = _crear_cuenta_de_acceso(
+                    jugador.rut_jugador,
+                    solicitud.correo_contacto,
+                    jugador.nombre_completo,
+                    PerfilUsuario.Rol.JUGADOR,
+                    jugador=jugador,
+                )
             solicitud.estado = SolicitudInscripcion.Estado.APROBADA
             solicitud.rama = rama
             solicitud.revisado_por = request.user
@@ -247,16 +378,28 @@ def aprobar_solicitud(request, solicitud_id):
         request,
         "La solicitud fue aprobada y el jugador quedó registrado.",
     )
-    _notificar_revision(
-        request,
-        solicitud,
-        "Solicitud de inscripción aprobada",
-        (
-            f"La solicitud de inscripción de {solicitud.nombre_jugador} "
-            "fue aprobada. El club te contactará para continuar con la "
-            "activación de la cuenta."
-        ),
-    )
+    if enviar_activacion:
+        if _enviar_enlace_activacion(request, perfil_acceso.usuario):
+            messages.success(
+                request,
+                "Enviamos un enlace para crear la contraseña de acceso.",
+            )
+        else:
+            messages.warning(
+                request,
+                "La cuenta quedó creada, pero no se pudo enviar el enlace. "
+                "Contacta al club para activarla.",
+            )
+    else:
+        _notificar_revision(
+            request,
+            solicitud,
+            "Solicitud de inscripción aprobada",
+            (
+                f"La solicitud de inscripción de {solicitud.nombre_jugador} "
+                "fue aprobada. La cuenta ya puede seguir utilizándose."
+            ),
+        )
     return redirect("gestion:solicitudes_inscripcion")
 
 
@@ -523,8 +666,10 @@ def pagos(request):
     return render(request, "gestion/pagos.html")
 
 
-@staff_member_required
+@login_required(login_url="cuentas:login")
 def usuarios(request):
+    if not request.user.is_superuser:
+        return redirect("cuentas:sin_permiso")
     return redirect("admin:cuentas_perfilusuario_changelist")
 
 @login_required(login_url="cuentas:login")
