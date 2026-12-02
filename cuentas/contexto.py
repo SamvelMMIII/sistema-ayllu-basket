@@ -11,6 +11,9 @@ def contexto_cuenta(request):
     )
     return {
         "perfil_actual": perfil,
+        "puede_gestionar_usuarios": bool(
+            usuario.is_authenticated and usuario.is_superuser
+        ),
         "puede_gestionar_jugadores": bool(
             usuario.is_authenticated
             and (

@@ -84,7 +84,7 @@
             <span>Pagos</span>
           </a>
 
-          {% if user.is_staff %}
+          {% if puede_gestionar_usuarios %}
             <a
               class="nav-link {% if request.resolver_match.url_name == 'usuarios' %}active{% endif %}"
               href="{% url 'gestion:usuarios' %}">
