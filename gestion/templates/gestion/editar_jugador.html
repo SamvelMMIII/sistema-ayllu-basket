@@ -33,32 +33,44 @@
         {% csrf_token %}
         {{ form.non_field_errors }}
         <div class="form-grid">
+
           <div class="form-field">
             <label for="{{ form.nombre_completo.id_for_label }}">{{ form.nombre_completo.label }}</label>
             {{ form.nombre_completo }}
             {{ form.nombre_completo.errors }}
           </div>
+
           <div class="form-field">
             <label for="{{ form.rut_jugador.id_for_label }}">{{ form.rut_jugador.label }}</label>
             {{ form.rut_jugador }}
             {{ form.rut_jugador.errors }}
           </div>
+
+          <div class="form-field">
+            <label for="{{ form.rama.id_for_label }}">{{ form.rama.label }}</label>
+            {{ form.rama }}
+            {{ form.rama.errors }}
+          </div>
+
           <div class="form-field">
             <label for="{{ form.fecha_nacimiento.id_for_label }}">{{ form.fecha_nacimiento.label }}</label>
             {{ form.fecha_nacimiento }}
             {{ form.fecha_nacimiento.errors }}
           </div>
+
           <div class="form-field">
             <label for="{{ form.categoria.id_for_label }}">{{ form.categoria.label }}</label>
             {{ form.categoria }}
             {{ form.categoria.errors }}
           </div>
+
           <div class="form-field full">
             <label for="{{ form.apoderado.id_for_label }}">{{ form.apoderado.label }}</label>
             {{ form.apoderado }}
             {{ form.apoderado.errors }}
           </div>
         </div>
+
         <div class="player-form-actions">
           <a href="{% url 'gestion:jugadores' %}" class="btn btn-light">Cancelar</a>
           <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Guardar cambios</button>

@@ -1,5 +1,18 @@
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
+
+
+RAMA_CHOICES = (
+    ("mixta", "Mixta"),
+    ("damas", "Damas"),
+    ("varones", "Varones"),
+)
+
+RAMA_PERSONA_CHOICES = (
+    ("damas", "Damas"),
+    ("varones", "Varones"),
+)
 
 class Apoderado(models.Model):
     nombre_completo = models.CharField(max_length=150)
@@ -11,9 +24,20 @@ class Apoderado(models.Model):
         return self.nombre_completo
 
 class Categoria(models.Model):
-    nombre_categoria = models.CharField(max_length=100)
-    anio_inicio = models.IntegerField()
-    anio_fin = models.IntegerField()
+    nombre_categoria = models.CharField(max_length=100, unique=True)
+    rama = models.CharField(max_length=10, choices=RAMA_CHOICES, default="varones")
+    edad_minima = models.PositiveSmallIntegerField()
+    edad_maxima = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    @property
+    def anio_inicio(self):
+        if self.edad_maxima is None:
+            return None
+        return timezone.localdate().year - self.edad_maxima
+
+    @property
+    def anio_fin(self):
+        return timezone.localdate().year - self.edad_minima
 
     def __str__(self):
         return self.nombre_categoria
@@ -27,6 +51,7 @@ class Jugador(models.Model):
     )
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT)
     nombre_completo = models.CharField(max_length=150)
+    rama = models.CharField(max_length=10, choices=RAMA_PERSONA_CHOICES, default="varones")
     fecha_nacimiento = models.DateField()
     rut_jugador = models.CharField(max_length=15, unique=True)
 
@@ -43,6 +68,12 @@ class SolicitudInscripcion(models.Model):
     nombre_jugador = models.CharField(max_length=150)
     rut_jugador = models.CharField(max_length=15)
     fecha_nacimiento = models.DateField()
+    rama = models.CharField(
+        max_length=10,
+        choices=RAMA_PERSONA_CHOICES,
+        blank=True,
+        default="",
+    )
     correo_contacto = models.EmailField()
     nombre_apoderado = models.CharField(max_length=150, blank=True)
     rut_apoderado = models.CharField(max_length=15, blank=True)

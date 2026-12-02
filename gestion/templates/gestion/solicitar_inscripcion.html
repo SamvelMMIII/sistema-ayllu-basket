@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/acceso.css' %}">
   </head>
 
-
   <body class="auth-page">
     <main class="auth-card">
       <section class="auth-brand">
@@ -18,7 +17,6 @@
           <img src="{% static 'gestion/recursos/img/ayllu-basket-logo.jpg' %}" alt="">
           <span>AYLLU <b>BASKET</b></span>
         </a>
-
 
         <div class="auth-brand-copy">
           <span class="auth-mark"><i class="bi bi-person-plus"></i></span>
@@ -41,6 +39,7 @@
           {% if form.non_field_errors %}
             <div class="auth-error" role="alert">{{ form.non_field_errors }}</div>
           {% endif %}
+
           <div class="form-field">
             <label for="{{ form.nombre_jugador.id_for_label }}">{{ form.nombre_jugador.label }}</label>
             {{ form.nombre_jugador }}
@@ -51,6 +50,12 @@
             <label for="{{ form.rut_jugador.id_for_label }}">{{ form.rut_jugador.label }}</label>
             {{ form.rut_jugador }}
             {{ form.rut_jugador.errors }}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.rama.id_for_label }}">{{ form.rama.label }}</label>
+            {{ form.rama }}
+            {{ form.rama.errors }}
           </div>
 
           <div class="form-field">
@@ -67,6 +72,7 @@
 
           <h3>Datos del apoderado</h3>
           <p class="form-hint">Obligatorios para jugadores menores de 18 años.</p>
+
           <div class="form-field">
             <label for="{{ form.nombre_apoderado.id_for_label }}">{{ form.nombre_apoderado.label }}</label>
             {{ form.nombre_apoderado }}

@@ -1,19 +1,26 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import (
+    AuthenticationForm,
+    PasswordResetForm,
+    SetPasswordForm,
+)
+from django.core.exceptions import ValidationError
 from django.db.models import Q
+from gestion.validaciones import normalizar_rut
+from .models import PerfilUsuario
 
 User = get_user_model()
 
 
 class InicioSesionForm(AuthenticationForm):
-    username = forms.EmailField(
-        label="Correo electrónico",
-        widget=forms.EmailInput(
+    username = forms.CharField(
+        label="Correo electrónico o RUT",
+        widget=forms.TextInput(
             attrs={
                 "class": "field",
                 "autocomplete": "username",
-                "placeholder": "nombre@correo.cl",
+                "placeholder": "correo@ejemplo.cl o 12.345.678-9",
             }
         ),
     )
@@ -30,12 +37,49 @@ class InicioSesionForm(AuthenticationForm):
     )
 
     def clean(self):
-        correo = self.cleaned_data.get("username", "").strip().lower()
-        if correo:
+        identificador = self.cleaned_data.get("username", "").strip()
+        if "@" in identificador:
             usuario = User.objects.filter(
-                Q(email__iexact=correo) | Q(username__iexact=correo)
+                Q(email__iexact=identificador)
+                | Q(username__iexact=identificador)
             ).first()
             if usuario:
                 self.cleaned_data["username"] = usuario.get_username()
-
+        elif identificador:
+            try:
+                rut = normalizar_rut(identificador)
+            except ValidationError:
+                rut = ""
+            if rut:
+                perfil = PerfilUsuario.objects.select_related("usuario").filter(
+                    rut=rut
+                ).first()
+                if perfil:
+                    self.cleaned_data["username"] = perfil.usuario.get_username()
         return super().clean()
+
+
+class RecuperarContrasenaForm(PasswordResetForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].label = "Correo electrónico de la cuenta"
+        self.fields["email"].widget.attrs.update(
+            {
+                "class": "field",
+                "autocomplete": "email",
+                "placeholder": "correo@ejemplo.cl",
+            }
+        )
+
+
+class CambiarContrasenaForm(SetPasswordForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].label = "Nueva contraseña"
+        self.fields["new_password1"].widget.attrs.update(
+            {"class": "field", "autocomplete": "new-password"}
+        )
+        self.fields["new_password2"].label = "Confirma la nueva contraseña"
+        self.fields["new_password2"].widget.attrs.update(
+            {"class": "field", "autocomplete": "new-password"}
+        )

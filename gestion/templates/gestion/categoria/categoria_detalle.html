@@ -20,11 +20,32 @@
         Administración / <a href="{% url 'gestion:categorias' %}">Categorías</a> / {{ categoria.nombre_categoria }}
       </p>
       <h1>{{ categoria.nombre_categoria }}</h1>
-      <p>Año de nacimiento: {{ categoria.anio_inicio }}–{{ categoria.anio_fin }}</p>
+      <p>Temporada {{ temporada }} · {{ categoria.get_rama_display }} · desde {{ categoria.edad_minima }}{% if categoria.edad_maxima %} hasta {{ categoria.edad_maxima }} años{% else %} años o más{% endif %}</p>
+      <p>{% if categoria.edad_maxima %}Nacidos entre {{ categoria.anio_inicio }} y {{ categoria.anio_fin }}{% else %}Nacidos hasta {{ categoria.anio_fin }}{% endif %}</p>
     </div>
     <div class="actions">
-      <a href="{% url 'gestion:editar_categoria' categoria.pk %}" class="btn btn-primary"><i class="bi bi-pencil"></i> Editar categoría</a>
-      <a href="{% url 'gestion:categorias' %}" class="btn btn-light"><i class="bi bi-arrow-left"></i> Volver a categorías</a>
+      {% if puede_gestionar %}
+        <a href="{% url 'gestion:editar_categoria' categoria.pk %}" class="btn btn-primary">
+          <i class="bi bi-pencil"></i> Editar categoría
+        </a>
+
+        {% if total_jugadores == 0 %}
+          <form method="post"
+                action="{% url 'gestion:eliminar_categoria' categoria.pk %}"
+                onsubmit="return confirm('¿Eliminar esta categoría? Esta acción no se puede deshacer.');">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">
+              <i class="bi bi-trash"></i> Eliminar categoría
+            </button>
+          </form>
+        {% else %}
+          <span class="muted">No se puede eliminar: tiene jugadores asociados.</span>
+        {% endif %}
+      {% endif %}
+
+      <a href="{% url 'gestion:categorias' %}" class="btn btn-light">
+        <i class="bi bi-arrow-left"></i> Volver a categorías
+      </a>
     </div>
   </section>
 
@@ -42,8 +63,8 @@
         <span>Rango de nacimiento</span>
         <span class="stat-icon"><i class="bi bi-calendar"></i></span>
       </div>
-      <div class="stat-value">{{ categoria.anio_inicio }}–{{ categoria.anio_fin }}</div>
-      <div class="stat-foot">Años que cubre</div>
+      <div class="stat-value">{{ categoria.edad_minima }}{% if categoria.edad_maxima %}–{{ categoria.edad_maxima }}{% else %}+{% endif %}</div>
+      <div class="stat-foot">Edades de la categoría</div>
     </article>
   </section>
 

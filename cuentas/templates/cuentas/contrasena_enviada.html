@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Revisar correo | Ayllu Basket</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/estilos.css' %}">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/acceso.css' %}">
+  </head>
+
+  <body class="auth-page">
+    <main class="auth-card">
+      <section class="auth-brand">
+        <a class="brand" href="{% url 'cuentas:login' %}"><img src="{% static 'gestion/recursos/img/ayllu-basket-logo.jpg' %}" alt=""><span>AYLLU <b>BASKET</b></span></a>
+        <div class="auth-brand-copy"><span class="auth-mark"><i class="bi bi-shield-lock"></i></span>
+        <h1>Acceso al sistema</h1>
+        <p>Club de Básquetbol Ayllu Basket</p></div>
+        <div class="auth-brand-mark"><small>Administración del club</small></div>
+      </section>
+      
+      <section class="auth-panel">
+        <h2>Revisa tu correo</h2>
+        <p>Si existe una cuenta asociada a ese correo, recibirás un enlace para restablecer la contraseña.</p>
+        <p class="auth-switch"><a href="{% url 'cuentas:login' %}">Volver al inicio de sesión</a></p>
+      </section>
+    </main>
+  </body>
+</html>

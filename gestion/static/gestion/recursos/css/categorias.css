@@ -29,12 +29,6 @@
   font-size: 14px;
 }
 
-.footer-note {
-  margin-top: 14px;
-  color: #948980;
-  font-size: 12px;
-}
-
 .category-section {
   margin: 24px 0;
 }
@@ -80,4 +74,11 @@
 
 .category-info i {
   color: var(--wine);
+}
+
+.category-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
 }

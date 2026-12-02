@@ -51,23 +51,28 @@
       <form method="post">
         {% csrf_token %}
         <div class="form-grid">
+
           <div class="form-field full">
             <label>{{ form.nombre_completo.label }}</label>
             {{ form.nombre_completo }}
           </div>
+
           <div class="form-field">
             <label>{{ form.rut_apoderado.label }}</label>
             {{ form.rut_apoderado }}
           </div>
+
           <div class="form-field">
             <label>{{ form.telefono.label }}</label>
             {{ form.telefono }}
           </div>
+
           <div class="form-field full">
             <label>{{ form.correo.label }}</label>
             {{ form.correo }}
           </div>
         </div>
+
         <div class="modal-actions" style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 10px;">
           <a href="{{ volver_url }}" class="btn btn-light">Cancelar</a>
           <button class="btn btn-primary" type="submit">

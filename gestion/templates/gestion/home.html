@@ -1,174 +1,69 @@
 {% extends 'gestion/base.html' %}
-{% load static %}
 
-{% block title %}
-  Inicio | Ayllu Basket
-{% endblock %}
-
-{% block topbar_title %}
-  Panel administrativo
-{% endblock %}
+{% block title %}Inicio | Ayllu Basket{% endblock %}
+{% block topbar_title %}Panel del club{% endblock %}
 
 {% block content %}
   <section class="page-heading">
     <div>
-      <p class="eyebrow">{% now "l, j \d\e F \d\e Y" %}</p>
+      <p class="eyebrow">Ayllu Basket</p>
       <h1>Hola, {{ user.first_name|default:user.email }}</h1>
-      <p>Resumen del club y tareas pendientes.</p>
-    </div>
-    <div class="actions">
-      <a class="btn btn-light" href="{% url 'gestion:calendario' %}"><i class="bi bi-calendar-plus"></i> Agendar actividad</a>{% if puede_gestionar_jugadores %}<a class="btn btn-primary" href="{% url 'gestion:jugadores' %}"><i class="bi bi-person-plus"></i> Inscribir jugador</a>{% endif %}
+      <p>Resumen de la información registrada en el sistema.</p>
     </div>
   </section>
-  <section class="stat-grid" aria-label="Resumen del club">
+
+  <section class="grid-3" aria-label="Resumen del club">
     <article class="card stat-card">
       <div class="stat-top">
-        <span>Jugadores activos</span><span class="stat-icon"><i class="bi bi-people"></i></span>
+        <span>Jugadores</span>
+        <span class="stat-icon"><i class="bi bi-people"></i></span>
       </div>
-      <div class="stat-value">140</div>
-      <div class="stat-foot">Total aproximado del club</div>
+      <div class="stat-value">{{ total_jugadores }}</div>
+      <div class="stat-foot">Registrados en el sistema</div>
     </article>
+
     <article class="card stat-card">
       <div class="stat-top">
-        <span>Categorías configuradas</span><span class="stat-icon"><i class="bi bi-trophy"></i></span>
+        <span>Categorías</span>
+        <span class="stat-icon"><i class="bi bi-trophy"></i></span>
       </div>
-      <div class="stat-value">11</div>
-      <div class="stat-foot">Formativas, desarrollo, adultas y seniors</div>
+      <div class="stat-value">{{ total_categorias }}</div>
+      <div class="stat-foot">Configuradas para el club</div>
     </article>
+
     <article class="card stat-card">
       <div class="stat-top">
-        <span>Cuotas al día</span><span class="stat-icon"><i class="bi bi-check2-circle"></i></span>
+        <span>Apoderados</span>
+        <span class="stat-icon"><i class="bi bi-person-heart"></i></span>
       </div>
-      <div class="stat-value">87%</div>
-      <div class="stat-foot">
-        <strong>122 de 140</strong> jugadores
-      </div>
-    </article>
-    <article class="card stat-card">
-      <div class="stat-top">
-        <span>Recaudado en noviembre</span><span class="stat-icon"><i class="bi bi-cash-stack"></i></span>
-      </div>
-      <div class="stat-value">$5,49 M</div>
-      <div class="stat-foot">Cuotas registradas este mes</div>
+      <div class="stat-value">{{ total_apoderados }}</div>
+      <div class="stat-foot">Registrados en el sistema</div>
     </article>
   </section>
-  <section class="grid-2">
-    <div class="stack">
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Pendientes que requieren seguimiento</h2>
-            <p class="card-subtitle">Prioridades administrativas</p>
-          </div>
-          <a class="link" href="{% url 'gestion:pagos' %}">Ver pagos <i class="bi bi-arrow-right"></i></a>
-        </div>
-        <div class="card-body stack">
-          <div class="notice">
-            <i class="bi bi-exclamation-circle notice-icon"></i>
-            <p>
-              <strong>18 mensualidades por revisar</strong>La cuota de noviembre vence el 10 de noviembre. Revisa los casos pendientes y envía un recordatorio.
-            </p>
-          </div>
-          <div class="notice">
-            <i class="bi bi-calendar2-event notice-icon"></i>
-            <p>
-              <strong>Partido U13 Varones el sábado 14</strong>Falta confirmar la nómina de jugadores para el encuentro frente a Club Vecino.
-            </p>
-          </div>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Actividad reciente</h2>
-            <p class="card-subtitle">Últimos movimientos en el club</p>
-          </div>
-          {% if puede_gestionar_jugadores %}<a class="link" href="{% url 'gestion:jugadores' %}">Ver jugadores <i class="bi bi-arrow-right"></i></a>{% endif %}
-        </div>
-        <div class="card-body">
-          <div class="activity-list">
-            <div class="activity">
-              <span class="activity-icon"><i class="bi bi-person-check"></i></span>
-              <div class="activity-copy">
-                <strong>Inscripción completada · Emilia Soto</strong><small>U11 Mixto · Registrada por Secretaría · Hoy, 10:24</small>
-              </div>
-              <span class="badge badge-blue">Nueva</span>
-            </div>
-            <div class="activity">
-              <span class="activity-icon"><i class="bi bi-wallet2"></i></span>
-              <div class="activity-copy">
-                <strong>Pago registrado · Diego Ramírez</strong><small>Cuota de noviembre · Transferencia · Ayer</small>
-              </div>
-              <span class="badge badge-green">Pagado</span>
-            </div>
-            <div class="activity">
-              <span class="activity-icon"><i class="bi bi-calendar-check"></i></span>
-              <div class="activity-copy">
-                <strong>Asistencia cerrada · Entrenamiento U15 Varones</strong><small>18 de 20 jugadores presentes · 5 nov</small>
-              </div>
-              <span class="badge badge-neutral">Deportivo</span>
-            </div>
-          </div>
-        </div>
-      </article>
+
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Accesos directos</h2>
+        <p class="card-subtitle">Secciones disponibles para tu perfil</p>
+      </div>
     </div>
-    <div class="stack">
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Próximas actividades</h2>
-            <p class="card-subtitle">Agenda del 9 al 15 de noviembre</p>
-          </div>
-          <a class="link" href="{% url 'gestion:calendario' %}">Abrir agenda <i class="bi bi-arrow-right"></i></a>
-        </div>
-        <div class="card-body">
-          <div class="activity-list">
-            <div class="activity">
-              <span class="activity-icon"><i class="bi bi-dribbble"></i></span>
-              <div class="activity-copy">
-                <strong>Partido amistoso · U13 Varones</strong><small>Sáb, 14 nov · 10:00 · Club Vecino</small>
-              </div>
-            </div>
-            <div class="activity">
-              <span class="activity-icon"><i class="bi bi-basket2"></i></span>
-              <div class="activity-copy">
-                <strong>Entrenamiento · U11 Mixto</strong><small>Lun, 9 nov · 16:00 · Cancha 1</small>
-              </div>
-            </div>
-            <div class="activity">
-              <span class="activity-icon"><i class="bi bi-basket2"></i></span>
-              <div class="activity-copy">
-                <strong>Entrenamiento · U15 Varones</strong><small>Mar, 10 nov · 18:30 · Cancha 2</small>
-              </div>
-            </div>
-            <div class="activity">
-              <span class="activity-icon"><i class="bi bi-people"></i></span>
-              <div class="activity-copy">
-                <strong>Reunión de apoderados</strong><small>Mié, 11 nov · 19:30 · Sala del club</small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Estado de mensualidades</h2>
-            <p class="card-subtitle">Noviembre · 2026</p>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="payment-legend">
-            <span>Recaudado</span><strong>$5.490.000</strong>
-          </div>
-          <div class="payment-progress">
-            <span></span>
-          </div>
-          <div class="payment-legend">
-            <span>122 pagos registrados</span><span>Meta: $6.300.000</span>
-          </div>
-        </div>
-      </article>
+    <div class="card-body actions">
+      {% if puede_gestionar_jugadores %}
+        <a class="btn btn-primary" href="{% url 'gestion:jugadores' %}">
+          <i class="bi bi-people"></i> Ver jugadores
+        </a>
+      {% endif %}
+
+      {% if puede_revisar_solicitudes %}
+        <a class="btn btn-light" href="{% url 'gestion:solicitudes_inscripcion' %}">
+          <i class="bi bi-clipboard-check"></i> Revisar solicitudes
+        </a>
+      {% endif %}
+
+      <a class="btn btn-light" href="{% url 'gestion:categorias' %}">
+        <i class="bi bi-trophy"></i> Ver categorías
+      </a>
     </div>
-  </section>
+  </article>
 {% endblock %}
