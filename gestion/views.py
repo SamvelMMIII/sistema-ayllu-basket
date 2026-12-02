@@ -628,7 +628,15 @@ def editar_apoderado(request, apoderado_id):
 
 @login_required(login_url="cuentas:login")
 def home(request):
-    return render(request, "gestion/home.html")
+    return render(
+        request,
+        "gestion/home.html",
+        {
+            "total_jugadores": Jugador.objects.count(),
+            "total_categorias": Categoria.objects.count(),
+            "total_apoderados": Apoderado.objects.count(),
+        },
+    )
 
 
 @login_required(login_url="cuentas:login")
