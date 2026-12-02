@@ -36,7 +36,7 @@
             <span>Inicio</span>
           </a>
 
-          {% if puede_gestionar_jugadores %}
+          {% if puede_consultar_jugadores %}
             <a
               class="nav-link {% if request.resolver_match.url_name == 'jugadores' or request.resolver_match.url_name == 'registrar_jugador' %}active{% endif %}"
               href="{% url 'gestion:jugadores' %}">
@@ -77,12 +77,14 @@
             <span>Calendario</span>
           </a>
 
-          <a
-            class="nav-link {% if request.resolver_match.url_name == 'pagos' %}active{% endif %}"
-            href="{% url 'gestion:pagos' %}">
-            <i class="bi bi-wallet2"></i>
-            <span>Pagos</span>
-          </a>
+          {% if puede_ver_pagos %}
+            <a
+              class="nav-link {% if request.resolver_match.url_name == 'pagos' %}active{% endif %}"
+              href="{% url 'gestion:pagos' %}">
+              <i class="bi bi-wallet2"></i>
+              <span>Pagos</span>
+            </a>
+          {% endif %}
 
           {% if puede_gestionar_usuarios %}
             <a

@@ -14,11 +14,28 @@ def contexto_cuenta(request):
         "puede_gestionar_usuarios": bool(
             usuario.is_authenticated and usuario.is_superuser
         ),
+        "puede_ver_pagos": bool(
+            usuario.is_authenticated
+            and (
+                usuario.is_superuser
+                or (perfil and perfil.rol == "tesorera")
+            )
+        ),
         "puede_gestionar_jugadores": bool(
             usuario.is_authenticated
             and (
                 usuario.is_superuser
                 or (perfil and perfil.rol in roles)
+            )
+        ),
+        "puede_consultar_jugadores": bool(
+            usuario.is_authenticated
+            and (
+                usuario.is_superuser
+                or (
+                    perfil
+                    and perfil.rol in ("tesorera", "secretaria", "entrenador")
+                )
             )
         ),
         "puede_revisar_solicitudes": puede_revisar_solicitudes,
