@@ -1,4 +1,5 @@
 from django import forms
+from gestion.models import Categoria
 from .models import Liga, Temporada
 
 
@@ -42,17 +43,31 @@ class TemporadaForm(forms.ModelForm):
 class LigaForm(forms.ModelForm):
     class Meta:
         model = Liga
-        fields = ["nombre", "organizador", "temporada"]
+        fields = ["nombre", "organizador", "temporada", "categorias"]
         widgets = {
             "nombre": forms.TextInput(attrs={"class": "field"}),
             "organizador": forms.TextInput(attrs={"class": "field"}),
             "temporada": forms.Select(attrs={"class": "field"}),
+            "categorias": forms.CheckboxSelectMultiple(
+                attrs={"class": "category-options"}
+            ),
         }
         labels = {
             "nombre": "Nombre de la liga",
             "organizador": "Organizador",
             "temporada": "Temporada",
+            "categorias": "Categorías asociadas",
         }
+        help_texts = {
+            "categorias": "Selecciona las categorías del club que participarán en esta liga.",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["categorias"].queryset = Categoria.objects.order_by(
+            "edad_minima",
+            "nombre_categoria",
+        )
 
     def clean(self):
         datos = super().clean()

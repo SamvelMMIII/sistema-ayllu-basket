@@ -20,7 +20,11 @@ def ligas(request):
         request,
         "deportiva/competencia/ligas.html",
         {
-            "ligas": Liga.objects.select_related("temporada"),
+            "ligas": (
+                Liga.objects
+                .select_related("temporada")
+                .prefetch_related("categorias")
+            ),
             "temporadas": Temporada.objects.prefetch_related("ligas"),
             "puede_administrar": _usuario_puede_administrar_ligas(request),
         },

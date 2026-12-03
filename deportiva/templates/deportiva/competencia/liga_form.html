@@ -29,9 +29,24 @@
 
       <div class="form-grid">
         {% for field in form %}
-          <div class="form-field">
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
+          <div class="form-field{% if field.name == 'categorias' %} full{% endif %}">
+            {% if field.name == 'categorias' %}
+              <p class="category-field-label">{{ field.label }}</p>
+              <div class="category-options">
+                {% for opcion in field %}
+                  <label class="category-option" for="{{ opcion.id_for_label }}">
+                    {{ opcion.tag }}
+                    <span>{{ opcion.choice_label }}</span>
+                  </label>
+                {% empty %}
+                  <p class="muted">No hay categorías registradas para asociar.</p>
+                {% endfor %}
+              </div>
+            {% else %}
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+            {% endif %}
+
             {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
             {{ field.errors }}
           </div>

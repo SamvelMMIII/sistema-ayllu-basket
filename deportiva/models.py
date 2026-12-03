@@ -33,6 +33,11 @@ class Liga(models.Model):
         on_delete=models.PROTECT,
         related_name="ligas",
     )
+    categorias = models.ManyToManyField(
+        "gestion.Categoria",
+        related_name="ligas",
+        blank=True,
+    )
 
     class Meta:
         ordering = ["-temporada__fecha_inicio", "nombre"]
