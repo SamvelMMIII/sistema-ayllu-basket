@@ -4,8 +4,8 @@ from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from gestion.models import Jugador
-from .forms import LigaForm, TemporadaForm
-from .models import Liga, Temporada
+from .forms import LigaForm, PartidoForm, TemporadaForm
+from .models import Liga, Partido, Temporada
 
 
 def _usuario_puede_administrar_ligas(request):
@@ -15,7 +15,7 @@ def _usuario_puede_administrar_ligas(request):
     return bool(perfil and perfil.rol == "secretaria")
 
 
-def _usuario_puede_consultar_nominas(request):
+def _usuario_puede_consultar_competencias(request):
     if request.user.is_superuser:
         return True
     perfil = getattr(request.user, "perfil", None)
@@ -27,7 +27,7 @@ def _usuario_puede_consultar_nominas(request):
 @login_required(login_url="cuentas:login")
 def ligas(request):
     puede_administrar = _usuario_puede_administrar_ligas(request)
-    puede_ver_nominas = _usuario_puede_consultar_nominas(request)
+    puede_ver_competencias = _usuario_puede_consultar_competencias(request)
     return render(
         request,
         "deportiva/competencia/ligas.html",
@@ -39,7 +39,7 @@ def ligas(request):
             ),
             "temporadas": Temporada.objects.prefetch_related("ligas"),
             "puede_administrar": puede_administrar,
-            "puede_ver_nominas": puede_ver_nominas,
+            "puede_ver_competencias": puede_ver_competencias,
         },
     )
 
@@ -170,6 +170,13 @@ def eliminar_liga(request, liga_id):
         return redirect("cuentas:sin_permiso")
 
     liga = get_object_or_404(Liga, pk=liga_id)
+    if liga.partidos.exists():
+        messages.error(
+            request,
+            "No se puede eliminar una liga que tiene partidos programados.",
+        )
+        return redirect("deportiva:ligas")
+
     liga.delete()
     messages.success(request, "La liga fue eliminada.")
     return redirect("deportiva:ligas")
@@ -177,7 +184,7 @@ def eliminar_liga(request, liga_id):
 
 @login_required(login_url="cuentas:login")
 def nomina_liga(request, liga_id):
-    if not _usuario_puede_consultar_nominas(request):
+    if not _usuario_puede_consultar_competencias(request):
         return redirect("cuentas:sin_permiso")
 
     liga = get_object_or_404(
@@ -260,3 +267,95 @@ def nomina_liga(request, liga_id):
             "total_por_revisar": total_por_revisar,
         },
     )
+
+
+@login_required(login_url="cuentas:login")
+def partidos_liga(request, liga_id):
+    if not _usuario_puede_consultar_competencias(request):
+        return redirect("cuentas:sin_permiso")
+
+    liga = get_object_or_404(
+        Liga.objects.select_related("temporada").prefetch_related("categorias"),
+        pk=liga_id,
+    )
+    partidos = (
+        liga.partidos
+        .select_related("categoria")
+        .order_by("fecha", "hora", "categoria__nombre_categoria")
+    )
+    return render(
+        request,
+        "deportiva/competencia/partidos.html",
+        {
+            "liga": liga,
+            "partidos": partidos,
+            "puede_administrar": _usuario_puede_administrar_ligas(request),
+        },
+    )
+
+
+@login_required(login_url="cuentas:login")
+def crear_partido(request, liga_id):
+    if not _usuario_puede_administrar_ligas(request):
+        return redirect("cuentas:sin_permiso")
+
+    liga = get_object_or_404(Liga, pk=liga_id)
+    if not liga.categorias.exists():
+        messages.error(
+            request,
+            "Asocia al menos una categoría a la liga antes de programar partidos.",
+        )
+        return redirect("deportiva:partidos_liga", liga_id=liga.pk)
+
+    if request.method == "POST":
+        form = PartidoForm(liga, request.POST)
+    else:
+        form = PartidoForm(liga)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "El partido fue programado.")
+        return redirect("deportiva:partidos_liga", liga_id=liga.pk)
+
+    return render(
+        request,
+        "deportiva/competencia/partido_form.html",
+        {"form": form, "liga": liga},
+    )
+
+
+@login_required(login_url="cuentas:login")
+def editar_partido(request, liga_id, partido_id):
+    if not _usuario_puede_administrar_ligas(request):
+        return redirect("cuentas:sin_permiso")
+
+    liga = get_object_or_404(Liga, pk=liga_id)
+    partido = get_object_or_404(Partido, pk=partido_id, liga=liga)
+    if request.method == "POST":
+        form = PartidoForm(liga, request.POST, instance=partido)
+    else:
+        form = PartidoForm(liga, instance=partido)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "La programación del partido fue actualizada.")
+        return redirect("deportiva:partidos_liga", liga_id=liga.pk)
+
+    return render(
+        request,
+        "deportiva/competencia/partido_form.html",
+        {"form": form, "liga": liga, "partido": partido},
+    )
+
+
+@login_required(login_url="cuentas:login")
+@require_POST
+def eliminar_partido(request, liga_id, partido_id):
+    if not _usuario_puede_administrar_ligas(request):
+        return redirect("cuentas:sin_permiso")
+
+    liga = get_object_or_404(Liga, pk=liga_id)
+    partido = get_object_or_404(Partido, pk=partido_id, liga=liga)
+    partido.delete()
+    messages.success(request, "El partido fue eliminado de la programación.")
+    return redirect("deportiva:partidos_liga", liga_id=liga.pk)

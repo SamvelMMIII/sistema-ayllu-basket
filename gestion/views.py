@@ -767,10 +767,10 @@ def eliminar_categoria(request, categoria_id):
         return redirect("cuentas:sin_permiso")
 
     categoria = get_object_or_404(Categoria, pk=categoria_id)
-    if categoria.jugador_set.exists():
+    if categoria.jugador_set.exists() or categoria.partidos.exists():
         messages.error(
             request,
-            "No se puede eliminar esta categoría porque tiene jugadores asociados.",
+            "No se puede eliminar porque tiene jugadores o partidos asociados.",
         )
         return redirect("gestion:categoria_detalle", categoria_id=categoria.pk)
 
@@ -780,7 +780,7 @@ def eliminar_categoria(request, categoria_id):
     except ProtectedError:
         messages.error(
             request,
-            "No se puede eliminar esta categoría porque tiene jugadores asociados.",
+            "No se puede eliminar porque tiene jugadores o partidos asociados.",
         )
         return redirect("gestion:categoria_detalle", categoria_id=categoria.pk)
 

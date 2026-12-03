@@ -1,6 +1,6 @@
 from django import forms
 from gestion.models import Categoria
-from .models import Liga, Temporada
+from .models import Liga, Partido, Temporada
 
 
 class TemporadaForm(forms.ModelForm):
@@ -88,4 +88,58 @@ class LigaForm(forms.ModelForm):
                 "nombre",
                 "Ya existe una liga con ese nombre en la temporada seleccionada.",
             )
+
+        categorias = datos.get("categorias")
+        if self.instance.pk and categorias is not None:
+            categorias_seleccionadas = [
+                categoria.pk for categoria in categorias
+            ]
+            tiene_partidos_sin_categoria = (
+                Categoria.objects
+                .filter(partidos__liga=self.instance)
+                .exclude(pk__in=categorias_seleccionadas)
+                .exists()
+            )
+            if tiene_partidos_sin_categoria:
+                self.add_error(
+                    "categorias",
+                    "No puedes quitar categorías que ya tienen partidos programados.",
+                )
         return datos
+
+
+class PartidoForm(forms.ModelForm):
+    class Meta:
+        model = Partido
+        fields = ["categoria", "rival", "fecha", "hora", "recinto"]
+        widgets = {
+            "categoria": forms.Select(attrs={"class": "field"}),
+            "rival": forms.TextInput(
+                attrs={"class": "field", "placeholder": "Nombre del equipo rival"}
+            ),
+            "fecha": forms.DateInput(
+                attrs={"class": "field", "type": "date"}
+            ),
+            "hora": forms.TimeInput(
+                attrs={"class": "field", "type": "time"}
+            ),
+            "recinto": forms.TextInput(
+                attrs={"class": "field", "placeholder": "Gimnasio o cancha"}
+            ),
+        }
+        labels = {
+            "categoria": "Categoría",
+            "rival": "Equipo rival",
+            "fecha": "Fecha del partido",
+            "hora": "Hora",
+            "recinto": "Recinto",
+        }
+
+    def __init__(self, liga, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.liga = liga
+        self.instance.liga = liga
+        self.fields["categoria"].queryset = liga.categorias.order_by(
+            "edad_minima",
+            "nombre_categoria",
+        )

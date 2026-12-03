@@ -1,0 +1,98 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Programación de partidos | Ayllu Basket{% endblock %}
+{% block topbar_title %}Programación de partidos{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/partidos.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">
+        Gestión deportiva / <a href="{% url 'deportiva:ligas' %}">Ligas y temporadas</a> / Partidos
+      </p>
+      <h1>{{ liga.nombre }}</h1>
+      <p>{{ liga.temporada.nombre }} · {{ liga.organizador|default:'Organizador no especificado' }}</p>
+    </div>
+
+    <div class="actions">
+      {% if puede_administrar and liga.categorias.all %}
+        <a class="btn btn-primary" href="{% url 'deportiva:crear_partido' liga.pk %}">
+          <i class="bi bi-calendar-plus" aria-hidden="true"></i>
+          Programar partido
+        </a>
+      {% endif %}
+      <a class="btn btn-light" href="{% url 'deportiva:ligas' %}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Volver a ligas
+      </a>
+    </div>
+  </section>
+
+  {% if puede_administrar and not liga.categorias.all %}
+    <div class="notice match-notice">
+      <i class="bi bi-info-circle" aria-hidden="true"></i>
+      <p>Asocia categorías a esta liga antes de programar partidos.</p>
+      <a class="link" href="{% url 'deportiva:editar_liga' liga.pk %}">Editar liga</a>
+    </div>
+  {% endif %}
+
+  <article class="card match-schedule">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Partidos programados</h2>
+        <p class="card-subtitle">{{ partidos|length }} registrados para esta liga</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Categoría</th>
+            <th>Equipo rival</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Recinto</th>
+            {% if puede_administrar %}<th>Acciones</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for partido in partidos %}
+            <tr>
+              <td>{{ partido.categoria.nombre_categoria }}</td>
+              <td>{{ partido.rival }}</td>
+              <td>{{ partido.fecha|date:'d/m/Y' }}</td>
+              <td>{{ partido.hora|time:'H:i' }}</td>
+              <td>{{ partido.recinto }}</td>
+              {% if puede_administrar %}
+                <td>
+                  <div class="table-actions">
+                    <a class="btn btn-light btn-sm" href="{% url 'deportiva:editar_partido' liga.pk partido.pk %}">
+                      Editar
+                    </a>
+                    <form method="post"
+                          action="{% url 'deportiva:eliminar_partido' liga.pk partido.pk %}"
+                          onsubmit="return confirm('¿Eliminar este partido de la programación?');">
+                      {% csrf_token %}
+                      <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+                    </form>
+                  </div>
+                </td>
+              {% endif %}
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="{% if puede_administrar %}6{% else %}5{% endif %}" class="table-empty">
+                No hay partidos programados para esta liga.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+{% endblock %}

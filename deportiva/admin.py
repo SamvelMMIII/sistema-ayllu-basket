@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from gestion.admin import AdminSoloSuperusuario
-from .models import Liga, Temporada
+from .models import Liga, Partido, Temporada
 
 
 @admin.register(Temporada)
@@ -15,3 +15,11 @@ class LigaAdmin(AdminSoloSuperusuario):
     list_display = ("nombre", "organizador", "temporada")
     list_filter = ("temporada",)
     search_fields = ("nombre", "organizador")
+
+
+
+@admin.register(Partido)
+class PartidoAdmin(AdminSoloSuperusuario):
+    list_display = ("liga", "categoria", "rival", "fecha", "hora", "recinto")
+    list_filter = ("liga", "categoria", "fecha")
+    search_fields = ("rival", "recinto")

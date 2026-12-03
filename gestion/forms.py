@@ -88,7 +88,10 @@ class CategoriaForm(forms.ModelForm):
 
         if (
             self.instance.pk
-            and self.instance.jugador_set.exists()
+            and (
+                self.instance.jugador_set.exists()
+                or self.instance.partidos.exists()
+            )
             and (
                 rama != self.instance.rama
                 or edad_minima != self.instance.edad_minima
@@ -99,7 +102,7 @@ class CategoriaForm(forms.ModelForm):
                 "edad_minima",
                 (
                     "No cambies la rama o las edades mientras haya jugadores "
-                    "asociados. Reasigna primero a esos jugadores."
+                    "o partidos asociados."
                 ),
             )
 

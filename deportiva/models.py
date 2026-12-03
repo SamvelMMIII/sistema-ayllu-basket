@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
@@ -52,3 +53,54 @@ class Liga(models.Model):
 
     def __str__(self):
         return f"{self.nombre} ({self.temporada.nombre})"
+
+
+class Partido(models.Model):
+    liga = models.ForeignKey(
+        Liga,
+        on_delete=models.PROTECT,
+        related_name="partidos",
+    )
+    categoria = models.ForeignKey(
+        "gestion.Categoria",
+        on_delete=models.PROTECT,
+        related_name="partidos",
+    )
+    rival = models.CharField(max_length=100)
+    fecha = models.DateField()
+    hora = models.TimeField()
+    recinto = models.CharField(max_length=120)
+
+    class Meta:
+        ordering = ["fecha", "hora", "categoria__nombre_categoria"]
+        verbose_name = "partido"
+        verbose_name_plural = "partidos"
+
+    def clean(self):
+        errores = {}
+
+        if self.fecha:
+            if self.fecha < timezone.localdate():
+                errores["fecha"] = (
+                    "No se pueden programar partidos en fechas pasadas."
+                )
+            if self.liga_id and self.fecha >= timezone.localdate():
+                temporada = self.liga.temporada
+                if not (
+                    temporada.fecha_inicio <= self.fecha <= temporada.fecha_fin
+                ):
+                    errores["fecha"] = (
+                        "La fecha debe estar dentro de la temporada de la liga."
+                    )
+
+        if self.liga_id and self.categoria_id:
+            if not self.liga.categorias.filter(pk=self.categoria_id).exists():
+                errores["categoria"] = (
+                    "La categoría seleccionada no está asociada a esta liga."
+                )
+
+        if errores:
+            raise ValidationError(errores)
+
+    def __str__(self):
+        return f"{self.categoria} vs. {self.rival} ({self.fecha:%d/%m/%Y})"
