@@ -1,0 +1,65 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}{% if partido %}Editar partido{% else %}Programar partido{% endif %} | Ayllu Basket{% endblock %}
+{% block topbar_title %}Programación de partidos{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/partidos.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">
+        Gestión deportiva / <a href="{% url 'deportiva:ligas' %}">Ligas y temporadas</a> /
+        <a href="{% url 'deportiva:partidos_liga' liga.pk %}">{{ liga.nombre }}</a>
+      </p>
+      <h1>{% if partido %}Editar partido{% else %}Programar partido{% endif %}</h1>
+      <p>{{ liga.temporada.nombre }} · {{ liga.nombre }}</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-light" href="{% url 'deportiva:partidos_liga' liga.pk %}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Volver a partidos
+      </a>
+    </div>
+  </section>
+
+  <article class="card match-form-card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Datos del partido</h2>
+        <p class="card-subtitle">La fecha debe estar dentro de la temporada seleccionada.</p>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="auth-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-grid">
+          {% for field in form %}
+            <div class="form-field{% if field.name == 'rival' or field.name == 'recinto' %} full{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+              {{ field.errors }}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="form-actions">
+          <a class="btn btn-light" href="{% url 'deportiva:partidos_liga' liga.pk %}">Cancelar</a>
+          <button class="btn btn-primary" type="submit">
+            {% if partido %}Guardar cambios{% else %}Guardar partido{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </article>
+{% endblock %}

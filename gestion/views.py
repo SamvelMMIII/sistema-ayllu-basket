@@ -48,6 +48,20 @@ def _usuario_puede_gestionar(request):
     return bool(perfil and perfil.rol in ("tesorera", "secretaria"))
 
 
+def _usuario_puede_ver_pagos(request):
+    if request.user.is_superuser:
+        return True
+    perfil = getattr(request.user, "perfil", None)
+    return bool(perfil and perfil.rol == "tesorera")
+
+
+def _usuario_puede_consultar_jugadores(request):
+    if _usuario_puede_gestionar(request):
+        return True
+    perfil = getattr(request.user, "perfil", None)
+    return bool(perfil and perfil.rol == "entrenador")
+
+
 def _categoria_por_nacimiento(fecha_nacimiento, rama, temporada=None):
     if temporada is None:
         temporada = timezone.localdate().year
@@ -470,9 +484,11 @@ def solicitar_inscripcion(request):
 
 @login_required(login_url="cuentas:login")
 def jugadores(request):
-    if not _usuario_puede_gestionar(request):
+    if not _usuario_puede_consultar_jugadores(request):
         return redirect("cuentas:sin_permiso")
 
+    perfil = getattr(request.user, "perfil", None)
+    es_entrenador = bool(perfil and perfil.rol == "entrenador")
     query = request.GET.get("q", "").strip()
     categoria_id = request.GET.get("categoria", "").strip()
 
@@ -481,13 +497,17 @@ def jugadores(request):
         .order_by("nombre_completo")
     )
     if query:
-        lista_jugadores = lista_jugadores.filter(
+        filtros = (
             Q(nombre_completo__icontains=query)
-            | Q(rut_jugador__icontains=query)
-            | Q(apoderado__nombre_completo__icontains=query)
-            | Q(apoderado__rut_apoderado__icontains=query)
             | Q(categoria__nombre_categoria__icontains=query)
         )
+        if not es_entrenador:
+            filtros |= (
+                Q(rut_jugador__icontains=query)
+                | Q(apoderado__nombre_completo__icontains=query)
+                | Q(apoderado__rut_apoderado__icontains=query)
+            )
+        lista_jugadores = lista_jugadores.filter(filtros)
 
     categoria_seleccionada = None
     if categoria_id.isdigit():
@@ -509,6 +529,7 @@ def jugadores(request):
         "categoria_id": categoria_id,
         "categoria_seleccionada": categoria_seleccionada,
         "total_jugadores": Jugador.objects.count(),
+        "puede_gestionar": _usuario_puede_gestionar(request),
     })
 
 
@@ -671,6 +692,8 @@ def calendario(request):
 
 @login_required(login_url="cuentas:login")
 def pagos(request):
+    if not _usuario_puede_ver_pagos(request):
+        return redirect("cuentas:sin_permiso")
     return render(request, "gestion/pagos.html")
 
 
@@ -744,10 +767,10 @@ def eliminar_categoria(request, categoria_id):
         return redirect("cuentas:sin_permiso")
 
     categoria = get_object_or_404(Categoria, pk=categoria_id)
-    if categoria.jugador_set.exists():
+    if categoria.jugador_set.exists() or categoria.partidos.exists():
         messages.error(
             request,
-            "No se puede eliminar esta categoría porque tiene jugadores asociados.",
+            "No se puede eliminar porque tiene jugadores o partidos asociados.",
         )
         return redirect("gestion:categoria_detalle", categoria_id=categoria.pk)
 
@@ -757,7 +780,7 @@ def eliminar_categoria(request, categoria_id):
     except ProtectedError:
         messages.error(
             request,
-            "No se puede eliminar esta categoría porque tiene jugadores asociados.",
+            "No se puede eliminar porque tiene jugadores o partidos asociados.",
         )
         return redirect("gestion:categoria_detalle", categoria_id=categoria.pk)
 

@@ -1,0 +1,165 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Ligas y temporadas | Ayllu Basket{% endblock %}
+{% block topbar_title %}Ligas y temporadas{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/ligas.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión deportiva / Competencias</p>
+      <h1>Ligas y temporadas</h1>
+      <p>Organiza las competencias del club por temporada.</p>
+    </div>
+
+    {% if puede_administrar %}
+      <div class="actions">
+        <a class="btn btn-light" href="{% url 'deportiva:crear_temporada' %}">
+          <i class="bi bi-calendar-plus"></i> Nueva temporada
+        </a>
+        {% if temporadas %}
+          <a class="btn btn-primary" href="{% url 'deportiva:crear_liga' %}">
+            <i class="bi bi-plus-lg"></i> Nueva liga
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card competition-section">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Temporadas</h2>
+        <p class="card-subtitle">Períodos deportivos registrados en el sistema.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Temporada</th>
+            <th>Fechas</th>
+            <th>Estado</th>
+            {% if puede_administrar %}<th>Acciones</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for temporada in temporadas %}
+            <tr>
+              <td>{{ temporada.nombre }}</td>
+              <td>{{ temporada.fecha_inicio|date:'d/m/Y' }} al {{ temporada.fecha_fin|date:'d/m/Y' }}</td>
+              <td><span class="badge badge-neutral">{{ temporada.estado }}</span></td>
+              {% if puede_administrar %}
+                <td>
+                  <div class="table-actions">
+                    <a class="btn btn-light btn-sm" href="{% url 'deportiva:editar_temporada' temporada.pk %}">
+                      Editar
+                    </a>
+                    {% if temporada.ligas.exists %}
+                      <span class="muted">Tiene ligas asociadas</span>
+                    {% else %}
+                      <form method="post" action="{% url 'deportiva:eliminar_temporada' temporada.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              {% endif %}
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="{% if puede_administrar %}4{% else %}3{% endif %}" class="table-empty">
+                No hay temporadas registradas.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card competition-section">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Ligas</h2>
+        <p class="card-subtitle">Las categorías asociadas participan en esta competencia.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Liga</th>
+            <th>Organizador</th>
+            <th>Temporada</th>
+            <th>Categorías</th>
+            {% if puede_ver_competencias %}
+              <th>Nómina</th>
+              <th>Partidos</th>
+            {% endif %}
+            {% if puede_administrar %}<th>Acciones</th>{% endif %}
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for liga in ligas %}
+            <tr>
+              <td>{{ liga.nombre }}</td>
+              <td>{{ liga.organizador|default:'Sin especificar' }}</td>
+              <td>{{ liga.temporada.nombre }}</td>
+              <td>
+                {% for categoria in liga.categorias.all %}
+                  {{ categoria.nombre_categoria }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                  <span class="muted">Sin categorías asociadas</span>
+                {% endfor %}
+              </td>
+
+              {% if puede_ver_competencias %}
+                <td>
+                  <a class="btn btn-light btn-sm" href="{% url 'deportiva:nomina_liga' liga.pk %}">
+                    Revisar nómina
+                  </a>
+                </td>
+                <td>
+                  <a class="btn btn-light btn-sm" href="{% url 'deportiva:partidos_liga' liga.pk %}">
+                    Programación
+                  </a>
+                </td>
+
+              {% endif %}
+              {% if puede_administrar %}
+                <td>
+                  <div class="table-actions">
+                    <a class="btn btn-light btn-sm" href="{% url 'deportiva:editar_liga' liga.pk %}">
+                      Editar
+                    </a>
+                    <form method="post" action="{% url 'deportiva:eliminar_liga' liga.pk %}">
+                      {% csrf_token %}
+                      <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+                    </form>
+                  </div>
+                </td>
+              {% endif %}
+            </tr>
+            
+          {% empty %}
+
+            <tr>
+              <td colspan="{% if puede_administrar and puede_ver_competencias %}7{% elif puede_ver_competencias %}6{% elif puede_administrar %}5{% else %}4{% endif %}" class="table-empty">
+                No hay ligas registradas todavía.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

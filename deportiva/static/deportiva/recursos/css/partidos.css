@@ -1,0 +1,23 @@
+.match-form-card {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.match-schedule {
+  overflow: hidden;
+}
+
+.match-notice {
+  margin-bottom: 18px;
+}
+
+.match-notice p {
+  margin: 0;
+  flex: 1;
+}
+
+@media (max-width: 760px) {
+  .match-form-card .card-body {
+    padding: 18px 16px;
+  }
+}

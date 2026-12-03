@@ -1,8 +1,29 @@
 from django import forms
 from django.contrib import admin
 from .forms import ActualizarJugadorForm, CategoriaForm
+from .models import (
+    Apoderado,
+    Categoria,
+    Jugador,
+    SolicitudInscripcion,
+)
 from .validaciones import normalizar_rut
-from .models import Apoderado, Categoria, Jugador, SolicitudInscripcion
+
+class AdminSoloSuperusuario(admin.ModelAdmin):
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
 
 class ApoderadoAdminForm(forms.ModelForm):
     class Meta:
@@ -14,22 +35,22 @@ class ApoderadoAdminForm(forms.ModelForm):
 
 
 @admin.register(Apoderado)
-class ApoderadoAdmin(admin.ModelAdmin):
+class ApoderadoAdmin(AdminSoloSuperusuario):
     form = ApoderadoAdminForm
 
 
 @admin.register(Categoria)
-class CategoriaAdmin(admin.ModelAdmin):
+class CategoriaAdmin(AdminSoloSuperusuario):
     form = CategoriaForm
 
 
 @admin.register(Jugador)
-class JugadorAdmin(admin.ModelAdmin):
+class JugadorAdmin(AdminSoloSuperusuario):
     form = ActualizarJugadorForm
 
 
 @admin.register(SolicitudInscripcion)
-class SolicitudInscripcionAdmin(admin.ModelAdmin):
+class SolicitudInscripcionAdmin(AdminSoloSuperusuario):
     list_display = (
         "nombre_jugador",
         "rut_jugador",
