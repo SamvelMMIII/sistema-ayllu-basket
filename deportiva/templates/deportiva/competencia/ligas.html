@@ -100,9 +100,11 @@
             <th>Organizador</th>
             <th>Temporada</th>
             <th>Categorías</th>
+            {% if puede_ver_nominas %}<th>Nómina</th>{% endif %}
             {% if puede_administrar %}<th>Acciones</th>{% endif %}
           </tr>
         </thead>
+
         <tbody>
           {% for liga in ligas %}
             <tr>
@@ -116,6 +118,13 @@
                   <span class="muted">Sin categorías asociadas</span>
                 {% endfor %}
               </td>
+
+              {% if puede_ver_nominas %}
+                <td>
+                  <a class="btn btn-light btn-sm" href="{% url 'deportiva:nomina_liga' liga.pk %}">Revisar nómina</a>
+                </td>
+
+              {% endif %}
               {% if puede_administrar %}
                 <td>
                   <div class="table-actions">
@@ -130,9 +139,11 @@
                 </td>
               {% endif %}
             </tr>
+            
           {% empty %}
+
             <tr>
-              <td colspan="{% if puede_administrar %}5{% else %}4{% endif %}" class="table-empty">
+              <td colspan="{% if puede_administrar and puede_ver_nominas %}6{% elif puede_administrar or puede_ver_nominas %}5{% else %}4{% endif %}" class="table-empty">
                 No hay ligas registradas todavía.
               </td>
             </tr>

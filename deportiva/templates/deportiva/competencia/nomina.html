@@ -1,0 +1,117 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Nómina de liga | Ayllu Basket{% endblock %}
+{% block topbar_title %}Nómina de liga{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/nomina.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">
+        Gestión deportiva / <a href="{% url 'deportiva:ligas' %}">Ligas y temporadas</a> / Nómina
+      </p>
+      <h1>{{ liga.nombre }}</h1>
+      <p>{{ liga.temporada.nombre }} · {{ liga.organizador|default:'Organizador no especificado' }}</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-light" href="{% url 'deportiva:ligas' %}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Volver a ligas
+      </a>
+    </div>
+  </section>
+
+  <div class="notice roster-rule">
+    <i class="bi bi-info-circle" aria-hidden="true"></i>
+    <p>
+      La elegibilidad se calcula por año de nacimiento y rama. Para esta nómina se usa el año
+      de inicio de la temporada: {{ anio_temporada }}.
+    </p>
+  </div>
+
+  <section class="roster-summary" aria-label="Resumen de la nómina">
+    <article class="card roster-summary-card">
+      <span>Jugadores revisados</span>
+      <strong>{{ total_jugadores }}</strong>
+    </article>
+    <article class="card roster-summary-card">
+      <span>Elegibles</span>
+      <strong>{{ total_elegibles }}</strong>
+    </article>
+    <article class="card roster-summary-card">
+      <span>Para revisar</span>
+      <strong>{{ total_por_revisar }}</strong>
+    </article>
+  </section>
+
+  {% if grupos_nomina %}
+    {% for grupo in grupos_nomina %}
+      <article class="card roster-category-card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">{{ grupo.categoria.nombre_categoria }}</h2>
+            <p class="card-subtitle">
+              {{ grupo.total }} registrados · {{ grupo.elegibles }} elegibles · {{ grupo.por_revisar }} para revisar
+            </p>
+          </div>
+        </div>
+
+        {% if grupo.registros %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Jugador</th>
+                  <th>Rama</th>
+                  <th>Año de nacimiento</th>
+                  <th>Resultado</th>
+                  <th>Observación</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for registro in grupo.registros %}
+                  <tr>
+                    <td>{{ registro.jugador.nombre_completo }}</td>
+                    <td>{{ registro.jugador.get_rama_display }}</td>
+                    <td>{{ registro.anio_nacimiento }}</td>
+                    <td>
+                      {% if registro.es_elegible %}
+                        <span class="badge badge-green">Elegible</span>
+                      {% else %}
+                        <span class="badge badge-yellow">Revisar</span>
+                      {% endif %}
+                    </td>
+
+                    <td>
+                      {% if registro.es_elegible %}
+                        Cumple los criterios de edad y rama.
+                      {% else %}
+                        {{ registro.motivo }}
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+        {% else %}
+          <div class="card-body roster-empty">
+            No hay jugadores registrados en esta categoría.
+          </div>
+        {% endif %}
+      </article>
+
+    {% endfor %}
+  {% else %}
+  
+    <article class="card card-body roster-empty">
+      Esta liga no tiene categorías asociadas.
+    </article>
+  {% endif %}
+{% endblock %}
