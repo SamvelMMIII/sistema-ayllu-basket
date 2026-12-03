@@ -1,4 +1,4 @@
-{% extends 'gestion/base.html' %}
+﻿{% extends 'gestion/base.html' %}
 {% load static %}
 
 {% block title %}
@@ -37,22 +37,74 @@
     </div>
     <div class="actions">
       <a href="{{ volver_url }}" class="btn btn-light">
-        <i class="bi bi-arrow-left"></i> Volver
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Volver
       </a>
     </div>
   </section>
 
-  <section class="card">
-    <form method="post" class="form-grid">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <div class="modal-actions">
-        <a href="{{ volver_url }}" class="btn btn-light">Cancelar</a>
-        <button class="btn btn-primary" type="submit">
-          <i class="bi bi-check2"></i>
-          {% if form.instance.pk %}Guardar cambios{% else %}Guardar categoría{% endif %}
-        </button>
+  <article class="card category-form-card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Datos de la categoría</h2>
+        <p class="card-subtitle">Completa el nombre, la rama y el rango de edad.</p>
       </div>
-    </form>
-  </section>
+    </div>
+
+    <div class="card-body category-form-body">
+      <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="category-form-errors">
+            {% for error in form.non_field_errors %}
+              <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="form-grid category-form-grid">
+          <div class="form-field">
+            <label for="{{ form.nombre_categoria.id_for_label }}">{{ form.nombre_categoria.label }}</label>
+            {{ form.nombre_categoria }}
+            {% for error in form.nombre_categoria.errors %}
+              <p class="category-field-error">{{ error }}</p>
+            {% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.rama.id_for_label }}">{{ form.rama.label }}</label>
+            {{ form.rama }}
+            {% for error in form.rama.errors %}
+              <p class="category-field-error">{{ error }}</p>
+            {% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.edad_minima.id_for_label }}">{{ form.edad_minima.label }}</label>
+            {{ form.edad_minima }}
+            {% for error in form.edad_minima.errors %}
+              <p class="category-field-error">{{ error }}</p>
+            {% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.edad_maxima.id_for_label }}">{{ form.edad_maxima.label }}</label>
+            {{ form.edad_maxima }}
+            {% for error in form.edad_maxima.errors %}
+              <p class="category-field-error">{{ error }}</p>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="category-form-actions">
+          <a href="{{ volver_url }}" class="btn btn-light">Cancelar</a>
+          <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check2" aria-hidden="true"></i>
+            {% if form.instance.pk %}Guardar cambios{% else %}Guardar categoría{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </article>
 {% endblock %}
