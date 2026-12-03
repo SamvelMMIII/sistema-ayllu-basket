@@ -1,0 +1,47 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}{% if liga %}Editar liga{% else %}Nueva liga{% endif %} | Ayllu Basket{% endblock %}
+{% block topbar_title %}Ligas y temporadas{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/ligas.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión deportiva / Ligas y temporadas</p>
+      <h1>{% if liga %}Editar liga{% else %}Nueva liga{% endif %}</h1>
+      <p>Asocia la competencia a la temporada en que se realiza.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-light" href="{% url 'deportiva:ligas' %}">Volver</a>
+    </div>
+  </section>
+
+  <section class="card competition-form-card">
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="auth-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="form-grid">
+        {% for field in form %}
+          <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="form-actions">
+        <a class="btn btn-light" href="{% url 'deportiva:ligas' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">Guardar liga</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

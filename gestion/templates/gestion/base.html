@@ -71,6 +71,13 @@
           </a>
 
           <a
+            class="nav-link {% if request.resolver_match.url_name == 'ligas' or request.resolver_match.url_name == 'crear_liga' or request.resolver_match.url_name == 'editar_liga' or request.resolver_match.url_name == 'crear_temporada' or request.resolver_match.url_name == 'editar_temporada' %}active{% endif %}"
+            href="{% url 'deportiva:ligas' %}">
+            <i class="bi bi-trophy"></i>
+            <span>Ligas y temporadas</span>
+          </a>
+
+          <a
             class="nav-link {% if request.resolver_match.url_name == 'calendario' %}active{% endif %}"
             href="{% url 'gestion:calendario' %}">
             <i class="bi bi-calendar-event-fill"></i>

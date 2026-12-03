@@ -1,9 +1,13 @@
 from django import forms
 from django.contrib import admin
 from .forms import ActualizarJugadorForm, CategoriaForm
+from .models import (
+    Apoderado,
+    Categoria,
+    Jugador,
+    SolicitudInscripcion,
+)
 from .validaciones import normalizar_rut
-from .models import Apoderado, Categoria, Jugador, SolicitudInscripcion
-
 
 class AdminSoloSuperusuario(admin.ModelAdmin):
     def has_module_permission(self, request):

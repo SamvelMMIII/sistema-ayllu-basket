@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'gestion.apps.GestionConfig',
     'cuentas.apps.CuentasConfig',
+    'deportiva.apps.DeportivaConfig',
 ]
 
 MIDDLEWARE = [
