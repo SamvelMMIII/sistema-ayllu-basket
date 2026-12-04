@@ -70,6 +70,8 @@ class Partido(models.Model):
     fecha = models.DateField()
     hora = models.TimeField()
     recinto = models.CharField(max_length=120)
+    puntos_ayllu = models.PositiveSmallIntegerField(null=True, blank=True)
+    puntos_rival = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ["fecha", "hora", "categoria__nombre_categoria"]
@@ -99,8 +101,32 @@ class Partido(models.Model):
                     "La categoría seleccionada no está asociada a esta liga."
                 )
 
+        tiene_puntos_ayllu = self.puntos_ayllu is not None
+        tiene_puntos_rival = self.puntos_rival is not None
+
+        if tiene_puntos_ayllu != tiene_puntos_rival:
+            errores["puntos_rival"] = (
+                "Ingresa el puntaje de ambos equipos."
+            )
+        elif tiene_puntos_ayllu and tiene_puntos_rival:
+            if self.fecha and self.fecha > timezone.localdate():
+                errores["puntos_ayllu"] = (
+                    "El resultado se puede registrar después del partido."
+                )
+            if self.puntos_ayllu == self.puntos_rival:
+                errores["puntos_ayllu"] = (
+                    "El resultado final no puede quedar empatado."
+                )
+
         if errores:
             raise ValidationError(errores)
+
+    @property
+    def tiene_resultado(self):
+        return (
+            self.puntos_ayllu is not None
+            and self.puntos_rival is not None
+        )
 
     def __str__(self):
         return f"{self.categoria} vs. {self.rival} ({self.fecha:%d/%m/%Y})"

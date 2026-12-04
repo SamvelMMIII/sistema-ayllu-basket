@@ -143,3 +143,23 @@ class PartidoForm(forms.ModelForm):
             "edad_minima",
             "nombre_categoria",
         )
+
+class ResultadoPartidoForm(forms.ModelForm):
+    puntos_ayllu = forms.IntegerField(
+        min_value=0,
+        label="Puntos de Ayllu Basket",
+        widget=forms.NumberInput(
+            attrs={"class": "field", "min": 0}
+        ),
+    )
+    puntos_rival = forms.IntegerField(
+        min_value=0,
+        label="Puntos del equipo rival",
+        widget=forms.NumberInput(
+            attrs={"class": "field", "min": 0}
+        ),
+    )
+
+    class Meta:
+        model = Partido
+        fields = ["puntos_ayllu", "puntos_rival"]

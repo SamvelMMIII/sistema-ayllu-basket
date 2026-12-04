@@ -1,0 +1,69 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Resultado del partido | Ayllu Basket{% endblock %}
+{% block topbar_title %}Resultado del partido{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/partidos.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">
+        Gestión deportiva /
+        <a href="{% url 'deportiva:ligas' %}">Ligas y temporadas</a> /
+        <a href="{% url 'deportiva:partidos_liga' liga.pk %}">{{ liga.nombre }}</a>
+      </p>
+      <h1>Resultado del partido</h1>
+      <p>{{ partido.categoria.nombre_categoria }} · Ayllu Basket vs. {{ partido.rival }}</p>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-light" href="{% url 'deportiva:partidos_liga' liga.pk %}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Volver a partidos
+      </a>
+    </div>
+  </section>
+
+  <article class="card match-form-card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">{{ partido.fecha|date:'d/m/Y' }} · {{ partido.hora|time:'H:i' }}</h2>
+        <p class="card-subtitle">{{ partido.recinto }}</p>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <p class="result-help">
+        Registra el puntaje final después de jugarse el partido. Si corriges un resultado,
+        las posiciones se actualizarán con los nuevos puntajes.
+      </p>
+
+      <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="auth-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-grid">
+          {% for field in form %}
+            <div class="form-field">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {{ field.errors }}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="form-actions">
+          <a class="btn btn-light" href="{% url 'deportiva:partidos_liga' liga.pk %}">Cancelar</a>
+          <button class="btn btn-primary" type="submit">Guardar resultado</button>
+        </div>
+      </form>
+    </div>
+  </article>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Posiciones | Ayllu Basket{% endblock %}
+{% block topbar_title %}Posiciones de la liga{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/partidos.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">
+        Gestión deportiva /
+        <a href="{% url 'deportiva:ligas' %}">Ligas y temporadas</a> /
+        <a href="{% url 'deportiva:partidos_liga' liga.pk %}">{{ liga.nombre }}</a> /
+        Posiciones
+      </p>
+      <h1>{{ liga.nombre }}</h1>
+      <p>{{ liga.temporada.nombre }} · Posiciones por categoría</p>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-light" href="{% url 'deportiva:partidos_liga' liga.pk %}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Volver a partidos
+      </a>
+    </div>
+  </section>
+
+  <div class="notice standings-notice">
+    <i class="bi bi-info-circle" aria-hidden="true"></i>
+    <p>
+      El orden se calcula con los resultados registrados: victorias, diferencia de puntos
+      y puntos a favor. La tabla puede estar incompleta si faltan partidos por ingresar. No reemplaza la clasificación oficial del torneo.
+    </p>
+  </div>
+
+  {% for tabla in tablas %}
+    <article class="card standings-card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">{{ tabla.categoria.nombre_categoria }}</h2>
+          <p class="card-subtitle">
+            {{ tabla.partidos_registrados }} resultados registrados
+          </p>
+        </div>
+      </div>
+
+      {% if tabla.posiciones %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Posición</th>
+                <th>Equipo</th>
+                <th>PJ</th>
+                <th>PG</th>
+                <th>PP</th>
+                <th>PF</th>
+                <th>PC</th>
+                <th>Diferencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for equipo in tabla.posiciones %}
+                <tr>
+                  <td>{{ equipo.puesto }}</td>
+                  <td>{{ equipo.nombre }}</td>
+                  <td>{{ equipo.jugados }}</td>
+                  <td>{{ equipo.ganados }}</td>
+                  <td>{{ equipo.perdidos }}</td>
+                  <td>{{ equipo.puntos_favor }}</td>
+                  <td>{{ equipo.puntos_contra }}</td>
+                  <td>{{ equipo.diferencia }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <p>Aún no hay resultados registrados para esta categoría.</p>
+        </div>
+      {% endif %}
+    </article>
+  {% empty %}
+    <article class="card empty-state">
+      <p>Esta liga aún no tiene categorías asociadas.</p>
+    </article>
+  {% endfor %}
+{% endblock %}

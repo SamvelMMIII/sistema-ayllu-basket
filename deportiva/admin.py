@@ -20,6 +20,9 @@ class LigaAdmin(AdminSoloSuperusuario):
 
 @admin.register(Partido)
 class PartidoAdmin(AdminSoloSuperusuario):
-    list_display = ("liga", "categoria", "rival", "fecha", "hora", "recinto")
+    list_display = (
+        "liga", "categoria", "rival", "fecha", "hora", "recinto",
+        "puntos_ayllu", "puntos_rival",
+    )
     list_filter = ("liga", "categoria", "fecha")
     search_fields = ("rival", "recinto")

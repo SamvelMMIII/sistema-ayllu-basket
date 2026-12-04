@@ -1,7 +1,7 @@
 {% extends 'gestion/base.html' %}
 {% load static %}
 
-{% block title %}Programación de partidos | Ayllu Basket{% endblock %}
+{% block title %}Partidos | Ayllu Basket{% endblock %}
 {% block topbar_title %}Programación de partidos{% endblock %}
 
 {% block extra_css %}
@@ -12,13 +12,19 @@
   <section class="page-heading">
     <div>
       <p class="eyebrow">
-        Gestión deportiva / <a href="{% url 'deportiva:ligas' %}">Ligas y temporadas</a> / Partidos
+        Gestión deportiva /
+        <a href="{% url 'deportiva:ligas' %}">Ligas y temporadas</a> /
+        Partidos
       </p>
       <h1>{{ liga.nombre }}</h1>
       <p>{{ liga.temporada.nombre }} · {{ liga.organizador|default:'Organizador no especificado' }}</p>
     </div>
 
     <div class="actions">
+      <a class="btn btn-light" href="{% url 'deportiva:posiciones_liga' liga.pk %}">
+        <i class="bi bi-bar-chart" aria-hidden="true"></i>
+        Ver posiciones
+      </a>
       {% if puede_administrar and liga.categorias.all %}
         <a class="btn btn-primary" href="{% url 'deportiva:crear_partido' liga.pk %}">
           <i class="bi bi-calendar-plus" aria-hidden="true"></i>
@@ -57,7 +63,8 @@
             <th>Fecha</th>
             <th>Hora</th>
             <th>Recinto</th>
-            {% if puede_administrar %}<th>Acciones</th>{% endif %}
+            <th>Resultado</th>
+            {% if puede_administrar %}<th class="table-actions-cell">Acciones</th>{% endif %}
           </tr>
         </thead>
         <tbody>
@@ -68,9 +75,19 @@
               <td>{{ partido.fecha|date:'d/m/Y' }}</td>
               <td>{{ partido.hora|time:'H:i' }}</td>
               <td>{{ partido.recinto }}</td>
+              <td>
+                {% if partido.tiene_resultado %}
+                  {{ partido.puntos_ayllu }} - {{ partido.puntos_rival }}
+                {% else %}
+                  <span class="match-pending">Pendiente</span>
+                {% endif %}
+              </td>
               {% if puede_administrar %}
-                <td>
+                <td class="table-actions-cell">
                   <div class="table-actions">
+                    <a class="btn btn-light btn-sm" href="{% url 'deportiva:registrar_resultado' liga.pk partido.pk %}">
+                      {% if partido.tiene_resultado %}Editar resultado{% else %}Registrar resultado{% endif %}
+                    </a>
                     <a class="btn btn-light btn-sm" href="{% url 'deportiva:editar_partido' liga.pk partido.pk %}">
                       Editar
                     </a>
@@ -86,7 +103,7 @@
             </tr>
           {% empty %}
             <tr>
-              <td colspan="{% if puede_administrar %}6{% else %}5{% endif %}" class="table-empty">
+              <td colspan="{% if puede_administrar %}7{% else %}6{% endif %}" class="table-empty">
                 No hay partidos programados para esta liga.
               </td>
             </tr>
