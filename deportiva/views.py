@@ -1,4 +1,4 @@
-from django.contrib import messages
+from cuentas import notificaciones as messages
 from django.contrib.auth.decorators import login_required
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render

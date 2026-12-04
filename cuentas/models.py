@@ -42,3 +42,30 @@ class PerfilUsuario(models.Model):
 
     def __str__(self):
         return f"{self.usuario.get_full_name() or self.usuario.email} ({self.get_rol_display()})"
+
+class Notificacion(models.Model):
+    class Tipo(models.TextChoices):
+        EXITO = "success", "Correcta"
+        ERROR = "error", "Error"
+        ADVERTENCIA = "warning", "Advertencia"
+        INFORMACION = "info", "Información"
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notificaciones",
+    )
+    mensaje = models.TextField()
+    tipo = models.CharField(
+        max_length=10,
+        choices=Tipo.choices,
+        default=Tipo.INFORMACION,
+    )
+    leida = models.BooleanField(default=False)
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-fecha_creacion"]
+
+    def __str__(self):
+        return f"Notificación de {self.usuario}"

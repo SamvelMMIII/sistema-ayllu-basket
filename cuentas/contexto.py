@@ -1,3 +1,6 @@
+from .models import Notificacion
+
+
 def contexto_cuenta(request):
     usuario = request.user
     perfil = getattr(usuario, "perfil", None) if usuario.is_authenticated else None
@@ -11,6 +14,13 @@ def contexto_cuenta(request):
     )
     return {
         "perfil_actual": perfil,
+        "notificaciones_no_leidas": (
+            Notificacion.objects
+            .filter(usuario=usuario, leida=False)
+            .count()
+            if usuario.is_authenticated
+            else 0
+        ),
         "puede_gestionar_usuarios": bool(
             usuario.is_authenticated and usuario.is_superuser
         ),

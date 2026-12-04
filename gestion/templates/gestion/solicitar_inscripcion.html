@@ -8,6 +8,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/estilos.css' %}">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/acceso.css' %}">
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css">
+    <link
+      rel="stylesheet"
+      href="{% static 'cuentas/recursos/css/notificaciones.css' %}">
   </head>
 
   <body class="auth-page">
@@ -29,11 +35,7 @@
       <section class="auth-panel">
         <h2>Solicitar inscripción</h2>
         <p>Completa los datos del jugador para enviar la solicitud al club.</p>
-        {% if messages %}
-          {% for message in messages %}
-            <p class="auth-message" role="status">{{ message }}</p>
-          {% endfor %}
-        {% endif %}
+        {% include 'cuentas/_mensajes_notyf.html' %}
         <form class="auth-form" method="post" novalidate>
           {% csrf_token %}
           {% if form.non_field_errors %}
@@ -101,5 +103,7 @@
         </p>
       </section>
     </main>
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js"></script>
+    <script src="{% static 'cuentas/recursos/js/notificaciones.js' %}"></script>
   </body>
 </html>

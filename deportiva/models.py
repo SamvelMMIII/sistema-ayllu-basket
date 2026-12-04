@@ -204,7 +204,7 @@ class Entrenamiento(models.Model):
                 )
                 if se_cruzan:
                     errores["recinto"] = (
-                        "El recinto ya est? ocupado en ese horario."
+                        "El recinto ya está ocupado en ese horario."
                     )
                     break
 
