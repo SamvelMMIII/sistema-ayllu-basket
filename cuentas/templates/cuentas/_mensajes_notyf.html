@@ -1,0 +1,10 @@
+{% if messages %}
+  <div class="mensajes-pendientes" data-notyf-messages hidden>
+    {% for message in messages %}
+      <span
+        data-notyf-type="{{ message.tags }}"
+        data-notyf-message="{{ message }}">
+      </span>
+    {% endfor %}
+  </div>
+{% endif %}

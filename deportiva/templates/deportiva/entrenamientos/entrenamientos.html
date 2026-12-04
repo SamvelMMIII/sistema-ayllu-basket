@@ -1,0 +1,94 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Entrenamientos | Ayllu Basket{% endblock %}
+{% block topbar_title %}Planificación de entrenamientos{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/entrenamientos.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión deportiva / Entrenamientos</p>
+      <h1>Planificación de entrenamientos</h1>
+      <p>Consulta las sesiones programadas por categoría.</p>
+    </div>
+
+    {% if puede_administrar %}
+      <div class="actions">
+        <a class="btn btn-primary" href="{% url 'deportiva:crear_entrenamiento' %}">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          Planificar entrenamiento
+        </a>
+      </div>
+    {% endif %}
+  </section>
+
+  <article class="card training-schedule">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Sesiones</h2>
+        <p class="card-subtitle">{{ entrenamientos|length }} planificados</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Categoría</th>
+            <th>Fecha</th>
+            <th>Horario</th>
+            <th>Recinto</th>
+            <th>Plan</th>
+            {% if puede_administrar %}<th>Acciones</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for entrenamiento in entrenamientos %}
+            <tr>
+              <td>{{ entrenamiento.categoria.nombre_categoria }}</td>
+              <td>{{ entrenamiento.fecha|date:'d/m/Y' }}</td>
+              <td>
+                {{ entrenamiento.hora_inicio|time:'H:i' }} –
+                {{ entrenamiento.hora_termino|time:'H:i' }}
+              </td>
+              <td>{{ entrenamiento.recinto }}</td>
+              <td>{{ entrenamiento.plan|default:"Sin detalles"|linebreaksbr }}</td>
+              {% if puede_administrar %}
+                <td class="training-actions-cell">
+                  <div class="table-actions">
+                    <a
+                      class="btn btn-light btn-sm"
+                      href="{% url 'deportiva:editar_entrenamiento' entrenamiento.pk %}">
+                      Editar
+                    </a>
+                    <form
+                      method="post"
+                      action="{% url 'deportiva:eliminar_entrenamiento' entrenamiento.pk %}"
+                      onsubmit="return confirm('¿Eliminar este entrenamiento?');">
+                      {% csrf_token %}
+                      <button class="btn btn-danger btn-sm" type="submit">
+                        Eliminar
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              {% endif %}
+            </tr>
+          {% empty %}
+            <tr>
+              <td
+                colspan="{% if puede_administrar %}6{% else %}5{% endif %}"
+                class="table-empty">
+                Todavía no hay entrenamientos planificados.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+{% endblock %}

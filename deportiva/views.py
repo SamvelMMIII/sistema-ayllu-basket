@@ -1,11 +1,17 @@
-from django.contrib import messages
+from cuentas import notificaciones as messages
 from django.contrib.auth.decorators import login_required
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from gestion.models import Jugador
-from .forms import LigaForm, PartidoForm, TemporadaForm
-from .models import Liga, Partido, Temporada
+from .forms import (
+    EntrenamientoForm,
+    LigaForm,
+    PartidoForm,
+    ResultadoPartidoForm,
+    TemporadaForm,
+)
+from .models import Entrenamiento, Liga, Partido, Temporada
 
 
 def _usuario_puede_administrar_ligas(request):
@@ -359,3 +365,224 @@ def eliminar_partido(request, liga_id, partido_id):
     partido.delete()
     messages.success(request, "El partido fue eliminado de la programación.")
     return redirect("deportiva:partidos_liga", liga_id=liga.pk)
+
+def _calcular_posiciones(partidos):
+    equipos = {}
+
+    for partido in partidos:
+        resultados = [
+            ("Ayllu Basket", partido.puntos_ayllu, partido.puntos_rival),
+            (partido.rival, partido.puntos_rival, partido.puntos_ayllu),
+        ]
+
+        for nombre, puntos_favor, puntos_contra in resultados:
+            clave = nombre.strip().casefold()
+            if clave not in equipos:
+                equipos[clave] = {
+                    "nombre": nombre.strip(),
+                    "jugados": 0,
+                    "ganados": 0,
+                    "perdidos": 0,
+                    "puntos_favor": 0,
+                    "puntos_contra": 0,
+                }
+
+            equipo = equipos[clave]
+            equipo["jugados"] += 1
+            equipo["puntos_favor"] += puntos_favor
+            equipo["puntos_contra"] += puntos_contra
+
+            if puntos_favor > puntos_contra:
+                equipo["ganados"] += 1
+            else:
+                equipo["perdidos"] += 1
+
+    posiciones = list(equipos.values())
+    for equipo in posiciones:
+        equipo["diferencia"] = (
+            equipo["puntos_favor"] - equipo["puntos_contra"]
+        )
+
+    posiciones.sort(
+        key=lambda equipo: (
+            -equipo["ganados"],
+            -equipo["diferencia"],
+            -equipo["puntos_favor"],
+            equipo["nombre"].casefold(),
+        )
+    )
+
+    for numero, equipo in enumerate(posiciones, start=1):
+        equipo["puesto"] = numero
+
+    return posiciones
+
+
+@login_required(login_url="cuentas:login")
+def registrar_resultado(request, liga_id, partido_id):
+    if not _usuario_puede_administrar_ligas(request):
+        return redirect("cuentas:sin_permiso")
+
+    liga = get_object_or_404(Liga, pk=liga_id)
+    partido = get_object_or_404(Partido, pk=partido_id, liga=liga)
+
+    if request.method == "POST":
+        form = ResultadoPartidoForm(request.POST, instance=partido)
+    else:
+        form = ResultadoPartidoForm(instance=partido)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "El resultado fue guardado.")
+        return redirect("deportiva:partidos_liga", liga_id=liga.pk)
+
+    return render(
+        request,
+        "deportiva/competencia/resultado_form.html",
+        {
+            "form": form,
+            "liga": liga,
+            "partido": partido,
+        },
+    )
+
+
+@login_required(login_url="cuentas:login")
+def posiciones_liga(request, liga_id):
+    if not _usuario_puede_consultar_competencias(request):
+        return redirect("cuentas:sin_permiso")
+
+    liga = get_object_or_404(
+        Liga.objects.select_related("temporada").prefetch_related("categorias"),
+        pk=liga_id,
+    )
+    tablas = []
+
+    for categoria in liga.categorias.order_by(
+        "edad_minima",
+        "nombre_categoria",
+    ):
+        partidos = liga.partidos.filter(
+            categoria=categoria,
+            puntos_ayllu__isnull=False,
+            puntos_rival__isnull=False,
+        ).order_by("fecha", "hora")
+        tablas.append(
+            {
+                "categoria": categoria,
+                "posiciones": _calcular_posiciones(partidos),
+                "partidos_registrados": partidos.count(),
+            }
+        )
+
+    return render(
+        request,
+        "deportiva/competencia/posiciones.html",
+        {
+            "liga": liga,
+            "tablas": tablas,
+            "puede_administrar": _usuario_puede_administrar_ligas(request),
+        },
+    )
+
+
+
+def _usuario_puede_administrar_entrenamientos(request):
+    if request.user.is_superuser:
+        return True
+    perfil = getattr(request.user, "perfil", None)
+    return bool(
+        perfil
+        and perfil.rol in ("secretaria", "entrenador")
+    )
+
+
+@login_required(login_url="cuentas:login")
+def entrenamientos(request):
+    if not _usuario_puede_consultar_competencias(request):
+        return redirect("cuentas:sin_permiso")
+
+    sesiones = (
+        Entrenamiento.objects
+        .select_related("categoria")
+        .order_by("fecha", "hora_inicio", "categoria__nombre_categoria")
+    )
+    return render(
+        request,
+        "deportiva/entrenamientos/entrenamientos.html",
+        {
+            "entrenamientos": sesiones,
+            "puede_administrar": _usuario_puede_administrar_entrenamientos(
+                request
+            ),
+        },
+    )
+
+
+@login_required(login_url="cuentas:login")
+def crear_entrenamiento(request):
+    if not _usuario_puede_administrar_entrenamientos(request):
+        return redirect("cuentas:sin_permiso")
+
+    if request.method == "POST":
+        form = EntrenamientoForm(request.POST)
+    else:
+        form = EntrenamientoForm()
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "El entrenamiento fue planificado.")
+        return redirect("deportiva:entrenamientos")
+
+    return render(
+        request,
+        "deportiva/entrenamientos/entrenamiento_form.html",
+        {"form": form},
+    )
+
+
+@login_required(login_url="cuentas:login")
+def editar_entrenamiento(request, entrenamiento_id):
+    if not _usuario_puede_administrar_entrenamientos(request):
+        return redirect("cuentas:sin_permiso")
+
+    entrenamiento = get_object_or_404(
+        Entrenamiento,
+        pk=entrenamiento_id,
+    )
+    if request.method == "POST":
+        form = EntrenamientoForm(
+            request.POST,
+            instance=entrenamiento,
+        )
+    else:
+        form = EntrenamientoForm(instance=entrenamiento)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "El entrenamiento fue actualizado.")
+        return redirect("deportiva:entrenamientos")
+
+    return render(
+        request,
+        "deportiva/entrenamientos/entrenamiento_form.html",
+        {
+            "form": form,
+            "entrenamiento": entrenamiento,
+        },
+    )
+
+
+@login_required(login_url="cuentas:login")
+@require_POST
+def eliminar_entrenamiento(request, entrenamiento_id):
+    if not _usuario_puede_administrar_entrenamientos(request):
+        return redirect("cuentas:sin_permiso")
+
+    entrenamiento = get_object_or_404(
+        Entrenamiento,
+        pk=entrenamiento_id,
+    )
+    entrenamiento.delete()
+    messages.success(request, "El entrenamiento fue eliminado.")
+    return redirect("deportiva:entrenamientos")

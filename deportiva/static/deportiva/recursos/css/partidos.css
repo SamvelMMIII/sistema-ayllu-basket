@@ -21,3 +21,69 @@
     padding: 18px 16px;
   }
 }
+
+.match-pending {
+  color: var(--text-muted, #777);
+}
+
+.result-help {
+  margin: 0 0 22px;
+  color: var(--text-muted, #777);
+  line-height: 1.6;
+}
+
+.standings-notice {
+  margin-bottom: 18px;
+}
+
+.standings-notice p {
+  margin: 0;
+  flex: 1;
+}
+
+.standings-card {
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+
+.standings-card .table-wrap {
+  overflow-x: auto;
+}
+
+.standings-card table {
+  min-width: 680px;
+}
+
+.empty-state {
+  padding: 22px 24px;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.match-schedule .table-actions-cell {
+  min-width: 320px;
+}
+
+.match-schedule .table-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.match-schedule .table-actions form {
+  margin: 0;
+}
+
+.match-schedule .table-actions .btn {
+  white-space: nowrap;
+}
+
+.match-form-card .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}

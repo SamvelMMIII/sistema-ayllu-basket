@@ -11,6 +11,12 @@
     <link
       rel="stylesheet"
       href="{% static 'gestion/recursos/css/estilos.css' %}?v=2">
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css">
+    <link
+      rel="stylesheet"
+      href="{% static 'cuentas/recursos/css/notificaciones.css' %}">
     {% block extra_css %}{% endblock %}
   </head>
   <body>
@@ -77,6 +83,15 @@
             <span>Ligas y temporadas</span>
           </a>
 
+          {% if puede_ver_entrenamientos %}
+            <a
+              class="nav-link {% if request.resolver_match.url_name == 'entrenamientos' or request.resolver_match.url_name == 'crear_entrenamiento' or request.resolver_match.url_name == 'editar_entrenamiento' %}active{% endif %}"
+              href="{% url 'deportiva:entrenamientos' %}">
+              <i class="bi bi-dribbble"></i>
+              <span>Entrenamientos</span>
+            </a>
+          {% endif %}
+
           <a
             class="nav-link {% if request.resolver_match.url_name == 'calendario' %}active{% endif %}"
             href="{% url 'gestion:calendario' %}">
@@ -133,6 +148,17 @@
             {% block topbar_title %}Panel{% endblock %}
           </span>
           <span class="topbar-right">
+            <a
+              class="notification-link"
+              href="{% url 'cuentas:notificaciones' %}"
+              aria-label="Ver notificaciones">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              {% if notificaciones_no_leidas %}
+                <span class="notification-count">
+                  {{ notificaciones_no_leidas }}
+                </span>
+              {% endif %}
+            </a>
             <span>
               <i class="online-dot"></i>
               Temporada {% now "Y" %}
@@ -143,17 +169,7 @@
         </header>
 
         <main class="main">
-          {% if messages %}
-            {% for message in messages %}
-              <div class="notice" role="status">
-                <i
-                  class="bi bi-info-circle notice-icon"
-                  aria-hidden="true"
-                ></i>
-                <p>{{ message }}</p>
-              </div>
-            {% endfor %}
-          {% endif %}
+          {% include 'cuentas/_mensajes_notyf.html' %}
           {% block content %}{% endblock %}
         </main>
       </div>
@@ -162,6 +178,8 @@
     {% block modals %}{% endblock %}
 
 
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js"></script>
+    <script src="{% static 'cuentas/recursos/js/notificaciones.js' %}"></script>
     <script src="{% static 'gestion/recursos/js/app.js' %}"></script>
     {% block extra_js %}{% endblock %}
   </body>

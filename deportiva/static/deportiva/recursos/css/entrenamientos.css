@@ -1,0 +1,43 @@
+.training-schedule {
+  overflow: hidden;
+}
+
+.training-form-card {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.training-actions-cell {
+  min-width: 150px;
+}
+
+.training-schedule .table-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.training-schedule .table-actions form {
+  margin: 0;
+}
+
+.training-form-card .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+@media (max-width: 760px) {
+  .training-form-card .card-body {
+    padding: 18px 16px;
+  }
+
+  .training-schedule .table-wrap {
+    overflow-x: auto;
+  }
+
+  .training-schedule table {
+    min-width: 760px;
+  }
+}

@@ -1,10 +1,12 @@
-from django.contrib import messages
+from . import notificaciones as messages
 from django.contrib.auth import login, logout
-from django.shortcuts import redirect, render
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .forms import InicioSesionForm
+from .models import Notificacion
 
 
 def iniciar_sesion(request):
@@ -38,3 +40,27 @@ def sin_permiso(request):
     if not request.user.is_authenticated:
         return redirect("cuentas:login")
     return render(request, "cuentas/sin_permiso.html", status=403)
+
+@login_required(login_url="cuentas:login")
+def notificaciones(request):
+    avisos = request.user.notificaciones.all()
+    return render(
+        request,
+        "cuentas/notificaciones.html",
+        {"notificaciones": avisos},
+    )
+
+
+@login_required(login_url="cuentas:login")
+@require_POST
+def marcar_notificacion_leida(request, notificacion_id):
+    notificacion = get_object_or_404(
+        Notificacion,
+        pk=notificacion_id,
+        usuario=request.user,
+    )
+    if notificacion.leida is False:
+        notificacion.leida = True
+        notificacion.save(update_fields=["leida"])
+
+    return redirect("cuentas:notificaciones")

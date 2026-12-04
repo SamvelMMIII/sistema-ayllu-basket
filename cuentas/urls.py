@@ -5,6 +5,16 @@ from . import forms, views
 app_name = "cuentas"
 
 urlpatterns = [
+    path(
+        "notificaciones/",
+        views.notificaciones,
+        name="notificaciones",
+    ),
+    path(
+        "notificaciones/<int:notificacion_id>/leida/",
+        views.marcar_notificacion_leida,
+        name="marcar_notificacion_leida",
+    ),
     path("iniciar-sesion/", views.iniciar_sesion, name="login"),
     path("cerrar-sesion/", views.cerrar_sesion, name="logout"),
     path("sin-permiso/", views.sin_permiso, name="sin_permiso"),
