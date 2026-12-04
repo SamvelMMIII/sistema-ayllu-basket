@@ -21,6 +21,20 @@ def contexto_cuenta(request):
                 or (perfil and perfil.rol == "tesorera")
             )
         ),
+        "puede_ver_entrenamientos": bool(
+            usuario.is_authenticated
+            and (
+                usuario.is_superuser
+                or (
+                    perfil
+                    and perfil.rol in (
+                        "secretaria",
+                        "tesorera",
+                        "entrenador",
+                    )
+                )
+            )
+        ),
         "puede_gestionar_jugadores": bool(
             usuario.is_authenticated
             and (

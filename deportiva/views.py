@@ -5,12 +5,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from gestion.models import Jugador
 from .forms import (
+    EntrenamientoForm,
     LigaForm,
     PartidoForm,
     ResultadoPartidoForm,
     TemporadaForm,
 )
-from .models import Liga, Partido, Temporada
+from .models import Entrenamiento, Liga, Partido, Temporada
 
 
 def _usuario_puede_administrar_ligas(request):
@@ -483,3 +484,105 @@ def posiciones_liga(request, liga_id):
             "puede_administrar": _usuario_puede_administrar_ligas(request),
         },
     )
+
+
+
+def _usuario_puede_administrar_entrenamientos(request):
+    if request.user.is_superuser:
+        return True
+    perfil = getattr(request.user, "perfil", None)
+    return bool(
+        perfil
+        and perfil.rol in ("secretaria", "entrenador")
+    )
+
+
+@login_required(login_url="cuentas:login")
+def entrenamientos(request):
+    if not _usuario_puede_consultar_competencias(request):
+        return redirect("cuentas:sin_permiso")
+
+    sesiones = (
+        Entrenamiento.objects
+        .select_related("categoria")
+        .order_by("fecha", "hora_inicio", "categoria__nombre_categoria")
+    )
+    return render(
+        request,
+        "deportiva/entrenamientos/entrenamientos.html",
+        {
+            "entrenamientos": sesiones,
+            "puede_administrar": _usuario_puede_administrar_entrenamientos(
+                request
+            ),
+        },
+    )
+
+
+@login_required(login_url="cuentas:login")
+def crear_entrenamiento(request):
+    if not _usuario_puede_administrar_entrenamientos(request):
+        return redirect("cuentas:sin_permiso")
+
+    if request.method == "POST":
+        form = EntrenamientoForm(request.POST)
+    else:
+        form = EntrenamientoForm()
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "El entrenamiento fue planificado.")
+        return redirect("deportiva:entrenamientos")
+
+    return render(
+        request,
+        "deportiva/entrenamientos/entrenamiento_form.html",
+        {"form": form},
+    )
+
+
+@login_required(login_url="cuentas:login")
+def editar_entrenamiento(request, entrenamiento_id):
+    if not _usuario_puede_administrar_entrenamientos(request):
+        return redirect("cuentas:sin_permiso")
+
+    entrenamiento = get_object_or_404(
+        Entrenamiento,
+        pk=entrenamiento_id,
+    )
+    if request.method == "POST":
+        form = EntrenamientoForm(
+            request.POST,
+            instance=entrenamiento,
+        )
+    else:
+        form = EntrenamientoForm(instance=entrenamiento)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "El entrenamiento fue actualizado.")
+        return redirect("deportiva:entrenamientos")
+
+    return render(
+        request,
+        "deportiva/entrenamientos/entrenamiento_form.html",
+        {
+            "form": form,
+            "entrenamiento": entrenamiento,
+        },
+    )
+
+
+@login_required(login_url="cuentas:login")
+@require_POST
+def eliminar_entrenamiento(request, entrenamiento_id):
+    if not _usuario_puede_administrar_entrenamientos(request):
+        return redirect("cuentas:sin_permiso")
+
+    entrenamiento = get_object_or_404(
+        Entrenamiento,
+        pk=entrenamiento_id,
+    )
+    entrenamiento.delete()
+    messages.success(request, "El entrenamiento fue eliminado.")
+    return redirect("deportiva:entrenamientos")

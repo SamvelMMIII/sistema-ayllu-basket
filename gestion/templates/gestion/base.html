@@ -77,6 +77,15 @@
             <span>Ligas y temporadas</span>
           </a>
 
+          {% if puede_ver_entrenamientos %}
+            <a
+              class="nav-link {% if request.resolver_match.url_name == 'entrenamientos' or request.resolver_match.url_name == 'crear_entrenamiento' or request.resolver_match.url_name == 'editar_entrenamiento' %}active{% endif %}"
+              href="{% url 'deportiva:entrenamientos' %}">
+              <i class="bi bi-dribbble"></i>
+              <span>Entrenamientos</span>
+            </a>
+          {% endif %}
+
           <a
             class="nav-link {% if request.resolver_match.url_name == 'calendario' %}active{% endif %}"
             href="{% url 'gestion:calendario' %}">

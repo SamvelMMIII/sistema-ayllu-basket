@@ -1,6 +1,7 @@
 from django import forms
+from django.utils import timezone
 from gestion.models import Categoria
-from .models import Liga, Partido, Temporada
+from .models import Entrenamiento, Liga, Partido, Temporada
 
 
 class TemporadaForm(forms.ModelForm):
@@ -163,3 +164,88 @@ class ResultadoPartidoForm(forms.ModelForm):
     class Meta:
         model = Partido
         fields = ["puntos_ayllu", "puntos_rival"]
+
+
+class EntrenamientoForm(forms.ModelForm):
+    class Meta:
+        model = Entrenamiento
+        fields = [
+            "categoria",
+            "fecha",
+            "hora_inicio",
+            "hora_termino",
+            "recinto",
+            "plan",
+        ]
+        widgets = {
+            "categoria": forms.Select(attrs={"class": "field"}),
+            "fecha": forms.DateInput(
+                attrs={"class": "field", "type": "date"}
+            ),
+            "hora_inicio": forms.TimeInput(
+                attrs={"class": "field", "type": "time"}
+            ),
+            "hora_termino": forms.TimeInput(
+                attrs={"class": "field", "type": "time"}
+            ),
+            "recinto": forms.TextInput(
+                attrs={
+                    "class": "field",
+                    "placeholder": "Gimnasio o cancha",
+                }
+            ),
+            "plan": forms.Textarea(
+                attrs={
+                    "class": "field",
+                    "rows": 4,
+                    "placeholder": "Objetivo o contenido del entrenamiento",
+                }
+            ),
+        }
+        labels = {
+            "categoria": "Categoría",
+            "fecha": "Fecha",
+            "hora_inicio": "Hora de inicio",
+            "hora_termino": "Hora de término",
+            "recinto": "Recinto",
+            "plan": "Plan del entrenamiento",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["categoria"].queryset = Categoria.objects.order_by(
+            "edad_minima",
+            "nombre_categoria",
+        )
+
+    def clean_fecha(self):
+        fecha = self.cleaned_data["fecha"]
+        if fecha < timezone.localdate():
+            fecha_original = getattr(self.instance, "fecha", None)
+            if not self.instance.pk or fecha != fecha_original:
+                raise forms.ValidationError(
+                    "Selecciona hoy o una fecha futura."
+                )
+        return fecha
+
+    def clean(self):
+        datos = super().clean()
+        categoria = datos.get("categoria")
+        fecha = datos.get("fecha")
+        hora_inicio = datos.get("hora_inicio")
+
+        if categoria and fecha and hora_inicio:
+            existentes = Entrenamiento.objects.filter(
+                categoria=categoria,
+                fecha=fecha,
+                hora_inicio=hora_inicio,
+            )
+            if self.instance.pk:
+                existentes = existentes.exclude(pk=self.instance.pk)
+            if existentes.exists():
+                self.add_error(
+                    "hora_inicio",
+                    "Ya existe un entrenamiento de esta categoría a esa hora.",
+                )
+
+        return datos

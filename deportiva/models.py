@@ -130,3 +130,86 @@ class Partido(models.Model):
 
     def __str__(self):
         return f"{self.categoria} vs. {self.rival} ({self.fecha:%d/%m/%Y})"
+
+
+class Entrenamiento(models.Model):
+    categoria = models.ForeignKey(
+        "gestion.Categoria",
+        on_delete=models.PROTECT,
+        related_name="entrenamientos",
+    )
+    fecha = models.DateField()
+    hora_inicio = models.TimeField()
+    hora_termino = models.TimeField()
+    recinto = models.CharField(max_length=120)
+    plan = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["fecha", "hora_inicio", "categoria__nombre_categoria"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["categoria", "fecha", "hora_inicio"],
+                name="entrenamiento_categoria_fecha_hora_unico",
+                violation_error_message=(
+                    "Ya existe un entrenamiento de esta categoría a esa hora."
+                ),
+            ),
+        ]
+        verbose_name = "entrenamiento"
+        verbose_name_plural = "entrenamientos"
+
+    def clean(self):
+        errores = {}
+
+        if self.fecha and self.fecha < timezone.localdate():
+            fecha_original = None
+            if self.pk:
+                fecha_original = (
+                    type(self).objects
+                    .filter(pk=self.pk)
+                    .values_list("fecha", flat=True)
+                    .first()
+                )
+            if fecha_original != self.fecha:
+                errores["fecha"] = (
+                    "No se pueden planificar entrenamientos en fechas pasadas."
+                )
+
+        if (
+            self.hora_inicio
+            and self.hora_termino
+            and self.hora_termino <= self.hora_inicio
+        ):
+            errores["hora_termino"] = (
+                "La hora de término debe ser posterior a la hora de inicio."
+            )
+
+        if (
+            self.fecha
+            and self.hora_inicio
+            and self.hora_termino
+            and self.recinto.strip()
+        ):
+            sesiones = type(self).objects.filter(
+                fecha=self.fecha,
+                recinto__iexact=self.recinto.strip(),
+            )
+            if self.pk:
+                sesiones = sesiones.exclude(pk=self.pk)
+
+            for sesion in sesiones:
+                se_cruzan = (
+                    self.hora_inicio < sesion.hora_termino
+                    and self.hora_termino > sesion.hora_inicio
+                )
+                if se_cruzan:
+                    errores["recinto"] = (
+                        "El recinto ya est? ocupado en ese horario."
+                    )
+                    break
+
+        if errores:
+            raise ValidationError(errores)
+
+    def __str__(self):
+        return f"{self.categoria} - {self.fecha:%d/%m/%Y} ({self.hora_inicio:%H:%M})"
