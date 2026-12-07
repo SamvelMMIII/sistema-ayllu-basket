@@ -33,6 +33,7 @@ from .models import (
     Categoria,
     Jugador,
     SolicitudInscripcion,
+    Mensualidad,
 )
 from .validaciones import calcular_edad
 
@@ -786,3 +787,95 @@ def eliminar_categoria(request, categoria_id):
 
     messages.success(request, f"La categoría {nombre_categoria} fue eliminada.")
     return redirect("gestion:categorias")
+
+
+@login_required(login_url="cuentas:login")
+def pagos(request):
+    if not _usuario_puede_ver_pagos(request):
+        return redirect("cuentas:sin_permiso")
+    
+    ahora = timezone.localtime()
+    mes_actual = ahora.month
+    anio_actual = ahora.year
+    
+    jugadores = Jugador.objects.select_related('categoria').all()
+    creadas = 0
+    
+    for jugador in jugadores:
+        precio = jugador.categoria.precio_mensualidad if jugador.categoria else None
+        mensualidad, created = Mensualidad.objects.get_or_create(
+            jugador=jugador,
+            mes=mes_actual,
+            anio=anio_actual,
+            defaults={'monto': precio}
+        )
+        if created:
+            creadas += 1
+
+    if creadas > 0:
+        messages.info(request, f"El sistema generó automáticamente {creadas} cuotas para el mes {mes_actual}/{anio_actual}.")
+
+    query = request.GET.get("q", "").strip()
+    mensualidades = Mensualidad.objects.select_related('jugador').all()
+    
+    if query:
+        mensualidades = mensualidades.filter(
+            Q(jugador__nombre_completo__icontains=query) | 
+            Q(jugador__rut_jugador__icontains=query)
+        )
+
+    pendientes = mensualidades.filter(esta_pagada=False).count()
+    pagadas = mensualidades.filter(esta_pagada=True).count()
+    
+    return render(request, "gestion/pagos/pagos.html", {
+        "mensualidades": mensualidades,
+        "pendientes": pendientes,
+        "pagadas": pagadas,
+        "query": query,
+    })
+
+@login_required(login_url="cuentas:login")
+def registrar_pago(request, mensualidad_id):
+    if not _usuario_puede_ver_pagos(request):
+        return redirect("cuentas:sin_permiso")
+
+    mensualidad = get_object_or_404(Mensualidad, pk=mensualidad_id)
+    
+    if mensualidad.esta_pagada:
+        messages.warning(request, "Esta mensualidad ya fue pagada.")
+        return redirect("gestion:pagos")
+
+    if request.method == "POST":
+        medio_pago = request.POST.get("medio_pago")
+        monto_recibido = request.POST.get("monto")
+        
+        if medio_pago and monto_recibido:
+            mensualidad.esta_pagada = True
+            mensualidad.fecha_pago = timezone.now()
+            mensualidad.medio_pago = medio_pago
+            mensualidad.monto = monto_recibido
+            mensualidad.registrado_por = request.user
+            mensualidad.save()
+            
+            messages.success(request, f"Pago registrado para {mensualidad.jugador.nombre_completo}.")
+            return redirect("gestion:pagos")
+
+    return render(request, "gestion/pagos/registrar_pago.html", {"mensualidad": mensualidad})
+
+@login_required(login_url="cuentas:login")
+def historial_pagos_jugador(request, jugador_id):
+    if not _usuario_puede_ver_pagos(request):
+        return redirect("cuentas:sin_permiso")
+
+    jugador = get_object_or_404(Jugador.objects.select_related('categoria'), pk=jugador_id)
+    mensualidades = Mensualidad.objects.filter(jugador=jugador).order_by("-anio", "-mes")
+    
+    total_pagado = sum(m.monto for m in mensualidades if m.esta_pagada and m.monto)
+    total_pendiente = sum(m.monto for m in mensualidades if not m.esta_pagada and m.monto)
+
+    return render(request, "gestion/pagos/historial_jugador.html", {
+        "jugador": jugador,
+        "mensualidades": mensualidades,
+        "total_pagado": total_pagado,
+        "total_pendiente": total_pendiente,
+    })

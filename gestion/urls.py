@@ -26,4 +26,6 @@ urlpatterns = [
     path("categorias/<int:categoria_id>/eliminar/", views.eliminar_categoria, name="eliminar_categoria"),
     path("apoderados/<int:apoderado_id>/", views.apoderado_detalle, name="apoderado_detalle"),
     path("apoderados/<int:apoderado_id>/editar/", views.editar_apoderado, name="editar_apoderado"),
+    path("pagos/<int:mensualidad_id>/registrar/", views.registrar_pago, name="registrar_pago"),
+    path("pagos/jugador/<int:jugador_id>/", views.historial_pagos_jugador, name="historial_pagos_jugador"),
 ]

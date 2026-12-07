@@ -18,9 +18,9 @@
     </div>
     {% if puede_gestionar %}
       <div class="actions">
-        <button class="btn btn-primary" data-open-modal="category-modal">
+        <a href="{% url 'gestion:crear_categoria' %}" class="btn btn-primary">
           <i class="bi bi-plus-lg"></i> Agregar categoría
-        </button>
+        </a>
       </div>
     {% endif %}
   </section>
@@ -73,6 +73,12 @@
               <i class="bi bi-people"></i>
               {{ categoria.jugador_set.count }} jugador{{ categoria.jugador_set.count|pluralize:"es" }}
             </span>
+            {% if categoria.precio_mensualidad %}
+              <span>
+                <i class="bi bi-cash-coin"></i>
+                ${{ categoria.precio_mensualidad }}
+              </span>
+            {% endif %}
           </div>
 
           {% if puede_gestionar %}
@@ -91,60 +97,4 @@
       {% endfor %}
     </section>
   </div>
-{% endblock %}
-
-{% block modals %}
-  {% if puede_gestionar %}
-    <dialog class="modal" id="category-modal">
-    <form method="post" action="{% url 'gestion:crear_categoria' %}">
-      {% csrf_token %}
-      <div class="modal-head">
-        <div>
-          <h2>Agregar categoría</h2>
-          <p>Registra una nueva división.</p>
-        </div>
-
-        <button type="button" class="icon-btn" data-close-modal aria-label="Cerrar">
-          <i class="bi bi-x-lg"></i>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <div class="form-grid">
-          <div class="form-field">
-            <label>Nombre</label>
-            <input class="field" name="nombre_categoria" required placeholder="Ej. U19 Damas" />
-          </div>
-
-          <div class="form-field">
-            <label for="rama-categoria">Rama</label>
-            <select class="field" id="rama-categoria" name="rama" required>
-              <option value="mixta">Mixta</option>
-              <option value="damas">Damas</option>
-              <option value="varones">Varones</option>
-            </select>
-          </div>
-
-          <div class="form-field">
-            <label for="edad-minima">Edad mínima</label>
-            <input class="field" id="edad-minima" name="edad_minima" type="number" min="1" required />
-          </div>
-
-          <div class="form-field">
-            <label for="edad-maxima">Edad máxima</label>
-            <input class="field" id="edad-maxima" name="edad_maxima" type="number" min="1" />
-            <small>Déjala vacía para una categoría sin límite máximo, como TC.</small>
-          </div>
-        </div>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn btn-light" data-close-modal>Cancelar</button>
-        <button class="btn btn-primary" type="submit">
-          <i class="bi bi-check2"></i> Guardar categoría
-        </button>
-      </div>
-    </form>
-    </dialog>
-  {% endif %}
 {% endblock %}

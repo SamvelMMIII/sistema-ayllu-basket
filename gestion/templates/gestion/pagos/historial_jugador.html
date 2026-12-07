@@ -1,0 +1,86 @@
+{% extends 'gestion/base.html' %}
+
+{% block title %}Historial de {{ jugador.nombre_completo }} | Ayllu Basket{% endblock %}
+{% block topbar_title %}Historial de Pagos{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión del club / Pagos / Historial</p>
+      <h1>Historial de {{ jugador.nombre_completo }}</h1>
+      <p>RUT: {{ jugador.rut_jugador }} | Categoría: {{ jugador.categoria.nombre_categoria }}</p>
+    </div>
+    <div class="actions">
+      <a href="{% url 'gestion:pagos' %}" class="btn btn-light">
+        <i class="bi bi-arrow-left"></i> Volver a Pagos
+      </a>
+    </div>
+  </section>
+
+  <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+    <article class="card" style="flex: 1;">
+      <div class="card-body">
+        <h2 class="card-title" style="color: #198754;">${{ total_pagado }}</h2>
+        <p class="card-subtitle">Total Pagado</p>
+      </div>
+    </article>
+    <article class="card" style="flex: 1;">
+      <div class="card-body">
+        <h2 class="card-title" style="color: #dc3545;">${{ total_pendiente }}</h2>
+        <p class="card-subtitle">Total Pendiente (Deuda)</p>
+      </div>
+    </article>
+  </div>
+
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Detalle de Cuotas</h2>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Mensualidad</th>
+              <th>Monto</th>
+              <th>Estado</th>
+              <th>Medio de Pago</th>
+              <th>Fecha de Pago</th>
+              <th>Registrado por</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in mensualidades %}
+            <tr>
+              <td><strong>{{ m.get_mes_display }} {{ m.anio }}</strong></td>
+              <td>
+                {% if m.monto %}
+                  ${{ m.monto }}
+                {% else %}
+                  <span style="color: #6c757d;">Sin asignar</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if m.esta_pagada %}
+                  <span class="badge bg-success">Pagada</span>
+                {% else %}
+                  <span class="badge bg-danger">Pendiente</span>
+                {% endif %}
+              </td>
+              <td>{{ m.get_medio_pago_display|default:"-" }}</td>
+              <td>{{ m.fecha_pago|date:"d/m/Y H:i"|default:"-" }}</td>
+              <td>{{ m.registrado_por.username|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" style="text-align: center;">Este jugador aún no tiene cuotas generadas.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+{% endblock %}

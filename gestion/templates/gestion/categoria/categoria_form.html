@@ -47,7 +47,7 @@
     <div class="card-head">
       <div>
         <h2 class="card-title">Datos de la categoría</h2>
-        <p class="card-subtitle">Completa el nombre, la rama y el rango de edad.</p>
+        <p class="card-subtitle">Completa el nombre, la rama, el rango de edad y el precio.</p>
       </div>
     </div>
 
@@ -92,6 +92,14 @@
             <label for="{{ form.edad_maxima.id_for_label }}">{{ form.edad_maxima.label }}</label>
             {{ form.edad_maxima }}
             {% for error in form.edad_maxima.errors %}
+              <p class="category-field-error">{{ error }}</p>
+            {% endfor %}
+          </div>
+          
+          <div class="form-field">
+            <label for="{{ form.precio_mensualidad.id_for_label }}">{{ form.precio_mensualidad.label }}</label>
+            {{ form.precio_mensualidad }}
+            {% for error in form.precio_mensualidad.errors %}
               <p class="category-field-error">{{ error }}</p>
             {% endfor %}
           </div>
