@@ -31,12 +31,16 @@ def actualizar_categorias(apps, schema_editor):
         categoria.save(update_fields=["edad_minima", "edad_maxima"])
 
     for nombre, rama, edad_minima, edad_maxima in CATEGORIAS_INICIALES:
+        anio_inicio = 1900 if edad_maxima is None else base - edad_maxima
+        anio_fin = base - edad_minima
         Categoria.objects.update_or_create(
             nombre_categoria=nombre,
             defaults={
                 "rama": rama,
                 "edad_minima": edad_minima,
                 "edad_maxima": edad_maxima,
+                "anio_inicio": anio_inicio,
+                "anio_fin": anio_fin,
             },
         )
 
@@ -44,7 +48,9 @@ def actualizar_categorias(apps, schema_editor):
 def revertir_categorias(apps, schema_editor):
     Categoria = apps.get_model("gestion", "Categoria")
     for categoria in Categoria.objects.all():
-        categoria.anio_inicio = 1900 if categoria.edad_maxima is None else 2026 - categoria.edad_maxima
+        categoria.anio_inicio = (
+            1900 if categoria.edad_maxima is None else 2026 - categoria.edad_maxima
+        )
         categoria.anio_fin = 2026 - categoria.edad_minima
         categoria.save(update_fields=["anio_inicio", "anio_fin"])
 

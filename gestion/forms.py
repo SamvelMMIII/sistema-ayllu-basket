@@ -14,18 +14,20 @@ from .validaciones import calcular_edad, normalizar_rut
 class CategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
-        fields = ["nombre_categoria", "rama", "edad_minima", "edad_maxima"]
+        fields = ["nombre_categoria", "rama", "edad_minima", "edad_maxima", "precio_mensualidad"]
         widgets = {
             "nombre_categoria": forms.TextInput(attrs={"class": "field"}),
             "rama": forms.Select(attrs={"class": "field"}),
             "edad_minima": forms.NumberInput(attrs={"class": "field", "min": 1}),
             "edad_maxima": forms.NumberInput(attrs={"class": "field", "min": 1}),
+            "precio_mensualidad": forms.NumberInput(attrs={"class": "field", "min": 0, "step": 1000}),
         }
         labels = {
             "nombre_categoria": "Nombre de la categoría",
             "rama": "Rama",
             "edad_minima": "Edad mínima",
             "edad_maxima": "Edad máxima (opcional para TC)",
+            "precio_mensualidad": "Precio de la mensualidad",
         }
 
     def clean(self):

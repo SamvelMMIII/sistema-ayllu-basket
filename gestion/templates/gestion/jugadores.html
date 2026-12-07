@@ -120,6 +120,9 @@
                   <a class="btn btn-light btn-sm" href="{% url 'gestion:editar_jugador' jugador.id %}" aria-label="Editar ficha de {{ jugador.nombre_completo }}">
                     <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar
                   </a>
+                  <a href="{% url 'gestion:historial_pagos_jugador' jugador.pk %}" class="btn btn-sm btn-light">
+                    <i class="bi bi-cash-coin"></i> Pagos
+                  </a>
                 </td>
               {% endif %}
             </tr>
