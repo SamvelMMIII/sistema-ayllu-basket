@@ -1,0 +1,73 @@
+{% extends 'gestion/base_publica.html' %}
+{% load static %}
+
+{% block title %}Categorías | Ayllu Basket{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/categorias_publicas.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+  <main class="categories-page">
+    <div class="section-heading categories-heading">
+      <p class="eyebrow">Formación y competencia</p>
+      <h1>Conoce nuestras categorías</h1>
+      <p>
+        Revisa la rama y los años de nacimiento considerados para la
+        temporada {{ temporada }}. La categoría se define por año de
+        nacimiento, no por la edad exacta al momento de inscribirse.
+      </p>
+    </div>
+
+    {% if grupos_categorias %}
+      {% for grupo in grupos_categorias %}
+        <section class="category-group category-group-{{ grupo.categorias.0.rama }}">
+          <div class="category-group-heading">
+            <h2>{{ grupo.nombre }}</h2>
+            <span>{{ grupo.categorias|length }} categorías</span>
+          </div>
+
+          <div class="category-grid">
+            {% for categoria in grupo.categorias %}
+              <article class="category-card category-card-{{ categoria.rama }}">
+                <div class="category-card-heading">
+                  <span class="category-rama category-rama-{{ categoria.rama }}">
+                    {{ categoria.get_rama_display }}
+                  </span>
+                </div>
+
+                <h3>{{ categoria.nombre_categoria }}</h3>
+
+                <p class="category-age-range">
+                  {% if categoria.edad_maxima == categoria.edad_minima %}
+                    {{ categoria.edad_minima }} años
+                  {% elif categoria.edad_maxima %}
+                    {{ categoria.edad_minima }} a {{ categoria.edad_maxima }} años
+                  {% else %}
+                    Desde {{ categoria.edad_minima }} años
+                  {% endif %}
+                </p>
+
+                <p class="category-birth-years">
+                  {% if categoria.anio_inicio %}
+                    Nacidos entre {{ categoria.anio_inicio }} y {{ categoria.anio_fin }}
+                  {% else %}
+                    Nacidos en {{ categoria.anio_fin }} o antes
+                  {% endif %}
+                </p>
+
+                <a class="button button-orange" href="{% url 'gestion:solicitar_inscripcion' %}">
+                  Solicitar inscripción
+                </a>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    {% else %}
+      <p class="categories-empty">
+        No hay categorías configuradas para esta temporada.
+      </p>
+    {% endif %}
+  </main>
+{% endblock %}
