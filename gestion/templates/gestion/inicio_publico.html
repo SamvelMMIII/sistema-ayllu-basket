@@ -1,0 +1,183 @@
+{% extends 'gestion/base_publica.html' %}
+{% load static %}
+
+{% block title %}Ayllu Basket | Club Deportivo{% endblock %}
+
+{% block content %}
+  <main class="public-home">
+    <section class="hero" id="inicio">
+      <div class="hero-copy">
+        <p class="eyebrow">Club de básquetbol · Arica</p>
+        <h1>El básquet se vive en comunidad.</h1>
+        <p class="hero-description">
+          Un espacio para aprender, entrenar y crecer en equipo. Si quieres
+          formar parte del club, envía una solicitud de inscripción.
+        </p>
+
+        <div class="hero-actions">
+          <a
+            class="button button-wine"
+            href="{% url 'gestion:solicitar_inscripcion' %}">
+            Únete al club
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img
+          class="hero-club-image"
+          src="{% static 'gestion/recursos/img/ayllu-basket-centro.jpeg' %}"
+          alt="Escudo de Ayllu Basket sobre fondo burdeo y naranja">
+      </div>
+    </section>
+
+    <section class="history-section" id="historia" aria-labelledby="history-title">
+      <div class="history-inner">
+        <div class="history-heading">
+          <img
+            src="{% static 'gestion/recursos/img/ayllu-basket-logo.jpg' %}"
+            alt="Escudo de Ayllu Basket">
+          <div>
+            <p class="eyebrow">Nuestra historia · Arica</p>
+            <h2 id="history-title">Una historia en equipo</h2>
+          </div>
+        </div>
+
+        <p class="history-intro">
+          Ayllu Basket es un club formativo y competitivo de Arica. Su nombre
+          alude al ayllu, comunidad y trabajo colectivo, una idea presente en
+          su vínculo con deportistas y familias.
+        </p>
+
+        <ol class="history-list">
+          <li class="history-item">
+            <span class="history-marker" aria-hidden="true"></span>
+            <div>
+              <h3>Formación desde la comunidad</h3>
+              <p>
+                En 2016 nació Ayllu Basket para acercar el básquetbol a niñas, niños,
+                jóvenes y adultos, con un trabajo centrado en la formación y
+                la participación de las familias.
+              </p>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <span class="history-marker" aria-hidden="true"></span>
+            <div>
+              <h3>Un torneo internacional en Arica</h3>
+              <p>
+                En 2018, junto al municipio, Ayllu Basket participó en la realización
+                de un campeonato que reunió delegaciones de Arica, Iquique,
+                Antofagasta y Santa Cruz, Bolivia.
+              </p>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <span class="history-marker" aria-hidden="true"></span>
+            <div>
+              <h3>Un espacio propio</h3>
+              <p>
+                La apertura de su cancha en Ramón Ahumada 719, esquina Miguel
+                Squella, sector Guañacagua, marcó una nueva etapa para el club.
+              </p>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <span class="history-marker" aria-hidden="true"></span>
+            <div>
+              <h3>Un proyecto que sigue creciendo</h3>
+              <p>
+                El club ha ampliado su participación en el básquetbol local
+                con series formativas y adultas, y hoy reúne a más de cien
+                deportistas.
+              </p>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <span class="history-marker" aria-hidden="true"></span>
+            <div>
+              <h3>Campeones invictos en Copa Machine</h3>
+              <p>
+                En 2026, las categorías U13 y U15 terminaron invictas y se coronaron
+                campeonas del torneo.
+              </p>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <span class="history-marker" aria-hidden="true"></span>
+            <div>
+              <h3>Presencia en el Torneo Manuel Stay</h3>
+              <p>
+                En 2026, Ayllu Basket compitió en la segunda edición del torneo con
+                sus divisiones U13, U15 y U21.
+              </p>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <span class="history-marker" aria-hidden="true"></span>
+            <div>
+              <h3>Un paso a la competencia nacional</h3>
+              <p>
+                En 2026, Ayllu Basket se convirtió en el primer club de Arica en disputar la Liga de Desarrollo
+                U21 de FebaChile, integrando el Grupo A y enfrentando a equipos
+                de distintas ciudades.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="joining-section" id="como-ingresar">
+      <div class="section-heading">
+        <p class="eyebrow">Primeros pasos</p>
+        <h2>¿Quieres ser parte de Ayllu Basket?</h2>
+        <p>
+          El ingreso comienza con una solicitud. El club revisará los datos
+          y, si se aprueba, recibirás un enlace para activar tu cuenta.
+        </p>
+      </div>
+
+      <div class="joining-steps">
+        <article class="joining-step">
+          <span>01</span>
+          <h3>Envía la solicitud</h3>
+          <p>
+            Completa los datos del jugador. Si corresponde, agrega también
+            la información de su apoderado.
+          </p>
+        </article>
+
+        <article class="joining-step">
+          <span>02</span>
+          <h3>Espera la revisión</h3>
+          <p>
+            El equipo administrativo revisará los antecedentes antes de aprobar la inscripción.
+          </p>
+        </article>
+
+        <article class="joining-step">
+          <span>03</span>
+          <h3>Activa tu cuenta</h3>
+          <p>
+            Cuando se apruebe la solicitud, podrás crear tu contraseña e
+            ingresar al sistema.
+          </p>
+        </article>
+      </div>
+
+      <div class="joining-footer">
+        <p>¿Ya tienes una cuenta de jugador o apoderado?</p>
+        <a class="button button-wine" href="{% url 'cuentas:login' %}">
+          Iniciar sesión
+        </a>
+      </div>
+    </section>
+  </main>
+{% endblock %}

@@ -4,7 +4,8 @@ from . import views
 app_name = "gestion"
 
 urlpatterns = [
-    path("", views.acceso, name="acceso"),
+    path("", views.inicio_publico, name="inicio_publico"),
+    path("club/categorias/", views.categorias_publicas, name="categorias_publicas"),
     path("inscripcion/solicitar/", views.solicitar_inscripcion, name="solicitar_inscripcion"),
     path("inscripcion/solicitudes/", views.solicitudes_inscripcion, name="solicitudes_inscripcion"),
     path("inscripcion/solicitudes/<int:solicitud_id>/", views.revisar_solicitud, name="revisar_solicitud"),

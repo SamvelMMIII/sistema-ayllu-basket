@@ -27,7 +27,9 @@ from .forms import (
     SolicitudInscripcionForm,
     CategoriaForm,
 )
+
 from .models import (
+    RAMA_CHOICES,
     RAMA_PERSONA_CHOICES,
     Apoderado,
     Categoria,
@@ -469,8 +471,40 @@ def rechazar_solicitud(request, solicitud_id):
     return redirect("gestion:solicitudes_inscripcion")
 
 
-def acceso(request):
-    return redirect("cuentas:login")
+def inicio_publico(request):
+    return render(request, "gestion/inicio_publico.html")
+
+
+def categorias_publicas(request):
+    categorias = list(
+        Categoria.objects.order_by(
+            "edad_minima",
+            "nombre_categoria",
+        )
+    )
+    grupos_categorias = []
+    for rama, nombre in RAMA_CHOICES:
+        categorias_rama = [
+            categoria
+            for categoria in categorias
+            if categoria.rama == rama
+        ]
+        if categorias_rama:
+            grupos_categorias.append(
+                {
+                    "nombre": "Mixtas" if rama == "mixta" else nombre,
+                    "categorias": categorias_rama,
+                }
+            )
+
+    return render(
+        request,
+        "gestion/categorias_publicas.html",
+        {
+            "grupos_categorias": grupos_categorias,
+            "temporada": timezone.localdate().year,
+        },
+    )
 
 
 def solicitar_inscripcion(request):
