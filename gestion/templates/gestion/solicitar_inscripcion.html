@@ -67,6 +67,12 @@
           </div>
 
           <div class="form-field">
+            <label for="{{ form.telefono_jugador.id_for_label }}">{{ form.telefono_jugador.label }}</label>
+            {{ form.telefono_jugador }}
+            {{ form.telefono_jugador.errors }}
+          </div>
+
+          <div class="form-field">
             <label for="{{ form.correo_contacto.id_for_label }}">{{ form.correo_contacto.label }}</label>
             {{ form.correo_contacto }}
             {{ form.correo_contacto.errors }}

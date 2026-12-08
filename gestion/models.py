@@ -56,6 +56,7 @@ class Jugador(models.Model):
     rama = models.CharField(max_length=10, choices=RAMA_PERSONA_CHOICES, default="varones")
     fecha_nacimiento = models.DateField()
     rut_jugador = models.CharField(max_length=15, unique=True)
+    telefono = models.CharField(max_length=20, blank=True)
 
     def __str__(self):
         return f"{self.nombre_completo} - {self.rut_jugador}"
@@ -76,6 +77,7 @@ class SolicitudInscripcion(models.Model):
         blank=True,
         default="",
     )
+    telefono_jugador = models.CharField(max_length=20, blank=True)
     correo_contacto = models.EmailField()
     nombre_apoderado = models.CharField(max_length=150, blank=True)
     rut_apoderado = models.CharField(max_length=15, blank=True)

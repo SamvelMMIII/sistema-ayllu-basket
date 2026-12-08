@@ -116,6 +116,8 @@ def _crear_cuenta_de_acceso(rut, correo, nombre, rol, jugador=None, apoderado=No
         perfil.apoderado = apoderado
         if apoderado:
             perfil.telefono = apoderado.telefono
+        elif jugador:
+            perfil.telefono = jugador.telefono
         perfil.save(update_fields=["rut", "jugador", "apoderado", "telefono"])
 
         usuario = perfil.usuario
@@ -159,7 +161,11 @@ def _crear_cuenta_de_acceso(rut, correo, nombre, rol, jugador=None, apoderado=No
         rol=rol,
         jugador=jugador,
         apoderado=apoderado,
-        telefono=apoderado.telefono if apoderado else "",
+        telefono=(
+            apoderado.telefono
+            if apoderado
+            else jugador.telefono if jugador else ""
+        ),
     )
     return perfil, enviar_activacion
 
@@ -347,6 +353,7 @@ def aprobar_solicitud(request, solicitud_id):
                 fecha_nacimiento=solicitud.fecha_nacimiento,
                 categoria=categoria,
                 apoderado=apoderado,
+                telefono=solicitud.telefono_jugador,
             )
             if apoderado:
                 perfil_acceso, enviar_activacion = _crear_cuenta_de_acceso(

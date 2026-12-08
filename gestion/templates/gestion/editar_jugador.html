@@ -59,6 +59,12 @@
           </div>
 
           <div class="form-field">
+            <label for="{{ form.telefono.id_for_label }}">{{ form.telefono.label }}</label>
+            {{ form.telefono }}
+            {{ form.telefono.errors }}
+          </div>
+
+          <div class="form-field">
             <label for="{{ form.categoria.id_for_label }}">{{ form.categoria.label }}</label>
             {{ form.categoria }}
             {{ form.categoria.errors }}

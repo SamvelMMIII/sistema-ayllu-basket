@@ -58,6 +58,12 @@
             {{ form.fecha_nacimiento.errors }}
           </div>
 
+          <div class="form-field">
+            <label for="{{ form.telefono.id_for_label }}">{{ form.telefono.label }}</label>
+            {{ form.telefono }}
+            {{ form.telefono.errors }}
+          </div>
+
           <div class="form-field full">
             <label for="{{ form.apoderado.id_for_label }}">{{ form.apoderado.label }}</label>
             {{ form.apoderado }}
