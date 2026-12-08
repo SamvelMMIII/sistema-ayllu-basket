@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Q, Sum, Count
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -816,6 +816,9 @@ def pagos(request):
         messages.info(request, f"El sistema generó automáticamente {creadas} cuotas para el mes {mes_actual}/{anio_actual}.")
 
     query = request.GET.get("q", "").strip()
+    
+    categoria_id = request.GET.get("categoria", "").strip() 
+    
     mensualidades = Mensualidad.objects.select_related('jugador').all()
     
     if query:
@@ -823,6 +826,9 @@ def pagos(request):
             Q(jugador__nombre_completo__icontains=query) | 
             Q(jugador__rut_jugador__icontains=query)
         )
+        
+    if categoria_id:
+        mensualidades = mensualidades.filter(jugador__categoria_id=categoria_id)
 
     pendientes = mensualidades.filter(esta_pagada=False).count()
     pagadas = mensualidades.filter(esta_pagada=True).count()
@@ -832,6 +838,8 @@ def pagos(request):
         "pendientes": pendientes,
         "pagadas": pagadas,
         "query": query,
+        "categorias": Categoria.objects.order_by("nombre_categoria"), 
+        "categoria_id": categoria_id,
     })
 
 @login_required(login_url="cuentas:login")
@@ -878,4 +886,32 @@ def historial_pagos_jugador(request, jugador_id):
         "mensualidades": mensualidades,
         "total_pagado": total_pagado,
         "total_pendiente": total_pendiente,
+    })
+
+@login_required(login_url="cuentas:login")
+def deudores(request):
+    if not _usuario_puede_ver_pagos(request):
+        return redirect("cuentas:sin_permiso")
+
+    categoria_id = request.GET.get("categoria", "")
+
+    deudas = Mensualidad.objects.filter(esta_pagada=False).values(
+        'jugador__id', 'jugador__nombre_completo', 'jugador__rut_jugador', 
+        'jugador__categoria__nombre_categoria', 'jugador__categoria__id',
+        'jugador__apoderado__telefono', 'jugador__apoderado__nombre_completo'
+    ).annotate(
+        total_deuda=Sum('monto'), 
+        meses_pendientes=Count('id')
+    ).order_by('-total_deuda')
+
+    if categoria_id:
+        deudas = deudas.filter(jugador__categoria__id=categoria_id)
+
+    total_general = sum(d['total_deuda'] or 0 for d in deudas)
+
+    return render(request, "gestion/pagos/deudores.html", {
+        "deudas": deudas,
+        "total_general": total_general,
+        "categorias": Categoria.objects.all(),
+        "categoria_seleccionada": categoria_id,
     })

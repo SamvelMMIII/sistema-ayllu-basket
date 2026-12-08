@@ -1,7 +1,13 @@
 {% extends 'gestion/base.html' %}
+{% load static %}
 
 {% block title %}Pagos | Ayllu Basket{% endblock %}
 {% block topbar_title %}Tesorería del club{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/jugadores.css' %}">
+{% endblock %}
+
 
 {% block content %}
   <section class="page-heading">
@@ -35,15 +41,41 @@
       </div>
     </div>
     <div class="card-body">
-      
-      <form method="get" style="margin-bottom: 1rem; display: flex; gap: 0.5rem;">
-        <input type="text" name="q" value="{{ query }}" class="field" placeholder="Buscar por nombre o RUT del jugador..." style="max-width: 300px;">
-        <button type="submit" class="btn btn-primary">Buscar</button>
-        {% if query %}
-          <a href="{% url 'gestion:pagos' %}" class="btn btn-secondary">Limpiar</a>
-        {% endif %}
-      </form>
+      <div class="toolbar player-toolbar">
+        <form method="get" class="player-filter-form">
+          <label class="search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input
+              class="field"
+              type="search"
+              name="q"
+              value="{{ query }}"
+              placeholder="Nombre o RUT del jugador..."
+              aria-label="Buscar cuotas">
+          </label>
 
+          <label class="visually-hidden" for="player-category-filter">Filtrar por categoría</label>
+          <select class="field" id="player-category-filter" name="categoria">
+            <option value="">Todas las categorías</option>
+            {% for categoria in categorias %}
+              <option value="{{ categoria.id }}" {% if categoria_id == categoria.id|stringformat:"s" %}selected{% endif %}>
+                {{ categoria.nombre_categoria }}
+              </option>
+            {% endfor %}
+          </select>
+
+          <button class="btn btn-primary btn-sm" type="submit">Buscar</button>
+          {% if query or categoria_id %}
+            <a class="btn btn-light btn-sm" href="{% url 'gestion:pagos' %}">Limpiar</a>
+          {% endif %}
+        </form>
+      </div>
+      
+      <div class="actions" style="margin-bottom: 1rem;">
+        <a href="{% url 'gestion:deudores' %}" class="btn btn-danger">
+          <i class="bi bi-exclamation-triangle"></i> Ver de deudores
+        </a>
+      </div>
       <div class="table-responsive">
         <table class="table">
           <thead>
