@@ -1,0 +1,225 @@
+
+.categories-page {
+  min-height: calc(100vh - 166px);
+  padding: 58px clamp(24px, 7vw, 100px) 76px;
+  background:
+    linear-gradient(90deg, rgba(241, 243, 245, .83) 0%, rgba(241, 243, 245, .77) 38%, rgba(241, 243, 245, .68) 100%),
+    url('../img/basketball-fondo.jpg') center center / cover no-repeat;
+}
+
+.section-heading {
+  max-width: 680px;
+  margin: 0 auto 34px;
+  text-align: center;
+}
+
+.section-heading h1,
+.section-heading h2 {
+  margin: 0;
+  font: 800 clamp(28px, 4vw, 42px)/1.15 'Manrope', sans-serif;
+  letter-spacing: -.04em;
+}
+
+.section-heading > p:last-child {
+  max-width: 600px;
+  margin: 14px auto 0;
+  color: var(--muted);
+}
+
+.categories-heading {
+  width: min(1100px, 100%);
+  max-width: none;
+  margin: 0 auto 44px;
+  padding: 4px 0 28px;
+  color: var(--ink);
+  background: transparent;
+  border-bottom: 1px solid #d8dadd;
+  text-align: left;
+}
+
+.categories-heading .eyebrow {
+  margin-bottom: 10px;
+  color: var(--wine);
+}
+
+.categories-heading h1 {
+  max-width: 820px;
+  color: var(--ink);
+  font-size: clamp(38px, 4.6vw, 54px);
+}
+
+.categories-heading > p:last-child {
+  max-width: 720px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+.category-grid {
+  width: min(1100px, 100%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0 auto;
+}
+
+.category-group + .category-group {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid #d3d7da;
+}
+
+.category-group-heading {
+  width: min(1100px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 auto 16px;
+}
+
+.category-group-heading h2 {
+  margin: 0;
+  padding-left: 13px;
+  border-left: 4px solid var(--orange);
+  font: 800 25px/1.2 'Manrope', sans-serif;
+}
+
+.category-group-mixta .category-group-heading h2 {
+  border-left-color: #b78b12;
+}
+
+.category-group-damas .category-group-heading h2 {
+  border-left-color: #a63248;
+}
+
+.category-group-varones .category-group-heading h2 {
+  border-left-color: #456b98;
+}
+
+.category-group-heading span {
+  padding: 6px 12px;
+  color: #fff;
+  background: var(--wine);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.category-card {
+  min-height: 232px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px;
+  color: #fff;
+  background: #292624;
+  border: 1px solid #49433f;
+  border-radius: 11px;
+  box-shadow: 0 8px 22px rgba(20, 18, 17, .14);
+}
+
+.category-card-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.category-rama {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.category-rama-mixta {
+  color: #fff;
+  background: #92700d;
+  border: 1px solid #b18c1c;
+}
+
+.category-rama-damas {
+  color: #fff;
+  background: #873044;
+  border: 1px solid #a94b5f;
+}
+
+.category-rama-varones {
+  color: #fff;
+  background: #365a83;
+  border: 1px solid #5076a1;
+}
+
+.category-card h3 {
+  margin: 16px 0 5px;
+  color: #fff;
+  font: 800 23px/1.2 'Manrope', sans-serif;
+}
+
+.category-age-range {
+  margin: 0;
+  color: #c9c2bd;
+  font-size: 15px;
+}
+
+.category-birth-years {
+  width: 100%;
+  margin: 12px 0 16px;
+  padding: 0;
+  color: #ddd6d0;
+  font-size: 14px;
+}
+.category-card > a {
+  margin-top: auto;
+}
+
+.category-card > a:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.categories-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .categories-page {
+    padding: 48px 18px 58px;
+  }
+
+  .categories-heading {
+    margin-bottom: 34px;
+    padding: 26px 22px;
+  }
+
+  .categories-heading h1 {
+    font-size: clamp(30px, 9vw, 38px);
+  }
+
+  .categories-heading > p:last-child {
+    font-size: 15px;
+  }
+
+  .category-group-heading h2 {
+    font-size: 22px;
+  }
+
+  .category-grid {
+    grid-template-columns: 1fr;
+  }
+}

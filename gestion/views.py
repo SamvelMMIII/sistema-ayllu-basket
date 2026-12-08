@@ -27,7 +27,9 @@ from .forms import (
     SolicitudInscripcionForm,
     CategoriaForm,
 )
+
 from .models import (
+    RAMA_CHOICES,
     RAMA_PERSONA_CHOICES,
     Apoderado,
     Categoria,
@@ -116,6 +118,8 @@ def _crear_cuenta_de_acceso(rut, correo, nombre, rol, jugador=None, apoderado=No
         perfil.apoderado = apoderado
         if apoderado:
             perfil.telefono = apoderado.telefono
+        elif jugador:
+            perfil.telefono = jugador.telefono
         perfil.save(update_fields=["rut", "jugador", "apoderado", "telefono"])
 
         usuario = perfil.usuario
@@ -159,7 +163,11 @@ def _crear_cuenta_de_acceso(rut, correo, nombre, rol, jugador=None, apoderado=No
         rol=rol,
         jugador=jugador,
         apoderado=apoderado,
-        telefono=apoderado.telefono if apoderado else "",
+        telefono=(
+            apoderado.telefono
+            if apoderado
+            else jugador.telefono if jugador else ""
+        ),
     )
     return perfil, enviar_activacion
 
@@ -347,6 +355,7 @@ def aprobar_solicitud(request, solicitud_id):
                 fecha_nacimiento=solicitud.fecha_nacimiento,
                 categoria=categoria,
                 apoderado=apoderado,
+                telefono=solicitud.telefono_jugador,
             )
             if apoderado:
                 perfil_acceso, enviar_activacion = _crear_cuenta_de_acceso(
@@ -462,8 +471,40 @@ def rechazar_solicitud(request, solicitud_id):
     return redirect("gestion:solicitudes_inscripcion")
 
 
-def acceso(request):
-    return redirect("cuentas:login")
+def inicio_publico(request):
+    return render(request, "gestion/inicio_publico.html")
+
+
+def categorias_publicas(request):
+    categorias = list(
+        Categoria.objects.order_by(
+            "edad_minima",
+            "nombre_categoria",
+        )
+    )
+    grupos_categorias = []
+    for rama, nombre in RAMA_CHOICES:
+        categorias_rama = [
+            categoria
+            for categoria in categorias
+            if categoria.rama == rama
+        ]
+        if categorias_rama:
+            grupos_categorias.append(
+                {
+                    "nombre": "Mixtas" if rama == "mixta" else nombre,
+                    "categorias": categorias_rama,
+                }
+            )
+
+    return render(
+        request,
+        "gestion/categorias_publicas.html",
+        {
+            "grupos_categorias": grupos_categorias,
+            "temporada": timezone.localdate().year,
+        },
+    )
 
 
 def solicitar_inscripcion(request):

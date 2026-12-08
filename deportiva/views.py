@@ -1,9 +1,11 @@
 from cuentas import notificaciones as messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from gestion.models import Jugador
+
 from .forms import (
     EntrenamientoForm,
     LigaForm,
@@ -11,7 +13,14 @@ from .forms import (
     ResultadoPartidoForm,
     TemporadaForm,
 )
-from .models import Entrenamiento, Liga, Partido, Temporada
+
+from .models import (
+    AsistenciaEntrenamiento,
+    Entrenamiento,
+    Liga,
+    Partido,
+    Temporada,
+)
 
 
 def _usuario_puede_administrar_ligas(request):
@@ -497,6 +506,13 @@ def _usuario_puede_administrar_entrenamientos(request):
     )
 
 
+def _usuario_puede_registrar_asistencia(request):
+    if request.user.is_superuser:
+        return True
+    perfil = getattr(request.user, "perfil", None)
+    return bool(perfil and perfil.rol == "entrenador")
+
+
 @login_required(login_url="cuentas:login")
 def entrenamientos(request):
     if not _usuario_puede_consultar_competencias(request):
@@ -514,6 +530,9 @@ def entrenamientos(request):
             "entrenamientos": sesiones,
             "puede_administrar": _usuario_puede_administrar_entrenamientos(
                 request
+            ),
+            "puede_registrar_asistencia": (
+                _usuario_puede_registrar_asistencia(request)
             ),
         },
     )
@@ -586,3 +605,65 @@ def eliminar_entrenamiento(request, entrenamiento_id):
     entrenamiento.delete()
     messages.success(request, "El entrenamiento fue eliminado.")
     return redirect("deportiva:entrenamientos")
+
+
+@login_required(login_url="cuentas:login")
+def registrar_asistencia(request, entrenamiento_id):
+    if not _usuario_puede_registrar_asistencia(request):
+        return redirect("cuentas:sin_permiso")
+
+    entrenamiento = get_object_or_404(
+        Entrenamiento.objects.select_related("categoria"),
+        pk=entrenamiento_id,
+    )
+    jugadores = list(
+        Jugador.objects
+        .filter(categoria=entrenamiento.categoria)
+        .order_by("nombre_completo")
+    )
+
+    if request.method == "POST":
+        jugadores_presentes = set(
+            request.POST.getlist("jugadores_asistieron")
+        )
+
+        with transaction.atomic():
+            for jugador in jugadores:
+                asistio = str(jugador.pk) in jugadores_presentes
+                asistencia, creada = AsistenciaEntrenamiento.objects.get_or_create(
+                    entrenamiento=entrenamiento,
+                    jugador=jugador,
+                    defaults={"asistio": asistio},
+                )
+                if not creada and asistencia.asistio != asistio:
+                    asistencia.asistio = asistio
+                    asistencia.save(update_fields=["asistio"])
+
+        messages.success(request, "La asistencia fue guardada.")
+        return redirect(
+            "deportiva:registrar_asistencia",
+            entrenamiento_id=entrenamiento.pk,
+        )
+
+    asistencias = {
+        asistencia.jugador_id: asistencia.asistio
+        for asistencia in AsistenciaEntrenamiento.objects.filter(
+            entrenamiento=entrenamiento,
+        )
+    }
+    lista_jugadores = [
+        {
+            "jugador": jugador,
+            "asistio": asistencias.get(jugador.pk, False),
+        }
+        for jugador in jugadores
+    ]
+
+    return render(
+        request,
+        "deportiva/entrenamientos/asistencia_form.html",
+        {
+            "entrenamiento": entrenamiento,
+            "jugadores": lista_jugadores,
+        },
+    )

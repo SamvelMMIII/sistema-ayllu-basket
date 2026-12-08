@@ -213,3 +213,45 @@ class Entrenamiento(models.Model):
 
     def __str__(self):
         return f"{self.categoria} - {self.fecha:%d/%m/%Y} ({self.hora_inicio:%H:%M})"
+
+
+class AsistenciaEntrenamiento(models.Model):
+    entrenamiento = models.ForeignKey(
+        Entrenamiento,
+        on_delete=models.CASCADE,
+        related_name="asistencias",
+    )
+    jugador = models.ForeignKey(
+        "gestion.Jugador",
+        on_delete=models.PROTECT,
+        related_name="asistencias_entrenamiento",
+    )
+    asistio = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["jugador__nombre_completo"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["entrenamiento", "jugador"],
+                name="asistencia_entrenamiento_jugador_unica",
+                violation_error_message=(
+                    "Este jugador ya tiene asistencia registrada."
+                ),
+            ),
+        ]
+        verbose_name = "asistencia de entrenamiento"
+        verbose_name_plural = "asistencias de entrenamientos"
+
+    def clean(self):
+        if (
+            self.entrenamiento_id
+            and self.jugador_id
+            and self.entrenamiento.categoria_id != self.jugador.categoria_id
+        ):
+            raise ValidationError(
+                "El jugador no pertenece a la categoría del entrenamiento."
+            )
+
+    def __str__(self):
+        estado = "presente" if self.asistio else "ausente"
+        return f"{self.jugador} - {self.entrenamiento.fecha:%d/%m/%Y} - {estado}"

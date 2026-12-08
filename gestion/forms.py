@@ -1,6 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+
 from .models import (
     Apoderado,
     Categoria,
@@ -213,6 +214,7 @@ class JugadorForm(forms.ModelForm):
             "rut_jugador",
             "rama",
             "fecha_nacimiento",
+            "telefono",
             "apoderado",
         ]
         widgets = {
@@ -225,6 +227,14 @@ class JugadorForm(forms.ModelForm):
             "fecha_nacimiento": forms.DateInput(
                 attrs={"class": "field", "type": "date"}
             ),
+            "telefono": forms.TextInput(
+                attrs={
+                    "class": "field",
+                    "type": "tel",
+                    "autocomplete": "tel",
+                    "placeholder": "+56 9 1234 5678",
+                }
+            ),
             "apoderado": forms.Select(attrs={"class": "field"}),
         }
         labels = {
@@ -232,6 +242,7 @@ class JugadorForm(forms.ModelForm):
             "rut_jugador": "RUT del jugador",
             "rama": "Rama",
             "fecha_nacimiento": "Fecha de nacimiento",
+            "telefono": "Teléfono del jugador",
             "apoderado": "Apoderado responsable",
         }
 
@@ -289,6 +300,7 @@ class ActualizarJugadorForm(forms.ModelForm):
             "rut_jugador",
             "rama",
             "fecha_nacimiento",
+            "telefono",
             "categoria",
             "apoderado",
         ]
@@ -302,6 +314,14 @@ class ActualizarJugadorForm(forms.ModelForm):
             "fecha_nacimiento": forms.DateInput(
                 attrs={"class": "field", "type": "date"}
             ),
+            "telefono": forms.TextInput(
+                attrs={
+                    "class": "field",
+                    "type": "tel",
+                    "autocomplete": "tel",
+                    "placeholder": "+56 9 1234 5678",
+                }
+            ),
             "categoria": forms.Select(attrs={"class": "field"}),
             "apoderado": forms.Select(attrs={"class": "field"}),
         }
@@ -310,6 +330,7 @@ class ActualizarJugadorForm(forms.ModelForm):
             "rut_jugador": "RUT del jugador",
             "rama": "Rama",
             "fecha_nacimiento": "Fecha de nacimiento",
+            "telefono": "Teléfono del jugador",
             "categoria": "Categoría",
             "apoderado": "Apoderado responsable",
         }
@@ -329,6 +350,7 @@ class SolicitudInscripcionForm(forms.ModelForm):
             "rut_jugador",
             "fecha_nacimiento",
             "rama",
+            "telefono_jugador",
             "correo_contacto",
             "nombre_apoderado",
             "rut_apoderado",
@@ -354,6 +376,14 @@ class SolicitudInscripcionForm(forms.ModelForm):
                 }
             ),
             "rama": forms.Select(attrs={"class": "field"}),
+            "telefono_jugador": forms.TextInput(
+                attrs={
+                    "class": "field",
+                    "type": "tel",
+                    "autocomplete": "tel",
+                    "placeholder": "+56 9 1234 5678",
+                }
+            ),
             "correo_contacto": forms.EmailInput(
                 attrs={
                     "class": "field",
@@ -384,6 +414,7 @@ class SolicitudInscripcionForm(forms.ModelForm):
             "rut_jugador": "RUT del jugador",
             "fecha_nacimiento": "Fecha de nacimiento",
             "rama": "Rama",
+            "telefono_jugador": "Teléfono del jugador (opcional)",
             "correo_contacto": "Correo de contacto (apoderado si es menor)",
             "nombre_apoderado": "Nombre completo del apoderado",
             "rut_apoderado": "RUT del apoderado",
