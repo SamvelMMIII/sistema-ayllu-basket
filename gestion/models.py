@@ -28,8 +28,7 @@ class Categoria(models.Model):
     rama = models.CharField(max_length=10, choices=RAMA_CHOICES, default="varones")
     edad_minima = models.PositiveSmallIntegerField()
     edad_maxima = models.PositiveSmallIntegerField(null=True, blank=True)
-    precio_mensualidad = models.DecimalField(max_digits=10, decimal_places=0, null=True, blank=True
-    )
+    precio_mensualidad = models.DecimalField(max_digits=10, decimal_places=0, null=True, blank=True)
 
     @property
     def anio_inicio(self):
@@ -45,12 +44,7 @@ class Categoria(models.Model):
         return self.nombre_categoria
 
 class Jugador(models.Model):
-    apoderado = models.ForeignKey(
-        Apoderado,
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-    )
+    apoderado = models.ForeignKey(Apoderado, on_delete=models.PROTECT, null=True, blank=True)
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT)
     nombre_completo = models.CharField(max_length=150)
     rama = models.CharField(max_length=10, choices=RAMA_PERSONA_CHOICES, default="varones")
