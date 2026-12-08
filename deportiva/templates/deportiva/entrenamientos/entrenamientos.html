@@ -5,7 +5,7 @@
 {% block topbar_title %}Planificación de entrenamientos{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/entrenamientos.css' %}">
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/entrenamientos.css' %}?v=2">
 {% endblock %}
 
 {% block content %}
@@ -60,6 +60,13 @@
               {% if puede_administrar %}
                 <td class="training-actions-cell">
                   <div class="table-actions">
+                    {% if puede_registrar_asistencia %}
+                      <a
+                        class="btn btn-light btn-sm"
+                        href="{% url 'deportiva:registrar_asistencia' entrenamiento.pk %}">
+                        Registrar asistencia
+                      </a>
+                    {% endif %}
                     <a
                       class="btn btn-light btn-sm"
                       href="{% url 'deportiva:editar_entrenamiento' entrenamiento.pk %}">

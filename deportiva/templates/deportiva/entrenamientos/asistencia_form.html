@@ -1,0 +1,90 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Asistencia | Ayllu Basket{% endblock %}
+{% block topbar_title %}Asistencia de entrenamientos{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/entrenamientos.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">
+        Gestión deportiva / Entrenamientos / Asistencia
+      </p>
+      <h1>{{ entrenamiento.categoria.nombre_categoria }}</h1>
+      <p>
+        {{ entrenamiento.fecha|date:'d/m/Y' }} ·
+        {{ entrenamiento.hora_inicio|time:'H:i' }} –
+        {{ entrenamiento.hora_termino|time:'H:i' }} ·
+        {{ entrenamiento.recinto }}
+      </p>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-light" href="{% url 'deportiva:entrenamientos' %}">
+        Volver a entrenamientos
+      </a>
+    </div>
+  </section>
+
+  <article class="card training-attendance">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Nómina de jugadores</h2>
+        <p class="card-subtitle">
+          Marca la casilla de quienes asistieron al entrenamiento.
+        </p>
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jugador</th>
+              <th>RUT</th>
+              <th>Asistencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for fila in jugadores %}
+              <tr>
+                <td>{{ fila.jugador.nombre_completo }}</td>
+                <td>{{ fila.jugador.rut_jugador }}</td>
+                <td>
+                  <label class="attendance-check">
+                    <input
+                      type="checkbox"
+                      name="jugadores_asistieron"
+                      value="{{ fila.jugador.pk }}"
+                      {% if fila.asistio %}checked{% endif %}>
+                    <span>
+                      {% if fila.asistio %}Presente{% else %}Marcar presente{% endif %}
+                    </span>
+                  </label>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="3" class="table-empty">
+                  No hay jugadores registrados en esta categoría.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="training-form-actions">
+        <button class="btn btn-primary" type="submit">
+          Guardar asistencia
+        </button>
+      </div>
+    </form>
+  </article>
+{% endblock %}

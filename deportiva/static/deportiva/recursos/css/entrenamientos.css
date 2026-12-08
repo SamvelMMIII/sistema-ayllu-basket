@@ -8,12 +8,13 @@
 }
 
 .training-actions-cell {
-  min-width: 150px;
+  min-width: 280px;
 }
 
 .training-schedule .table-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -28,6 +29,35 @@
   margin-top: 20px;
 }
 
+.training-attendance .table-wrap {
+  padding: 0 16px;
+}
+
+.training-check {
+  accent-color: var(--color-primary, #70202c);
+}
+
+.attendance-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.attendance-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary, #70202c);
+}
+
+.training-attendance form .training-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+}
+
 @media (max-width: 760px) {
   .training-form-card .card-body {
     padding: 18px 16px;
@@ -39,5 +69,13 @@
 
   .training-schedule table {
     min-width: 760px;
+  }
+
+  .training-attendance .table-wrap {
+    overflow-x: auto;
+  }
+
+  .training-attendance table {
+    min-width: 520px;
   }
 }
