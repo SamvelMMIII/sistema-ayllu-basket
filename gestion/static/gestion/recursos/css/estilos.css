@@ -5,18 +5,18 @@
   --wine-dark: #49121a;
   --orange: #e99058;
   --orange-soft: #fbede2;
-  --cream: #fbf7f1;
+  --cream: #f1f3f5;
   --paper: #fff;
   --ink: #282421;
-  --muted: #827a74;
-  --line: #eee7e0;
+  --muted: #727981;
+  --line: #e2e6ea;
   --green: #28734f;
   --green-soft: #e8f4ed;
   --yellow: #936516;
   --yellow-soft: #fff4d8;
   --blue: #42678d;
   --blue-soft: #eaf1f8;
-  --shadow: 0 10px 28px rgba(49, 29, 20, .055);
+  --shadow: 0 10px 28px rgba(31, 35, 40, .055);
 }
 
 * {
