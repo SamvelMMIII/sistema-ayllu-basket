@@ -16,7 +16,7 @@
       href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css">
     <link
       rel="stylesheet"
-      href="{% static 'cuentas/recursos/css/notificaciones.css' %}">
+      href="{% static 'cuentas/recursos/css/notificaciones.css' %}?v=4">
     {% block extra_css %}{% endblock %}
   </head>
   <body>
@@ -177,10 +177,32 @@
 
     {% block modals %}{% endblock %}
 
+    <dialog
+      class="confirmation-dialog"
+      id="delete-confirmation-dialog"
+      aria-labelledby="delete-confirmation-title"
+      aria-describedby="delete-confirmation-message">
+      <div class="confirmation-dialog-content">
+        <span class="confirmation-dialog-icon" aria-hidden="true">
+          <i class="bi bi-trash3"></i>
+        </span>
+        <h2 id="delete-confirmation-title">Confirmar eliminaci?n</h2>
+        <p id="delete-confirmation-message">Esta acci?n no se puede deshacer.</p>
+        <div class="confirmation-dialog-actions">
+          <button class="btn btn-light" type="button" data-close-modal autofocus>
+            Cancelar
+          </button>
+          <button class="btn btn-danger" type="button" id="confirm-delete-button">
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </dialog>
+
 
     <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js"></script>
     <script src="{% static 'cuentas/recursos/js/notificaciones.js' %}"></script>
-    <script src="{% static 'gestion/recursos/js/app.js' %}"></script>
+    <script src="{% static 'gestion/recursos/js/app.js' %}?v=2"></script>
     {% block extra_js %}{% endblock %}
   </body>
 </html>

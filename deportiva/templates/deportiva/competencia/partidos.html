@@ -92,10 +92,16 @@
                       Editar
                     </a>
                     <form method="post"
-                          action="{% url 'deportiva:eliminar_partido' liga.pk partido.pk %}"
-                          onsubmit="return confirm('¿Eliminar este partido de la programación?');">
+                          action="{% url 'deportiva:eliminar_partido' liga.pk partido.pk %}">
                       {% csrf_token %}
-                      <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+                      <button
+                        class="btn btn-danger btn-sm"
+                        type="button"
+                        data-confirm-delete
+                        data-confirm-title="Eliminar partido"
+                        data-confirm-message="¿Quieres eliminar este partido de la programación? Esta acción no se puede deshacer.">
+                        Eliminar
+                      </button>
                     </form>
                   </div>
                 </td>

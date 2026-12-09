@@ -110,6 +110,37 @@
   font-size: 12px;
 }
 
+.notification-item-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 150px;
+  margin-left: auto;
+}
+
+.notification-item-actions form {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.notification-item-actions button {
+  white-space: nowrap;
+}
+
+.notification-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #e8f4ed;
+  color: #28734f;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .notification-empty {
   padding: 36px 24px;
   text-align: center;
@@ -172,7 +203,76 @@
     flex-basis: calc(100% - 54px);
   }
 
-  .notification-item form {
+  .notification-item-actions {
+    justify-content: flex-start;
+    width: calc(100% - 52px);
+    min-width: 0;
     margin-left: 52px;
+  }
+}
+
+.confirmation-dialog {
+  width: min(440px, calc(100% - 32px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 24px 70px rgba(29, 22, 20, .24);
+}
+
+.confirmation-dialog::backdrop {
+  background: rgba(31, 26, 24, .56);
+  backdrop-filter: blur(2px);
+}
+
+.confirmation-dialog-content {
+  padding: 26px;
+}
+
+.confirmation-dialog-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  place-items: center;
+  border-radius: 12px;
+  background: #fbeaea;
+  color: #a12828;
+  font-size: 19px;
+}
+
+.confirmation-dialog h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.confirmation-dialog p {
+  margin: 9px 0 24px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.confirmation-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.confirmation-dialog-actions form {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .confirmation-dialog-content {
+    padding: 22px 18px;
+  }
+
+  .confirmation-dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .confirmation-dialog-actions .btn {
+    width: 100%;
   }
 }

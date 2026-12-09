@@ -17,3 +17,44 @@ for (var closeIndex = 0; closeIndex < closeButtons.length; closeIndex += 1) {
     }
   });
 }
+
+var deleteDialog = document.getElementById("delete-confirmation-dialog");
+var deleteTitle = document.getElementById("delete-confirmation-title");
+var deleteMessage = document.getElementById("delete-confirmation-message");
+var confirmDeleteButton = document.getElementById("confirm-delete-button");
+var formToDelete = null;
+var deleteButtons = document.querySelectorAll("[data-confirm-delete]");
+
+for (var deleteIndex = 0; deleteIndex < deleteButtons.length; deleteIndex += 1) {
+  deleteButtons[deleteIndex].addEventListener("click", function () {
+    var form = this.closest("form");
+    if (!form || !deleteDialog || typeof deleteDialog.showModal !== "function") {
+      return;
+    }
+
+    formToDelete = form;
+    deleteTitle.textContent = this.dataset.confirmTitle || "Confirmar eliminaci?n";
+    deleteMessage.textContent = this.dataset.confirmMessage || "Esta acci?n no se puede deshacer.";
+    deleteDialog.showModal();
+  });
+}
+
+if (deleteDialog) {
+  deleteDialog.addEventListener("close", function () {
+    formToDelete = null;
+  });
+}
+
+if (confirmDeleteButton) {
+  confirmDeleteButton.addEventListener("click", function () {
+    var form = formToDelete;
+    formToDelete = null;
+    deleteDialog.close();
+
+    if (form && typeof form.requestSubmit === "function") {
+      form.requestSubmit();
+    } else if (form) {
+      form.submit();
+    }
+  });
+}

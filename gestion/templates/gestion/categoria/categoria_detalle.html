@@ -42,10 +42,14 @@
 
         {% if total_jugadores == 0 %}
           <form method="post"
-                action="{% url 'gestion:eliminar_categoria' categoria.pk %}"
-                onsubmit="return confirm('¿Eliminar esta categoría? Esta acción no se puede deshacer.');">
+                action="{% url 'gestion:eliminar_categoria' categoria.pk %}">
             {% csrf_token %}
-            <button class="btn btn-danger" type="submit">
+            <button
+              class="btn btn-danger"
+              type="button"
+              data-confirm-delete
+              data-confirm-title="Eliminar categoría"
+              data-confirm-message="¿Quieres eliminar esta categoría? Esta acción no se puede deshacer.">
               <i class="bi bi-trash" aria-hidden="true"></i>
               Eliminar categoría
             </button>

@@ -64,3 +64,15 @@ def marcar_notificacion_leida(request, notificacion_id):
         notificacion.save(update_fields=["leida"])
 
     return redirect("cuentas:notificaciones")
+
+@login_required(login_url="cuentas:login")
+@require_POST
+def eliminar_notificacion(request, notificacion_id):
+    notificacion = get_object_or_404(
+        Notificacion,
+        pk=notificacion_id,
+        usuario=request.user,
+        leida=True,
+    )
+    notificacion.delete()
+    return redirect("cuentas:notificaciones")

@@ -4,10 +4,6 @@
 {% block title %}Notificaciones | Ayllu Basket{% endblock %}
 {% block topbar_title %}Notificaciones{% endblock %}
 
-{% block extra_css %}
-  <link rel="stylesheet" href="{% static 'cuentas/recursos/css/notificaciones.css' %}">
-{% endblock %}
-
 {% block content %}
   <section class="page-heading">
     <div>
@@ -39,20 +35,37 @@
           </time>
         </div>
 
-        {% if notificacion.leida %}
-          <span class="notification-status">Leída</span>
-        {% else %}
-          <form
-            method="post"
-            action="{% url 'cuentas:marcar_notificacion_leida' notificacion.pk %}">
-            {% csrf_token %}
-            <button class="btn btn-light btn-sm" type="submit">
-              Marcar como leída
-            </button>
-          </form>
-        {% endif %}
+        <div class="notification-item-actions">
+          {% if notificacion.leida %}
+            <span class="notification-status">Leída</span>
+            <form
+              method="post"
+              action="{% url 'cuentas:eliminar_notificacion' notificacion.pk %}">
+              {% csrf_token %}
+              <button
+                class="btn btn-danger btn-sm"
+                type="button"
+                data-confirm-delete
+                data-confirm-title="Eliminar notificación"
+                data-confirm-message="¿Quieres eliminar esta notificación? Esta acción no se puede deshacer.">
+                Eliminar
+              </button>
+            </form>
+          {% else %}
+
+            <form
+              method="post"
+              action="{% url 'cuentas:marcar_notificacion_leida' notificacion.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-light btn-sm" type="submit">
+                Marcar como leída
+              </button>
+            </form>
+          {% endif %}
+        </div>
       </article>
     {% empty %}
+
       <article class="card notification-empty">
         <i class="bi bi-bell-slash" aria-hidden="true"></i>
         <h2>No tienes notificaciones</h2>

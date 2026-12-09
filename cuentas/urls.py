@@ -15,6 +15,11 @@ urlpatterns = [
         views.marcar_notificacion_leida,
         name="marcar_notificacion_leida",
     ),
+    path(
+        "notificaciones/<int:notificacion_id>/eliminar/",
+        views.eliminar_notificacion,
+        name="eliminar_notificacion",
+    ),
     path("iniciar-sesion/", views.iniciar_sesion, name="login"),
     path("cerrar-sesion/", views.cerrar_sesion, name="logout"),
     path("sin-permiso/", views.sin_permiso, name="sin_permiso"),
