@@ -1,10 +1,12 @@
 from cuentas import notificaciones as messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
-from gestion.models import Jugador
+from gestion.models import Categoria, Jugador
 
 from .forms import (
     EntrenamientoForm,
@@ -518,11 +520,22 @@ def entrenamientos(request):
     if not _usuario_puede_consultar_competencias(request):
         return redirect("cuentas:sin_permiso")
 
-    sesiones = (
+    sesiones = list(
         Entrenamiento.objects
         .select_related("categoria")
         .order_by("fecha", "hora_inicio", "categoria__nombre_categoria")
     )
+    fecha_actual = timezone.localdate()
+    hora_actual = timezone.localtime().time().replace(tzinfo=None)
+    for sesion in sesiones:
+        sesion.asistencia_disponible = (
+            sesion.fecha < fecha_actual
+            or (
+                sesion.fecha == fecha_actual
+                and sesion.hora_inicio <= hora_actual
+            )
+        )
+
     return render(
         request,
         "deportiva/entrenamientos/entrenamientos.html",
@@ -534,6 +547,66 @@ def entrenamientos(request):
             "puede_registrar_asistencia": (
                 _usuario_puede_registrar_asistencia(request)
             ),
+        },
+    )
+
+
+@login_required(login_url="cuentas:login")
+def historial_asistencia(request):
+    if not _usuario_puede_consultar_competencias(request):
+        return redirect("cuentas:sin_permiso")
+
+    busqueda = request.GET.get("q", "").strip()
+    categoria_id = request.GET.get("categoria", "").strip()
+
+    asistencias = (
+        AsistenciaEntrenamiento.objects
+        .select_related(
+            "jugador",
+            "jugador__categoria",
+            "entrenamiento",
+        )
+        .order_by(
+            "-entrenamiento__fecha",
+            "-entrenamiento__hora_inicio",
+            "jugador__nombre_completo",
+        )
+    )
+
+    if busqueda:
+        asistencias = asistencias.filter(
+            Q(jugador__nombre_completo__icontains=busqueda)
+            | Q(jugador__rut_jugador__icontains=busqueda)
+        )
+
+    if categoria_id.isdigit():
+        asistencias = asistencias.filter(
+            jugador__categoria_id=categoria_id,
+        )
+    else:
+        categoria_id = ""
+
+    total_registros = asistencias.count()
+    presentes = asistencias.filter(asistio=True).count()
+    ausentes = total_registros - presentes
+    porcentaje_asistencia = (
+        round(presentes * 100 / total_registros)
+        if total_registros
+        else 0
+    )
+
+    return render(
+        request,
+        "deportiva/entrenamientos/historial_asistencia.html",
+        {
+            "asistencias": asistencias,
+            "categorias": Categoria.objects.order_by("nombre_categoria"),
+            "busqueda": busqueda,
+            "categoria_id": categoria_id,
+            "total_registros": total_registros,
+            "presentes": presentes,
+            "ausentes": ausentes,
+            "porcentaje_asistencia": porcentaje_asistencia,
         },
     )
 
@@ -616,6 +689,20 @@ def registrar_asistencia(request, entrenamiento_id):
         Entrenamiento.objects.select_related("categoria"),
         pk=entrenamiento_id,
     )
+    ahora = timezone.localtime()
+    entrenamiento_futuro = (
+        entrenamiento.fecha > timezone.localdate()
+        or (
+            entrenamiento.fecha == timezone.localdate()
+            and entrenamiento.hora_inicio > ahora.time().replace(tzinfo=None)
+        )
+    )
+    if entrenamiento_futuro:
+        messages.warning(
+            request,
+            "La asistencia estar\u00e1 disponible cuando comience el entrenamiento.",
+        )
+        return redirect("deportiva:entrenamientos")
     jugadores = list(
         Jugador.objects
         .filter(categoria=entrenamiento.categoria)
@@ -623,38 +710,58 @@ def registrar_asistencia(request, entrenamiento_id):
     )
 
     if request.method == "POST":
-        jugadores_presentes = set(
-            request.POST.getlist("jugadores_asistieron")
-        )
+        estados_seleccionados = {
+            jugador.pk: request.POST.get(f"asistencia_{jugador.pk}", "")
+            for jugador in jugadores
+        }
+        opciones_validas = {"presente", "ausente"}
+        if any(
+            estado not in opciones_validas
+            for estado in estados_seleccionados.values()
+        ):
+            messages.error(
+                request,
+                "Selecciona Presente o Ausente para cada jugador.",
+            )
+        else:
+            with transaction.atomic():
+                for jugador in jugadores:
+                    asistio = estados_seleccionados[jugador.pk] == "presente"
+                    asistencia, creada = AsistenciaEntrenamiento.objects.get_or_create(
+                        entrenamiento=entrenamiento,
+                        jugador=jugador,
+                        defaults={"asistio": asistio},
+                    )
+                    if not creada and asistencia.asistio != asistio:
+                        asistencia.asistio = asistio
+                        asistencia.save(update_fields=["asistio"])
 
-        with transaction.atomic():
-            for jugador in jugadores:
-                asistio = str(jugador.pk) in jugadores_presentes
-                asistencia, creada = AsistenciaEntrenamiento.objects.get_or_create(
-                    entrenamiento=entrenamiento,
-                    jugador=jugador,
-                    defaults={"asistio": asistio},
-                )
-                if not creada and asistencia.asistio != asistio:
-                    asistencia.asistio = asistio
-                    asistencia.save(update_fields=["asistio"])
+            messages.success(request, "La asistencia fue guardada.")
+            return redirect(
+                "deportiva:registrar_asistencia",
+                entrenamiento_id=entrenamiento.pk,
+            )
 
-        messages.success(request, "La asistencia fue guardada.")
-        return redirect(
-            "deportiva:registrar_asistencia",
-            entrenamiento_id=entrenamiento.pk,
-        )
+    if request.method != "POST":
+        asistencias_guardadas = {
+            asistencia.jugador_id: asistencia.asistio
+            for asistencia in AsistenciaEntrenamiento.objects.filter(
+                entrenamiento=entrenamiento,
+            )
+        }
+        estados_seleccionados = {
+            jugador.pk: (
+                "presente" if asistencias_guardadas[jugador.pk] else "ausente"
+            )
+            if jugador.pk in asistencias_guardadas
+            else ""
+            for jugador in jugadores
+        }
 
-    asistencias = {
-        asistencia.jugador_id: asistencia.asistio
-        for asistencia in AsistenciaEntrenamiento.objects.filter(
-            entrenamiento=entrenamiento,
-        )
-    }
     lista_jugadores = [
         {
             "jugador": jugador,
-            "asistio": asistencias.get(jugador.pk, False),
+            "estado": estados_seleccionados[jugador.pk],
         }
         for jugador in jugadores
     ]

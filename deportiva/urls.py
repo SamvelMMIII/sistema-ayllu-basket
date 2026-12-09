@@ -5,6 +5,7 @@ app_name = "deportiva"
 
 urlpatterns = [
     path("entrenamientos/", views.entrenamientos, name="entrenamientos"),
+    path("entrenamientos/asistencias/", views.historial_asistencia, name="historial_asistencia"),
     path("entrenamientos/crear/", views.crear_entrenamiento, name="crear_entrenamiento"),
     path("entrenamientos/<int:entrenamiento_id>/asistencia/", views.registrar_asistencia, name="registrar_asistencia"),
     path("entrenamientos/<int:entrenamiento_id>/editar/", views.editar_entrenamiento, name="editar_entrenamiento"),

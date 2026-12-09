@@ -1,0 +1,134 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Historial de asistencia | Ayllu Basket{% endblock %}
+{% block topbar_title %}Historial de asistencia{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/entrenamientos.css' %}?v=3">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión deportiva / Entrenamientos / Asistencia</p>
+      <h1>Historial de asistencia</h1>
+      <p>Consulta las asistencias registradas por jugador y categoría.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-light" href="{% url 'deportiva:entrenamientos' %}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Volver a entrenamientos
+      </a>
+    </div>
+  </section>
+
+  <section class="stat-grid attendance-history-summary" aria-label="Resumen de asistencia">
+    <article class="card stat-card">
+      <div class="stat-top">Registros consultados</div>
+      <div class="stat-value">{{ total_registros }}</div>
+      <div class="stat-foot">Sesiones incluidas en el resultado</div>
+    </article>
+    <article class="card stat-card">
+      <div class="stat-top">Presentes</div>
+      <div class="stat-value">{{ presentes }}</div>
+      <div class="stat-foot">Asistencias registradas</div>
+    </article>
+    <article class="card stat-card">
+      <div class="stat-top">Ausentes</div>
+      <div class="stat-value">{{ ausentes }}</div>
+      <div class="stat-foot">Inasistencias registradas</div>
+    </article>
+    <article class="card stat-card">
+      <div class="stat-top">Porcentaje de asistencia</div>
+      <div class="stat-value">{{ porcentaje_asistencia }}%</div>
+      <div class="stat-foot">Según los registros filtrados</div>
+    </article>
+  </section>
+
+  <article class="card attendance-history">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Registros por jugador</h2>
+        <p class="card-subtitle">{{ total_registros }} resultado{{ total_registros|pluralize:"s" }}</p>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <form method="get" class="attendance-history-filters">
+        <label class="history-filter-field">
+          <span>Buscar jugador</span>
+          <input
+            class="field"
+            type="search"
+            name="q"
+            value="{{ busqueda }}"
+            placeholder="Nombre o RUT"
+            aria-label="Buscar por nombre o RUT del jugador">
+        </label>
+
+        <label class="history-filter-field">
+          <span>Categoría</span>
+          <select class="field" name="categoria">
+            <option value="">Todas las categorías</option>
+            {% for categoria in categorias %}
+              <option value="{{ categoria.pk }}" {% if categoria_id == categoria.pk|stringformat:"s" %}selected{% endif %}>
+                {{ categoria.nombre_categoria }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Buscar</button>
+          {% if busqueda or categoria_id %}
+            <a class="btn btn-light" href="{% url 'deportiva:historial_asistencia' %}">Limpiar</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Jugador</th>
+            <th>RUT</th>
+            <th>Categoría</th>
+            <th>Fecha</th>
+            <th>Horario</th>
+            <th>Recinto</th>
+            <th>Asistencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for asistencia in asistencias %}
+            <tr>
+              <td>{{ asistencia.jugador.nombre_completo }}</td>
+              <td>{{ asistencia.jugador.rut_jugador }}</td>
+              <td>{{ asistencia.jugador.categoria.nombre_categoria }}</td>
+              <td>{{ asistencia.entrenamiento.fecha|date:'d/m/Y' }}</td>
+              <td>
+                {{ asistencia.entrenamiento.hora_inicio|time:'H:i' }}–{{ asistencia.entrenamiento.hora_termino|time:'H:i' }}
+              </td>
+              <td>{{ asistencia.entrenamiento.recinto }}</td>
+              <td>
+                {% if asistencia.asistio %}
+                  <span class="badge badge-green">Presente</span>
+                {% else %}
+                  <span class="badge badge-neutral">Ausente</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="table-empty">
+                No hay registros de asistencia para los filtros seleccionados.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+{% endblock %}

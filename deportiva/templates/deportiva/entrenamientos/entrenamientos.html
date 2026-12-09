@@ -16,14 +16,18 @@
       <p>Consulta las sesiones programadas por categoría.</p>
     </div>
 
-    {% if puede_administrar %}
-      <div class="actions">
+    <div class="actions">
+      <a class="btn btn-light" href="{% url 'deportiva:historial_asistencia' %}">
+        <i class="bi bi-clock-history" aria-hidden="true"></i>
+        Historial de asistencia
+      </a>
+      {% if puede_administrar %}
         <a class="btn btn-primary" href="{% url 'deportiva:crear_entrenamiento' %}">
           <i class="bi bi-plus-lg" aria-hidden="true"></i>
           Planificar entrenamiento
         </a>
-      </div>
-    {% endif %}
+      {% endif %}
+    </div>
   </section>
 
   <article class="card training-schedule">
@@ -61,11 +65,17 @@
                 <td class="training-actions-cell">
                   <div class="table-actions">
                     {% if puede_registrar_asistencia %}
-                      <a
-                        class="btn btn-light btn-sm"
-                        href="{% url 'deportiva:registrar_asistencia' entrenamiento.pk %}">
-                        Registrar asistencia
-                      </a>
+                      {% if entrenamiento.asistencia_disponible %}
+                        <a
+                          class="btn btn-light btn-sm"
+                          href="{% url 'deportiva:registrar_asistencia' entrenamiento.pk %}">
+                          Registrar asistencia
+                        </a>
+                      {% else %}
+                        <span class="muted">
+                          Disponible desde {{ entrenamiento.hora_inicio|time:'H:i' }}
+                        </span>
+                      {% endif %}
                     {% endif %}
                     <a
                       class="btn btn-light btn-sm"
@@ -74,10 +84,14 @@
                     </a>
                     <form
                       method="post"
-                      action="{% url 'deportiva:eliminar_entrenamiento' entrenamiento.pk %}"
-                      onsubmit="return confirm('¿Eliminar este entrenamiento?');">
+                      action="{% url 'deportiva:eliminar_entrenamiento' entrenamiento.pk %}">
                       {% csrf_token %}
-                      <button class="btn btn-danger btn-sm" type="submit">
+                      <button
+                        class="btn btn-danger btn-sm"
+                        type="button"
+                        data-confirm-delete
+                        data-confirm-title="Eliminar entrenamiento"
+                        data-confirm-message="¿Quieres eliminar este entrenamiento? Esta acción no se puede deshacer.">
                         Eliminar
                       </button>
                     </form>
