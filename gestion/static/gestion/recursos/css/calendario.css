@@ -1,0 +1,114 @@
+#calendario-deportivo {
+  --fc-classic-button: #681c25;
+  --fc-classic-button-border: #681c25;
+  --fc-classic-button-strong: #49121a;
+  --fc-classic-button-strong-border: #49121a;
+  --fc-classic-button-foreground: #fff;
+  --fc-classic-today: rgba(233, 144, 88, .14);
+  --fc-classic-border: #e7dfd8;
+  --fc-classic-background: #fff;
+}
+
+.calendar-card {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+#calendario-deportivo {
+  min-height: 620px;
+}
+
+#calendario-deportivo .evento-calendario {
+  cursor: pointer;
+  transition: filter .15s ease, box-shadow .15s ease;
+}
+
+#calendario-deportivo .evento-calendario:hover {
+  filter: brightness(.94);
+  box-shadow: 0 2px 7px rgba(40, 29, 25, .18);
+}
+
+#calendario-deportivo .evento-calendario:focus-visible {
+  outline: 2px solid #e99058;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .calendar-card {
+    padding: 10px;
+  }
+
+  #calendario-deportivo {
+    min-height: 500px;
+  }
+
+  #calendario-deportivo {
+    --fc-classic-small-font-size: 11px;
+  }
+}
+
+.calendar-detail {
+  width: min(460px, calc(100% - 32px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  box-shadow: 0 20px 55px rgba(31, 35, 40, .22);
+}
+
+.calendar-detail::backdrop {
+  background: rgba(40, 36, 33, .48);
+}
+
+.calendar-detail-content {
+  position: relative;
+  padding: 28px;
+}
+
+.calendar-detail-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--wine);
+}
+
+.calendar-detail-content .eyebrow {
+  margin: 0 42px 6px 0;
+  color: var(--wine);
+}
+
+.calendar-detail-content h2 {
+  margin: 0 38px 20px 0;
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.35rem;
+}
+
+.calendar-detail-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+
+.calendar-detail-list > div {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.calendar-detail-list dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.calendar-detail-list dd {
+  margin: 3px 0 0;
+}
