@@ -4,7 +4,7 @@
 {% block title %}Categorías | Ayllu Basket{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'gestion/recursos/css/categorias.css' %}" />
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/categorias.css' %}?v=7" />
 {% endblock %}
 
 {% block topbar_title %}Equipos y categorías{% endblock %}
@@ -12,9 +12,19 @@
 {% block content %}
   <section class="page-heading">
     <div>
-      <p class="eyebrow">Administración / Categorías</p>
-      <h1>Categorías del club</h1>
-      <p>Divisiones para la temporada {{ temporada }}.</p>
+      <p class="eyebrow">
+        {% if es_cuenta_familiar %}Mi portal / Categorías{% else %}Administración / Categorías{% endif %}
+      </p>
+      <h1>
+        {% if es_jugador %}Mi categoría{% elif es_cuenta_familiar %}Categorías de mis jugadores{% else %}Categorías del club{% endif %}
+      </h1>
+      <p>
+        {% if es_cuenta_familiar %}
+          Categorías asignadas a tu cuenta para la temporada {{ temporada }}.
+        {% else %}
+          Divisiones para la temporada {{ temporada }}.
+        {% endif %}
+      </p>
     </div>
     {% if puede_gestionar %}
       <div class="actions">
@@ -25,6 +35,7 @@
     {% endif %}
   </section>
 
+  {% if not es_cuenta_familiar %}
   <section class="stat-grid">
     <article class="card stat-card">
       <div class="stat-top">
@@ -41,60 +52,90 @@
       <div class="stat-foot">Jugadores registrados</div>
     </article>
   </section>
+  {% endif %}
 
   <div class="category-section">
     <div class="section-heading">
-      <h2>Categorías activas</h2>
-      <p>Usa las acciones de cada tarjeta para ver o editar una categoría</p>
+      <h2>{% if es_cuenta_familiar %}Categorías asignadas{% else %}Categorías activas{% endif %}</h2>
+      {% if not es_cuenta_familiar %}
+        <p>Usa las acciones de cada tarjeta para ver o editar una categoría</p>
+      {% endif %}
     </div>
-    <section class="grid-3">
-      {% for categoria in categorias %}
-        <article class="card category-card" data-category-name="{{ categoria.nombre_categoria }}">
-          <div class="category-top">
-            <span class="category-mark"><i class="bi bi-trophy"></i></span>
-            <span class="badge {% if categoria.rama == 'damas' %}badge-neutral{% else %}badge-blue{% endif %}">
-              {{ categoria.get_rama_display }}
-            </span>
+    {% if grupos_categorias %}
+      {% for grupo in grupos_categorias %}
+        <section class="category-group category-group-{{ grupo.rama }}">
+          <div class="category-group-heading">
+            <h2>{{ grupo.nombre }}</h2>
+            <span>{{ grupo.categorias|length }} categorías</span>
           </div>
 
-          <h2>{{ categoria.nombre_categoria }}</h2>
-          <p class="category-detail">
-            Edad: {{ categoria.edad_minima }}{% if categoria.edad_maxima %} a {{ categoria.edad_maxima }} años{% else %} años o más{% endif %}.
-            Temporada {{ temporada }}.<br>
-            {% if categoria.edad_maxima %}
-              Nacidos entre {{ categoria.anio_inicio }} y {{ categoria.anio_fin }}
-            {% else %}
-              Nacidos hasta {{ categoria.anio_fin }}
-            {% endif %}
-          </p>
+          <div class="grid-3">
+            {% for categoria in grupo.categorias %}
+              <article class="card category-card" data-category-name="{{ categoria.nombre_categoria }}">
+                <div class="category-top">
+                  <span class="category-mark"><i class="bi bi-trophy"></i></span>
+                  <span class="badge category-rama category-rama-{{ categoria.rama }}">
+                    {{ categoria.get_rama_display }}
+                  </span>
+                </div>
 
-          <div class="category-info">
-            <span>
-              <i class="bi bi-people"></i>
-              {{ categoria.jugador_set.count }} jugador{{ categoria.jugador_set.count|pluralize:"es" }}
-            </span>
-            {% if categoria.precio_mensualidad %}
-              <span>
-                <i class="bi bi-cash-coin"></i>
-                ${{ categoria.precio_mensualidad }}
-              </span>
-            {% endif %}
+                <h2>{{ categoria.nombre_categoria }}</h2>
+                <p class="category-detail">
+                  Edad: {{ categoria.edad_minima }}{% if categoria.edad_maxima %} a {{ categoria.edad_maxima }} años{% else %} años o más{% endif %}.
+                  <br>
+                  {% if categoria.edad_maxima %}
+                    Nacidos entre {{ categoria.anio_inicio }} y {{ categoria.anio_fin }}
+                  {% else %}
+                    Nacidos hasta {{ categoria.anio_fin }}
+                  {% endif %}
+                </p>
+
+                <div class="category-info">
+                  {% if es_cuenta_familiar %}
+                    <span>
+                      <i class="bi bi-person"></i>
+                      Asignada a: {{ categoria.jugadores_del_usuario|join:", " }}
+                    </span>
+                  {% else %}
+                    <span>
+                      <i class="bi bi-people"></i>
+                      {{ categoria.jugador_set.count }} jugador{{ categoria.jugador_set.count|pluralize:"es" }}
+                    </span>
+                  {% endif %}
+                  {% if categoria.precio_mensualidad %}
+                    <span>
+                      <i class="bi bi-cash-coin"></i>
+                      ${{ categoria.precio_mensualidad }}
+                    </span>
+                  {% endif %}
+                </div>
+
+                {% if puede_consultar_jugadores %}
+                  <div class="category-actions">
+                    <a href="{% url 'gestion:categoria_detalle' categoria.pk %}" class="btn btn-light btn-sm">
+                      <i class="bi bi-people"></i>
+                      {% if es_entrenador %}Ver jugadores{% else %}Ver categoría{% endif %}
+                    </a>
+                    {% if puede_gestionar %}
+                      <a href="{% url 'gestion:editar_categoria' categoria.pk %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-pencil"></i> Editar
+                      </a>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </article>
+            {% endfor %}
           </div>
-
-          {% if puede_gestionar %}
-            <div class="category-actions">
-              <a href="{% url 'gestion:categoria_detalle' categoria.pk %}" class="btn btn-light btn-sm">
-                <i class="bi bi-eye"></i> Ver categoría
-              </a>
-              <a href="{% url 'gestion:editar_categoria' categoria.pk %}" class="btn btn-primary btn-sm">
-                <i class="bi bi-pencil"></i> Editar
-              </a>
-            </div>
-          {% endif %}
-        </article>
-      {% empty %}
-        <p class="empty-state">No hay categorías registradas todavía.</p>
+        </section>
       {% endfor %}
-    </section>
+    {% else %}
+      <p class="empty-state">
+        {% if es_cuenta_familiar %}
+          Aún no hay una categoría vinculada a tu cuenta.
+        {% else %}
+          No hay categorías registradas todavía.
+        {% endif %}
+      </p>
+    {% endif %}
   </div>
 {% endblock %}

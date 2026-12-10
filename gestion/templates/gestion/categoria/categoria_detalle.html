@@ -42,10 +42,14 @@
 
         {% if total_jugadores == 0 %}
           <form method="post"
-                action="{% url 'gestion:eliminar_categoria' categoria.pk %}"
-                onsubmit="return confirm('¿Eliminar esta categoría? Esta acción no se puede deshacer.');">
+                action="{% url 'gestion:eliminar_categoria' categoria.pk %}">
             {% csrf_token %}
-            <button class="btn btn-danger" type="submit">
+            <button
+              class="btn btn-danger"
+              type="button"
+              data-confirm-delete
+              data-confirm-title="Eliminar categoría"
+              data-confirm-message="¿Quieres eliminar esta categoría? Esta acción no se puede deshacer.">
               <i class="bi bi-trash" aria-hidden="true"></i>
               Eliminar categoría
             </button>
@@ -104,8 +108,13 @@
             <tr>
               <th>Nombre</th>
               <th>RUT</th>
-              <th>Fecha de nacimiento</th>
-              <th>Apoderado</th>
+              {% if es_entrenador %}
+                <th>Año de nacimiento</th>
+              {% elif puede_gestionar %}
+                <th>Fecha de nacimiento</th>
+                <th>Apoderado</th>
+                <th>Contacto</th>
+              {% endif %}
             </tr>
           </thead>
           <tbody>
@@ -113,14 +122,29 @@
               <tr>
                 <td class="category-player-name">{{ jugador.nombre_completo }}</td>
                 <td>{{ jugador.rut_jugador }}</td>
-                <td>{{ jugador.fecha_nacimiento|date:'d/m/Y' }}</td>
-                <td>
-                  {% if jugador.apoderado %}
-                    {{ jugador.apoderado.nombre_completo }}
-                  {% else %}
-                    <span class="muted">—</span>
-                  {% endif %}
-                </td>
+                {% if es_entrenador %}
+                  <td>{{ jugador.fecha_nacimiento|date:'Y' }}</td>
+                {% elif puede_gestionar %}
+                  <td>{{ jugador.fecha_nacimiento|date:'d/m/Y' }}</td>
+                  <td>
+                    {% if jugador.apoderado %}
+                      {{ jugador.apoderado.nombre_completo }}
+                    {% else %}
+                      <span class="muted">Sin apoderado asociado</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if jugador.apoderado %}
+                      {{ jugador.apoderado.correo }}
+                      <br>
+                      <span class="muted">{{ jugador.apoderado.telefono }}</span>
+                    {% elif jugador.telefono %}
+                      {{ jugador.telefono }}
+                    {% else %}
+                      <span class="muted">Sin datos de contacto</span>
+                    {% endif %}
+                  </td>
+                {% endif %}
               </tr>
             {% endfor %}
           </tbody>

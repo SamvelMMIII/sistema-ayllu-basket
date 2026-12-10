@@ -1,0 +1,448 @@
+{% extends 'gestion/base.html' %}
+
+{% block title %}Inicio | Ayllu Basket{% endblock %}
+{% block topbar_title %}{% if es_cuenta_familiar %}Mi portal{% else %}Panel del club{% endif %}{% endblock %}
+
+{% block content %}
+  {% if es_cuenta_familiar %}
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">Mi cuenta</p>
+        <h1>Hola, {{ nombre_portal }}</h1>
+        {% if es_jugador %}
+          <p>Consulta la información de tu ficha y tus actividades del club.</p>
+        {% else %}
+          <p>Consulta la información de los jugadores asociados a tu cuenta.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">{% if es_jugador %}Mi ficha de jugador{% else %}Jugadores asociados{% endif %}</h2>
+          <p class="card-subtitle">Categoría y rama registradas en el club.</p>
+        </div>
+      </div>
+
+      {% if jugadores_cuenta %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Jugador</th>
+                <th>Categoría</th>
+                <th>Rama</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for jugador in jugadores_cuenta %}
+                <tr>
+                  <td>{{ jugador.nombre_completo }}</td>
+                  <td>{{ jugador.categoria.nombre_categoria }}</td>
+                  <td>{{ jugador.get_rama_display }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="card-body">
+          {% if es_jugador %}
+            <p>Tu cuenta aún no está vinculada a una ficha de jugador. Contacta a secretaría para revisar el acceso.</p>
+          {% else %}
+            <p>No hay jugadores asociados a esta cuenta. Contacta a secretaría para vincularlos.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Mis consultas</h2>
+          <p class="card-subtitle">Accede a la información personal registrada.</p>
+        </div>
+      </div>
+      <div class="card-body actions">
+        <a class="btn btn-light" href="{% url 'gestion:mis_pagos' %}">
+          <i class="bi bi-wallet2"></i> Historial de pagos
+        </a>
+        <a class="btn btn-light" href="{% url 'deportiva:mi_asistencia' %}">
+          <i class="bi bi-calendar-check"></i> Historial de asistencia
+        </a>
+        <a class="btn btn-light" href="{% url 'gestion:categorias' %}">
+          <i class="bi bi-trophy"></i> Ver categoría
+        </a>
+      </div>
+    </article>
+  {% elif es_presidente %}
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">Ayllu Basket</p>
+        <h1>Hola, {{ user.first_name|default:user.email }}</h1>
+        <p>Resumen general del club.</p>
+      </div>
+    </section>
+
+    <section class="grid-3" aria-label="Resumen del club">
+      <article class="card stat-card">
+        <div class="stat-top">
+          <span>Jugadores</span>
+          <span class="stat-icon"><i class="bi bi-people"></i></span>
+        </div>
+        <div class="stat-value">{{ total_jugadores }}</div>
+        <div class="stat-foot">Registrados en el club</div>
+      </article>
+      <article class="card stat-card">
+        <div class="stat-top">
+          <span>Categorías</span>
+          <span class="stat-icon"><i class="bi bi-trophy"></i></span>
+        </div>
+        <div class="stat-value">{{ total_categorias }}</div>
+        <div class="stat-foot">Configuradas para el club</div>
+      </article>
+      <article class="card stat-card">
+        <div class="stat-top">
+          <span>Actividades próximas</span>
+          <span class="stat-icon"><i class="bi bi-calendar-event"></i></span>
+        </div>
+        <div class="stat-value">{{ total_actividades_proximas }}</div>
+        <div class="stat-foot">Entrenamientos y partidos</div>
+      </article>
+    </section>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Próximos entrenamientos</h2>
+          <p class="card-subtitle">Sesiones planificadas para el club.</p>
+        </div>
+      </div>
+      {% if proximos_entrenamientos %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Categoría</th>
+                <th>Fecha</th>
+                <th>Horario</th>
+                <th>Recinto</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entrenamiento in proximos_entrenamientos %}
+                <tr>
+                  <td>{{ entrenamiento.categoria.nombre_categoria }}</td>
+                  <td>{{ entrenamiento.fecha|date:"d/m/Y" }}</td>
+                  <td>{{ entrenamiento.hora_inicio|time:"H:i" }} - {{ entrenamiento.hora_termino|time:"H:i" }}</td>
+                  <td>{{ entrenamiento.recinto }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="card-body">
+          <p>No hay entrenamientos próximos.</p>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Próximos partidos</h2>
+          <p class="card-subtitle">Partidos programados para el club.</p>
+        </div>
+      </div>
+      {% if proximos_partidos %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Categoría</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Rival</th>
+                <th>Recinto</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for partido in proximos_partidos %}
+                <tr>
+                  <td>{{ partido.categoria.nombre_categoria }}</td>
+                  <td>{{ partido.fecha|date:"d/m/Y" }}</td>
+                  <td>{{ partido.hora|time:"H:i" }}</td>
+                  <td>{{ partido.rival }}</td>
+                  <td>{{ partido.recinto }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="card-body">
+          <p>No hay partidos próximos.</p>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Accesos de consulta</h2>
+          <p class="card-subtitle">Información general disponible para presidencia.</p>
+        </div>
+      </div>
+      <div class="card-body actions">
+        <a class="btn btn-light" href="{% url 'gestion:jugadores' %}">
+          <i class="bi bi-people"></i> Ver jugadores
+        </a>
+        <a class="btn btn-light" href="{% url 'gestion:categorias' %}">
+          <i class="bi bi-trophy"></i> Ver categorías
+        </a>
+        <a class="btn btn-light" href="{% url 'deportiva:ligas' %}">
+          <i class="bi bi-trophy"></i> Ligas y temporadas
+        </a>
+        <a class="btn btn-light" href="{% url 'deportiva:entrenamientos' %}">
+          <i class="bi bi-dribbble"></i> Entrenamientos
+        </a>
+        <a class="btn btn-light" href="{% url 'gestion:calendario' %}">
+          <i class="bi bi-calendar-event"></i> Calendario
+        </a>
+      </div>
+    </article>
+  {% elif es_entrenador or es_secretaria %}
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">Ayllu Basket</p>
+        <h1>Hola, {{ user.first_name|default:user.email }}</h1>
+        <p>{% if es_secretaria %}Inscripciones, jugadores y actividades del club.{% else %}Entrenamientos y asistencia de las categorías del club.{% endif %}</p>
+      </div>
+    </section>
+
+    {% if es_secretaria %}
+      <section class="grid-3" aria-label="Resumen de secretaría">
+    {% else %}
+      <section class="grid-entrenador" aria-label="Resumen del entrenador">
+    {% endif %}
+        <article class="card stat-card">
+          <div class="stat-top">
+            <span>Jugadores</span>
+            <span class="stat-icon"><i class="bi bi-people"></i></span>
+          </div>
+          <div class="stat-value">{{ total_jugadores }}</div>
+          <div class="stat-foot">Registrados en el club</div>
+        </article>
+
+        {% if es_secretaria %}
+          <article class="card stat-card">
+            <div class="stat-top">
+              <span>Solicitudes pendientes</span>
+              <span class="stat-icon"><i class="bi bi-clipboard-check"></i></span>
+            </div>
+            <div class="stat-value">{{ total_solicitudes_pendientes }}</div>
+            <div class="stat-foot">Por revisar</div>
+          </article>
+        {% endif %}
+
+        <article class="card stat-card">
+          <div class="stat-top">
+            <span>Entrenamientos próximos</span>
+            <span class="stat-icon"><i class="bi bi-calendar-event"></i></span>
+          </div>
+          <div class="stat-value">{{ total_entrenamientos_proximos }}</div>
+          <div class="stat-foot">Pendientes o en curso</div>
+        </article>
+      </section>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Próximos entrenamientos</h2>
+          <p class="card-subtitle">Sesiones planificadas para las categorías del club.</p>
+        </div>
+        <a class="btn btn-light" href="{% url 'deportiva:entrenamientos' %}">Ver entrenamientos</a>
+      </div>
+
+      {% if proximos_entrenamientos %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Categoría</th>
+                <th>Fecha</th>
+                <th>Horario</th>
+                <th>Recinto</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entrenamiento in proximos_entrenamientos %}
+                <tr>
+                  <td>{{ entrenamiento.categoria.nombre_categoria }}</td>
+                  <td>{{ entrenamiento.fecha|date:"d/m/Y" }}</td>
+                  <td>{{ entrenamiento.hora_inicio|time:"H:i" }} – {{ entrenamiento.hora_termino|time:"H:i" }}</td>
+                  <td>{{ entrenamiento.recinto }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="card-body">
+          <p>No hay entrenamientos próximos planificados.</p>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Accesos directos</h2>
+          <p class="card-subtitle">Consultas disponibles para tu perfil.</p>
+        </div>
+      </div>
+      <div class="card-body actions">
+        {% if es_entrenador %}
+          <a class="btn btn-light" href="{% url 'deportiva:historial_asistencia' %}">
+            <i class="bi bi-calendar-check"></i> Historial de asistencia
+          </a>
+          <a class="btn btn-light" href="{% url 'gestion:categorias' %}">
+            <i class="bi bi-trophy"></i> Ver categorías
+          </a>
+        {% else %}
+          <a class="btn btn-primary" href="{% url 'gestion:solicitudes_inscripcion' %}">
+            <i class="bi bi-clipboard-check"></i> Revisar solicitudes
+          </a>
+          <a class="btn btn-light" href="{% url 'gestion:jugadores' %}">
+            <i class="bi bi-people"></i> Ver jugadores
+          </a>
+          <a class="btn btn-light" href="{% url 'gestion:apoderados' %}">
+            <i class="bi bi-person-heart"></i> Ver apoderados
+          </a>
+        {% endif %}
+      </div>
+    </article>
+  {% elif es_tesorera %}
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">Gestión financiera</p>
+        <h1>Hola, {{ user.first_name|default:user.email }}</h1>
+        <p>Resumen de cuotas y pagos del club.</p>
+      </div>
+    </section>
+
+    <section class="grid-3" aria-label="Resumen financiero">
+      <article class="card stat-card">
+        <div class="stat-top">
+          <span>Jugadores</span>
+          <span class="stat-icon"><i class="bi bi-people"></i></span>
+        </div>
+        <div class="stat-value">{{ total_jugadores }}</div>
+        <div class="stat-foot">Registrados en el club</div>
+      </article>
+
+      <article class="card stat-card">
+        <div class="stat-top">
+          <span>Cuotas pendientes con monto</span>
+          <span class="stat-icon"><i class="bi bi-exclamation-circle"></i></span>
+        </div>
+        <div class="stat-value">{{ total_cuotas_pendientes }}</div>
+        <div class="stat-foot">Por cobrar</div>
+      </article>
+
+      <article class="card stat-card">
+        <div class="stat-top">
+          <span>Monto por cobrar</span>
+          <span class="stat-icon"><i class="bi bi-cash-coin"></i></span>
+        </div>
+        <div class="stat-value">${{ monto_pendiente_total|floatformat:"0" }}</div>
+        <div class="stat-foot">Pesos chilenos</div>
+      </article>
+    </section>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Accesos directos</h2>
+          <p class="card-subtitle">Secciones disponibles para tesorería.</p>
+        </div>
+      </div>
+      <div class="card-body actions">
+        <a class="btn btn-primary" href="{% url 'gestion:pagos' %}">
+          <i class="bi bi-wallet2"></i> Revisar pagos
+        </a>
+        <a class="btn btn-light" href="{% url 'gestion:deudores' %}">
+          <i class="bi bi-exclamation-circle"></i> Ver cuotas pendientes
+        </a>
+        <a class="btn btn-light" href="{% url 'gestion:jugadores' %}">
+          <i class="bi bi-people"></i> Ver jugadores
+        </a>
+      </div>
+    </article>
+  {% else %}
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">Ayllu Basket</p>
+        <h1>Hola, {{ user.first_name|default:user.email }}</h1>
+        <p>Resumen de la información registrada en el sistema.</p>
+      </div>
+    </section>
+
+    <section class="grid-3" aria-label="Resumen del club">
+      <article class="card stat-card">
+        <div class="stat-top">
+          <span>Jugadores</span>
+          <span class="stat-icon"><i class="bi bi-people"></i></span>
+        </div>
+        <div class="stat-value">{{ total_jugadores }}</div>
+        <div class="stat-foot">Registrados en el sistema</div>
+      </article>
+
+      <article class="card stat-card">
+        <div class="stat-top">
+          <span>Categorías</span>
+          <span class="stat-icon"><i class="bi bi-trophy"></i></span>
+        </div>
+        <div class="stat-value">{{ total_categorias }}</div>
+        <div class="stat-foot">Configuradas para el club</div>
+      </article>
+
+      <article class="card stat-card">
+        <div class="stat-top">
+          <span>Apoderados</span>
+          <span class="stat-icon"><i class="bi bi-person-heart"></i></span>
+        </div>
+        <div class="stat-value">{{ total_apoderados }}</div>
+        <div class="stat-foot">Registrados en el sistema</div>
+      </article>
+    </section>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Accesos directos</h2>
+          <p class="card-subtitle">Secciones disponibles para tu perfil</p>
+        </div>
+      </div>
+      <div class="card-body actions">
+        {% if puede_gestionar_jugadores %}
+          <a class="btn btn-primary" href="{% url 'gestion:jugadores' %}">
+            <i class="bi bi-people"></i> Ver jugadores
+          </a>
+        {% endif %}
+
+        {% if puede_revisar_solicitudes %}
+          <a class="btn btn-light" href="{% url 'gestion:solicitudes_inscripcion' %}">
+            <i class="bi bi-clipboard-check"></i> Revisar solicitudes
+          </a>
+        {% endif %}
+
+        <a class="btn btn-light" href="{% url 'gestion:categorias' %}">
+          <i class="bi bi-trophy"></i> Ver categorías
+        </a>
+      </div>
+    </article>
+  {% endif %}
+{% endblock %}

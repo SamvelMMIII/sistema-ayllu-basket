@@ -1,13 +1,13 @@
 {% extends 'gestion/base.html' %}
 
-{% block title %}Registrar Pago | Ayllu Basket{% endblock %}
-{% block topbar_title %}Registrar Pago{% endblock %}
+{% block title %}Registrar pago | Ayllu Basket{% endblock %}
+{% block topbar_title %}Registrar pago{% endblock %}
 
 {% block content %}
   <section class="page-heading">
     <div>
       <p class="eyebrow">Gestión del club / Pagos / Registrar</p>
-      <h1>Cobrar Mensualidad</h1>
+      <h1>Registrar pago</h1>
       <p>Jugador: <strong>{{ mensualidad.jugador.nombre_completo }}</strong></p>
       <p>Cuota: <strong>{{ mensualidad.get_mes_display }} {{ mensualidad.anio }}</strong></p>
     </div>
@@ -17,28 +17,29 @@
     <div class="card-body">
       <form method="post">
         {% csrf_token %}
-        
-        <div class="form-group mb-3">
-          <label class="field-label">Monto a cobrar ($)</label>
-          <input type="number" name="monto" class="field" value="{{ mensualidad.monto }}" required>
+
+        {% if form.non_field_errors %}
+          <div class="auth-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-field">
+          <label for="{{ form.monto.id_for_label }}">{{ form.monto.label }}</label>
+          {{ form.monto }}
+          {% if form.monto.errors %}<div class="auth-error" role="alert">{{ form.monto.errors }}</div>{% endif %}
+          <small class="muted">Ingresa pesos enteros, sin puntos, comas ni decimales.</small>
         </div>
 
-        <div class="form-group mb-3">
-          <label class="field-label">Medio de Pago</label>
-          <select name="medio_pago" class="field" required>
-            <option value="">Seleccione un medio...</option>
-            <option value="efectivo">Efectivo</option>
-            <option value="transferencia">Transferencia</option>
-            <option value="debito">Débito</option>
-            <option value="credito">Crédito</option>
-          </select>
+        <div class="form-field">
+          <label for="{{ form.medio_pago.id_for_label }}">{{ form.medio_pago.label }}</label>
+          {{ form.medio_pago }}
+          {% if form.medio_pago.errors %}<div class="auth-error" role="alert">{{ form.medio_pago.errors }}</div>{% endif %}
         </div>
 
-        <div style="margin-top: 1.5rem; display: flex; gap: 10px;">
+        <div class="form-actions">
           <button type="submit" class="btn btn-primary">
-            <i class="bi bi-check-circle"></i> Confirmar Pago
+            <i class="bi bi-check-circle"></i> Confirmar pago
           </button>
-          <a href="{% url 'gestion:pagos' %}" class="btn btn-secondary">Cancelar</a>
+          <a href="{% url 'gestion:pagos' %}" class="btn btn-light">Cancelar</a>
         </div>
       </form>
     </div>

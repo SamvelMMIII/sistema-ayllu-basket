@@ -6,6 +6,7 @@ from .models import (
     Apoderado,
     Categoria,
     Jugador,
+    Mensualidad,
     RAMA_PERSONA_CHOICES,
     SolicitudInscripcion,
 )
@@ -21,18 +22,25 @@ class CategoriaForm(forms.ModelForm):
             "rama": forms.Select(attrs={"class": "field"}),
             "edad_minima": forms.NumberInput(attrs={"class": "field", "min": 1}),
             "edad_maxima": forms.NumberInput(attrs={"class": "field", "min": 1}),
-            "precio_mensualidad": forms.NumberInput(attrs={"class": "field", "min": 0, "step": 1000}),
+            "precio_mensualidad": forms.NumberInput(attrs={"class": "field", "min": 1, "step": 1}),
         }
         labels = {
             "nombre_categoria": "Nombre de la categoría",
             "rama": "Rama",
             "edad_minima": "Edad mínima",
             "edad_maxima": "Edad máxima (opcional para TC)",
-            "precio_mensualidad": "Precio de la mensualidad",
+            "precio_mensualidad": "Mensualidad (CLP)",
         }
 
     def clean(self):
         datos = super().clean()
+        precio = datos.get("precio_mensualidad")
+        if precio is not None and precio <= 0:
+            self.add_error(
+                "precio_mensualidad",
+                "El monto mensual debe ser mayor que $0.",
+            )
+
         nombre = datos.get("nombre_categoria", "").strip()
         rama = datos.get("rama")
         edad_minima = datos.get("edad_minima")
@@ -481,4 +489,25 @@ class RechazoSolicitudForm(forms.Form):
                 "placeholder": "Explica brevemente por qué se rechaza la solicitud.",
             }
         ),
+    )
+
+class RegistrarPagoForm(forms.Form):
+    monto = forms.DecimalField(
+        label="Monto del pago (CLP)",
+        min_value=1,
+        max_digits=10,
+        decimal_places=0,
+        error_messages={
+            "min_value": "El monto debe ser mayor que $0.",
+            "max_digits": "El monto supera el máximo permitido.",
+            "max_decimal_places": "Ingresa el monto en pesos enteros, sin decimales.",
+        },
+        widget=forms.NumberInput(
+            attrs={"class": "field", "min": "1", "step": "1"}
+        ),
+    )
+    medio_pago = forms.ChoiceField(
+        label="Medio de pago",
+        choices=Mensualidad.MEDIOS_PAGO,
+        widget=forms.Select(attrs={"class": "field"}),
     )

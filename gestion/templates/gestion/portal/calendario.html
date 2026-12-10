@@ -1,0 +1,67 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Calendario | Ayllu Basket{% endblock %}
+{% block topbar_title %}Calendario deportivo{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/skeleton.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/themes/classic/theme.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/themes/classic/palette.css">
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/calendario.css' %}?v=6">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión deportiva / Calendario</p>
+      <h1>Calendario deportivo</h1>
+      <p>Consulta los entrenamientos y partidos del club.</p>
+    </div>
+  </section>
+
+  <section class="calendar-card" aria-label="Calendario deportivo">
+    <div id="calendario-deportivo"></div>
+  </section>
+
+  <dialog class="calendar-detail" id="detalle-actividad" aria-labelledby="detalle-titulo">
+    <div class="calendar-detail-content">
+      <button class="calendar-detail-close" id="cerrar-detalle-actividad" type="button" aria-label="Cerrar">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+      <p class="eyebrow" id="detalle-tipo"></p>
+      <h2 id="detalle-titulo"></h2>
+      <dl class="calendar-detail-list">
+        <div>
+          <dt>Fecha</dt>
+          <dd id="detalle-fecha"></dd>
+        </div>
+        <div>
+          <dt>Horario</dt>
+          <dd id="detalle-horario"></dd>
+        </div>
+        <div id="fila-categoria">
+          <dt>Categoría</dt>
+          <dd id="detalle-categoria"></dd>
+        </div>
+        <div id="fila-liga">
+          <dt>Liga</dt>
+          <dd id="detalle-liga"></dd>
+        </div>
+        <div>
+          <dt>Recinto</dt>
+          <dd id="detalle-recinto"></dd>
+        </div>
+      </dl>
+    </div>
+  </dialog>
+
+  {{ eventos|json_script:"eventos-calendario" }}
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/all/global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/themes/classic/global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/locales/es/global.js"></script>
+  <script src="{% static 'gestion/recursos/js/calendario.js' %}?v=4"></script>
+{% endblock %}

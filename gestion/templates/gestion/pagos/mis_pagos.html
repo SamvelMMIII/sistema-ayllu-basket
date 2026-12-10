@@ -1,0 +1,55 @@
+{% extends 'gestion/base.html' %}
+
+{% block title %}Historial de pagos | Ayllu Basket{% endblock %}
+{% block topbar_title %}Historial de pagos{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Mi cuenta / Pagos</p>
+      <h1>Historial de pagos</h1>
+      <p>Consulta las mensualidades registradas para tu cuenta.</p>
+    </div>
+  </section>
+
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Mensualidades</h2>
+        <p class="card-subtitle">Estado y detalle de cada cuota.</p>
+      </div>
+    </div>
+    <div class="card-body table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Jugador</th>
+            <th>Categoría</th>
+            <th>Periodo</th>
+            <th>Monto</th>
+            <th>Estado</th>
+            <th>Medio de pago</th>
+            <th>Fecha de pago</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for mensualidad in mensualidades %}
+            <tr>
+              <td>{{ mensualidad.jugador.nombre_completo }}</td>
+              <td>{{ mensualidad.jugador.categoria.nombre_categoria }}</td>
+              <td>{{ mensualidad.get_mes_display }} {{ mensualidad.anio }}</td>
+              <td>{% if mensualidad.monto %}${{ mensualidad.monto }}{% else %}Monto por definir{% endif %}</td>
+              <td>{% if mensualidad.esta_pagada %}Pagada{% else %}Pendiente{% endif %}</td>
+              <td>{% if mensualidad.esta_pagada %}{{ mensualidad.get_medio_pago_display|default:"Medio no informado" }}{% else %}Sin pago registrado{% endif %}</td>
+              <td>{% if mensualidad.fecha_pago %}{{ mensualidad.fecha_pago|date:"d/m/Y H:i" }}{% else %}Sin pago registrado{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7">Todavía no hay mensualidades registradas para esta cuenta.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+{% endblock %}

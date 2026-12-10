@@ -1,0 +1,101 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Notificaciones | Ayllu Basket{% endblock %}
+{% block topbar_title %}Notificaciones{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Cuenta / Notificaciones</p>
+      <h1>Notificaciones</h1>
+      <p>
+        Se conservan hasta 20 confirmaciones y avisos informativos recientes.
+        Los errores y advertencias se muestran al momento y no quedan en el historial.
+      </p>
+    </div>
+  </section>
+
+  {% if notificaciones %}
+    <div class="notification-history-actions">
+      {% if notificaciones_pendientes %}
+        <form method="post" action="{% url 'cuentas:marcar_todas_notificaciones_leidas' %}">
+          {% csrf_token %}
+          <button class="btn btn-light" type="submit">Marcar todas como leídas</button>
+        </form>
+      {% endif %}
+      <form method="post" action="{% url 'cuentas:eliminar_todas_notificaciones' %}">
+        {% csrf_token %}
+        <button
+          class="btn btn-danger"
+          type="button"
+          data-confirm-delete
+          data-confirm-title="Vaciar historial"
+          data-confirm-message="Se eliminarán todas tus notificaciones, incluso las que no has leído. Esta acción no se puede deshacer.">
+          Vaciar historial
+        </button>
+      </form>
+    </div>
+  {% endif %}
+
+  <section class="notification-list" aria-label="Historial de notificaciones">
+    {% for notificacion in notificaciones %}
+      <article class="notification-item{% if notificacion.leida %} is-read{% endif %}">
+        <span class="notification-item-icon notification-{{ notificacion.tipo }}">
+          {% if notificacion.tipo == "success" %}
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+          {% elif notificacion.tipo == "error" %}
+            <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+          {% elif notificacion.tipo == "warning" %}
+            <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+          {% else %}
+            <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+          {% endif %}
+        </span>
+
+        <div class="notification-item-content">
+          <p>{{ notificacion.mensaje }}</p>
+          <time datetime="{{ notificacion.fecha_creacion|date:'c' }}">
+            {{ notificacion.fecha_creacion|date:'d/m/Y H:i' }}
+          </time>
+        </div>
+
+        <div class="notification-item-actions">
+          {% if notificacion.leida %}
+            <span class="notification-status">Leída</span>
+            <form
+              method="post"
+              action="{% url 'cuentas:eliminar_notificacion' notificacion.pk %}">
+              {% csrf_token %}
+              <button
+                class="btn btn-danger btn-sm"
+                type="button"
+                data-confirm-delete
+                data-confirm-title="Eliminar notificación"
+                data-confirm-message="¿Quieres eliminar esta notificación? Esta acción no se puede deshacer.">
+                Eliminar
+              </button>
+            </form>
+          {% else %}
+
+            <form
+              method="post"
+              action="{% url 'cuentas:marcar_notificacion_leida' notificacion.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-light btn-sm" type="submit">
+                Marcar como leída
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+
+      <article class="card notification-empty">
+        <i class="bi bi-bell-slash" aria-hidden="true"></i>
+        <h2>No tienes notificaciones</h2>
+        <p>Los avisos de las acciones que realices aparecerán aquí.</p>
+      </article>
+    {% endfor %}
+  </section>
+{% endblock %}

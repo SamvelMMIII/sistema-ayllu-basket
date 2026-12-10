@@ -1,0 +1,186 @@
+from django.contrib.auth.decorators import login_required
+from django.db.models.deletion import ProtectedError
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from cuentas import notificaciones as messages
+
+from ..forms import CategoriaForm
+from ..models import RAMA_CHOICES, Categoria, Jugador
+from ..permisos import (
+    _usuario_puede_consultar_jugadores,
+    _usuario_puede_gestionar,
+)
+
+
+@login_required(login_url="cuentas:login")
+def categorias(request):
+    temporada = timezone.localdate().year
+    perfil = getattr(request.user, "perfil", None)
+    es_cuenta_familiar = bool(
+        perfil and perfil.rol in ("jugador", "apoderado")
+    )
+    jugadores_vinculados = Jugador.objects.none()
+
+    if perfil and perfil.rol == "jugador" and perfil.jugador_id:
+        jugadores_vinculados = Jugador.objects.filter(pk=perfil.jugador_id)
+    elif perfil and perfil.rol == "apoderado" and perfil.apoderado_id:
+        jugadores_vinculados = Jugador.objects.filter(
+            apoderado_id=perfil.apoderado_id
+        )
+
+    categorias = Categoria.objects.all()
+    if es_cuenta_familiar:
+        categorias = categorias.filter(
+            pk__in=jugadores_vinculados.values("categoria_id")
+        )
+
+    categorias_club = sorted(
+        categorias,
+        key=lambda categoria: (
+            categoria.edad_minima,
+            categoria.edad_maxima is None,
+            categoria.edad_maxima or 0,
+            categoria.nombre_categoria,
+        ),
+    )
+    jugadores_por_categoria = {}
+    if es_cuenta_familiar:
+        for jugador in jugadores_vinculados.select_related("categoria"):
+            jugadores_por_categoria.setdefault(jugador.categoria_id, []).append(
+                jugador.nombre_completo
+            )
+        for categoria in categorias_club:
+            categoria.jugadores_del_usuario = jugadores_por_categoria.get(
+                categoria.pk,
+                [],
+            )
+
+    grupos_categorias = []
+    for rama, nombre in RAMA_CHOICES:
+        categorias_rama = [
+            categoria
+            for categoria in categorias_club
+            if categoria.rama == rama
+        ]
+        if categorias_rama:
+            grupos_categorias.append(
+                {
+                    "rama": rama,
+                    "nombre": "Mixtas" if rama == "mixta" else nombre,
+                    "categorias": categorias_rama,
+                }
+            )
+
+    return render(
+        request,
+        "gestion/categoria/categorias.html",
+        {
+            "categorias": categorias_club,
+            "grupos_categorias": grupos_categorias,
+            "temporada": temporada,
+            "total_categorias": len(categorias_club),
+            "total_jugadores": Jugador.objects.count(),
+            "puede_gestionar": _usuario_puede_gestionar(request),
+            "puede_consultar_jugadores": _usuario_puede_consultar_jugadores(request),
+            "es_entrenador": bool(perfil and perfil.rol == "entrenador"),
+            "es_cuenta_familiar": es_cuenta_familiar,
+            "es_jugador": bool(perfil and perfil.rol == "jugador"),
+        },
+    )
+
+
+@login_required(login_url="cuentas:login")
+def crear_categoria(request):
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
+    if request.method == "POST":
+        form = CategoriaForm(request.POST)
+        if form.is_valid():
+            categoria = form.save()
+            messages.success(
+                request,
+                f"La categoría {categoria.nombre_categoria} fue creada.",
+            )
+            return redirect("gestion:categorias")
+    else:
+        form = CategoriaForm()
+    return render(request, "gestion/categoria/categoria_form.html", {"form": form})
+
+
+@login_required(login_url="cuentas:login")
+def editar_categoria(request, categoria_id):
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
+    categoria = get_object_or_404(Categoria, pk=categoria_id)
+    if request.method == "POST":
+        form = CategoriaForm(request.POST, instance=categoria)
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                f"La categoría {categoria.nombre_categoria} fue actualizada.",
+            )
+            return redirect("gestion:categoria_detalle", categoria_id=categoria.pk)
+    else:
+        form = CategoriaForm(instance=categoria)
+
+    return render(request, "gestion/categoria/categoria_form.html", {"form": form})
+
+
+@login_required(login_url="cuentas:login")
+def categoria_detalle(request, categoria_id):
+    if not _usuario_puede_consultar_jugadores(request):
+        return redirect("cuentas:sin_permiso")
+
+    categoria = get_object_or_404(Categoria, pk=categoria_id)
+    jugadores_lista = categoria.jugador_set.order_by("nombre_completo")
+    puede_gestionar = _usuario_puede_gestionar(request)
+    if puede_gestionar:
+        jugadores_lista = jugadores_lista.select_related("apoderado")
+    else:
+        jugadores_lista = jugadores_lista.only(
+            "nombre_completo",
+            "rut_jugador",
+            "fecha_nacimiento",
+        )
+    return render(request, "gestion/categoria/categoria_detalle.html", {
+        "categoria": categoria,
+        "jugadores": jugadores_lista,
+        "total_jugadores": jugadores_lista.count(),
+        "temporada": timezone.localdate().year,
+        "puede_gestionar": puede_gestionar,
+        "es_entrenador": bool(
+            getattr(request.user, "perfil", None)
+            and request.user.perfil.rol == "entrenador"
+        ),
+    })
+
+
+@login_required(login_url="cuentas:login")
+@require_POST
+def eliminar_categoria(request, categoria_id):
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
+
+    categoria = get_object_or_404(Categoria, pk=categoria_id)
+    if categoria.jugador_set.exists() or categoria.partidos.exists():
+        messages.error(
+            request,
+            "No se puede eliminar porque tiene jugadores o partidos asociados.",
+        )
+        return redirect("gestion:categoria_detalle", categoria_id=categoria.pk)
+
+    nombre_categoria = categoria.nombre_categoria
+    try:
+        categoria.delete()
+    except ProtectedError:
+        messages.error(
+            request,
+            "No se puede eliminar porque tiene jugadores o partidos asociados.",
+        )
+        return redirect("gestion:categoria_detalle", categoria_id=categoria.pk)
+
+    messages.success(request, f"La categoría {nombre_categoria} fue eliminada.")
+    return redirect("gestion:categorias")

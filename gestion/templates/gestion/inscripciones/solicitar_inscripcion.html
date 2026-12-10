@@ -35,7 +35,7 @@
       <section class="auth-panel">
         <h2>Solicitar inscripción</h2>
         <p>Completa los datos del jugador para enviar la solicitud al club.</p>
-        {% include 'cuentas/_mensajes_notyf.html' %}
+        {% include 'cuentas/notificaciones/_mensajes_notyf.html' %}
         <form class="auth-form" method="post" novalidate>
           {% csrf_token %}
           {% if form.non_field_errors %}

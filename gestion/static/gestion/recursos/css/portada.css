@@ -326,6 +326,21 @@ a {
   background: #fff;
 }
 
+.joining-section .section-heading {
+  max-width: 680px;
+  margin: 0 auto 34px;
+  text-align: center;
+}
+
+.joining-section .section-heading h2 {
+  margin: 0;
+}
+
+.joining-section .section-heading > p:last-child {
+  max-width: 600px;
+  margin: 14px auto 0;
+}
+
 .joining-steps {
   width: min(1100px, 100%);
   display: grid;

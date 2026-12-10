@@ -5,7 +5,7 @@
 {% block topbar_title %}Asistencia de entrenamientos{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/entrenamientos.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/entrenamientos.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
@@ -35,7 +35,7 @@
       <div>
         <h2 class="card-title">Nómina de jugadores</h2>
         <p class="card-subtitle">
-          Marca la casilla de quienes asistieron al entrenamiento.
+          Selecciona Presente o Ausente para cada jugador.
         </p>
       </div>
     </div>
@@ -57,16 +57,31 @@
                 <td>{{ fila.jugador.nombre_completo }}</td>
                 <td>{{ fila.jugador.rut_jugador }}</td>
                 <td>
-                  <label class="attendance-check">
-                    <input
-                      type="checkbox"
-                      name="jugadores_asistieron"
-                      value="{{ fila.jugador.pk }}"
-                      {% if fila.asistio %}checked{% endif %}>
-                    <span>
-                      {% if fila.asistio %}Presente{% else %}Marcar presente{% endif %}
-                    </span>
-                  </label>
+                  <div
+                    class="attendance-options"
+                    role="group"
+                    aria-label="Asistencia de {{ fila.jugador.nombre_completo }}">
+                    <div class="attendance-choice attendance-choice--present">
+                      <input
+                        id="presente-{{ fila.jugador.pk }}"
+                        type="radio"
+                        name="asistencia_{{ fila.jugador.pk }}"
+                        value="presente"
+                        required
+                        {% if fila.estado == 'presente' %}checked{% endif %}>
+                      <label for="presente-{{ fila.jugador.pk }}">Presente</label>
+                    </div>
+                    <div class="attendance-choice attendance-choice--absent">
+                      <input
+                        id="ausente-{{ fila.jugador.pk }}"
+                        type="radio"
+                        name="asistencia_{{ fila.jugador.pk }}"
+                        value="ausente"
+                        required
+                        {% if fila.estado == 'ausente' %}checked{% endif %}>
+                      <label for="ausente-{{ fila.jugador.pk }}">Ausente</label>
+                    </div>
+                  </div>
                 </td>
               </tr>
             {% empty %}
@@ -80,11 +95,13 @@
         </table>
       </div>
 
-      <div class="training-form-actions">
-        <button class="btn btn-primary" type="submit">
-          Guardar asistencia
-        </button>
-      </div>
+      {% if jugadores %}
+        <div class="training-form-actions">
+          <button class="btn btn-primary" type="submit">
+            Guardar asistencia
+          </button>
+        </div>
+      {% endif %}
     </form>
   </article>
 {% endblock %}

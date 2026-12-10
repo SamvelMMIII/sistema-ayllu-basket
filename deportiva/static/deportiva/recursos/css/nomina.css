@@ -1,9 +1,32 @@
 .roster-rule {
-  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 13px 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--orange);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(31, 35, 40, .035);
+}
+
+.roster-rule > i {
+  margin-top: 2px;
+  color: var(--wine);
+  font-size: 17px;
+}
+
+.roster-rule strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13px;
 }
 
 .roster-rule p {
   margin: 0;
+  color: var(--muted);
   line-height: 1.5;
 }
 
@@ -11,7 +34,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .roster-summary-card {

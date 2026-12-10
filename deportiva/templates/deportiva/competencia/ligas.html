@@ -65,7 +65,14 @@
                     {% else %}
                       <form method="post" action="{% url 'deportiva:eliminar_temporada' temporada.pk %}">
                         {% csrf_token %}
-                        <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+                        <button
+                          class="btn btn-danger btn-sm"
+                          type="button"
+                          data-confirm-delete
+                          data-confirm-title="Eliminar temporada"
+                          data-confirm-message="¿Quieres eliminar esta temporada? Esta acción no se puede deshacer.">
+                          Eliminar
+                        </button>
                       </form>
                     {% endif %}
                   </div>
@@ -143,7 +150,14 @@
                     </a>
                     <form method="post" action="{% url 'deportiva:eliminar_liga' liga.pk %}">
                       {% csrf_token %}
-                      <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+                      <button
+                        class="btn btn-danger btn-sm"
+                        type="button"
+                        data-confirm-delete
+                        data-confirm-title="Eliminar liga"
+                        data-confirm-message="¿Quieres eliminar esta liga? Esta acción no se puede deshacer.">
+                        Eliminar
+                      </button>
                     </form>
                   </div>
                 </td>

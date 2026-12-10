@@ -10,13 +10,13 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link
       rel="stylesheet"
-      href="{% static 'gestion/recursos/css/estilos.css' %}?v=3">
+      href="{% static 'gestion/recursos/css/estilos.css' %}?v=8">
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css">
     <link
       rel="stylesheet"
-      href="{% static 'cuentas/recursos/css/notificaciones.css' %}">
+      href="{% static 'cuentas/recursos/css/notificaciones.css' %}?v=5">
     {% block extra_css %}{% endblock %}
   </head>
   <body>
@@ -32,7 +32,7 @@
           </span>
         </a>
 
-        <p class="nav-label">Gestión del club</p>
+        <p class="nav-label">{% if puede_ver_mi_cuenta %}Mi portal{% else %}Gestión del club{% endif %}</p>
 
         <nav class="nav-list">
           <a
@@ -76,12 +76,14 @@
             <span>Categorías</span>
           </a>
 
-          <a
-            class="nav-link {% if request.resolver_match.url_name == 'ligas' or request.resolver_match.url_name == 'crear_liga' or request.resolver_match.url_name == 'editar_liga' or request.resolver_match.url_name == 'crear_temporada' or request.resolver_match.url_name == 'editar_temporada' %}active{% endif %}"
-            href="{% url 'deportiva:ligas' %}">
-            <i class="bi bi-trophy"></i>
-            <span>Ligas y temporadas</span>
-          </a>
+          {% if puede_ver_competencias %}
+            <a
+              class="nav-link {% if request.resolver_match.url_name == 'ligas' or request.resolver_match.url_name == 'crear_liga' or request.resolver_match.url_name == 'editar_liga' or request.resolver_match.url_name == 'crear_temporada' or request.resolver_match.url_name == 'editar_temporada' %}active{% endif %}"
+              href="{% url 'deportiva:ligas' %}">
+              <i class="bi bi-trophy"></i>
+              <span>Ligas y temporadas</span>
+            </a>
+          {% endif %}
 
           {% if puede_ver_entrenamientos %}
             <a
@@ -92,12 +94,29 @@
             </a>
           {% endif %}
 
-          <a
-            class="nav-link {% if request.resolver_match.url_name == 'calendario' %}active{% endif %}"
-            href="{% url 'gestion:calendario' %}">
-            <i class="bi bi-calendar-event-fill"></i>
-            <span>Calendario</span>
-          </a>
+          {% if puede_ver_calendario %}
+            <a
+              class="nav-link {% if request.resolver_match.url_name == 'calendario' %}active{% endif %}"
+              href="{% url 'gestion:calendario' %}">
+              <i class="bi bi-calendar-event-fill"></i>
+              <span>Calendario</span>
+            </a>
+          {% endif %}
+
+          {% if puede_ver_mi_cuenta %}
+            <a
+              class="nav-link {% if request.resolver_match.url_name == 'mis_pagos' %}active{% endif %}"
+              href="{% url 'gestion:mis_pagos' %}">
+              <i class="bi bi-wallet2"></i>
+              <span>Historial de pagos</span>
+            </a>
+            <a
+              class="nav-link {% if request.resolver_match.url_name == 'mi_asistencia' %}active{% endif %}"
+              href="{% url 'deportiva:mi_asistencia' %}">
+              <i class="bi bi-calendar-check"></i>
+              <span>Historial de asistencia</span>
+            </a>
+          {% endif %}
 
           {% if puede_ver_pagos %}
             <a
@@ -169,7 +188,7 @@
         </header>
 
         <main class="main">
-          {% include 'cuentas/_mensajes_notyf.html' %}
+          {% include 'cuentas/notificaciones/_mensajes_notyf.html' %}
           {% block content %}{% endblock %}
         </main>
       </div>
@@ -177,10 +196,32 @@
 
     {% block modals %}{% endblock %}
 
+    <dialog
+      class="confirmation-dialog"
+      id="delete-confirmation-dialog"
+      aria-labelledby="delete-confirmation-title"
+      aria-describedby="delete-confirmation-message">
+      <div class="confirmation-dialog-content">
+        <span class="confirmation-dialog-icon" aria-hidden="true">
+          <i class="bi bi-trash3"></i>
+        </span>
+        <h2 id="delete-confirmation-title">Confirmar eliminación</h2>
+        <p id="delete-confirmation-message">Esta acción no se puede deshacer.</p>
+        <div class="confirmation-dialog-actions">
+          <button class="btn btn-light" type="button" data-close-modal autofocus>
+            Cancelar
+          </button>
+          <button class="btn btn-danger" type="button" id="confirm-delete-button">
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </dialog>
+
 
     <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js"></script>
     <script src="{% static 'cuentas/recursos/js/notificaciones.js' %}"></script>
-    <script src="{% static 'gestion/recursos/js/app.js' %}"></script>
+    <script src="{% static 'gestion/recursos/js/app.js' %}?v=2"></script>
     {% block extra_js %}{% endblock %}
   </body>
 </html>

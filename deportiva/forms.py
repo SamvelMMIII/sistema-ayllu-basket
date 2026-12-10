@@ -119,7 +119,8 @@ class PartidoForm(forms.ModelForm):
                 attrs={"class": "field", "placeholder": "Nombre del equipo rival"}
             ),
             "fecha": forms.DateInput(
-                attrs={"class": "field", "type": "date"}
+                format="%Y-%m-%d",
+                attrs={"class": "field", "type": "date"},
             ),
             "hora": forms.TimeInput(
                 attrs={"class": "field", "type": "time"}
@@ -180,7 +181,8 @@ class EntrenamientoForm(forms.ModelForm):
         widgets = {
             "categoria": forms.Select(attrs={"class": "field"}),
             "fecha": forms.DateInput(
-                attrs={"class": "field", "type": "date"}
+                format="%Y-%m-%d",
+                attrs={"class": "field", "type": "date"},
             ),
             "hora_inicio": forms.TimeInput(
                 attrs={"class": "field", "type": "time"}
