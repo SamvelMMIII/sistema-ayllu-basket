@@ -51,6 +51,7 @@ class Jugador(models.Model):
     fecha_nacimiento = models.DateField()
     rut_jugador = models.CharField(max_length=15, unique=True)
     telefono = models.CharField(max_length=20, blank=True)
+    correo_contacto = models.EmailField(blank=True)
 
     def __str__(self):
         return f"{self.nombre_completo} - {self.rut_jugador}"

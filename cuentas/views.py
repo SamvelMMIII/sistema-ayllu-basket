@@ -1,12 +1,12 @@
 from django.contrib import messages as mensajes_django
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from . import notificaciones as messages
-from .forms import InicioSesionForm
+from .forms import ContrasenaCuentaForm, InicioSesionForm
 from .models import Notificacion
 
 
@@ -41,6 +41,25 @@ def sin_permiso(request):
     if not request.user.is_authenticated:
         return redirect("cuentas:login")
     return render(request, "cuentas/sin_permiso.html", status=403)
+
+
+@login_required(login_url="cuentas:login")
+def cambiar_contrasena(request):
+    form = ContrasenaCuentaForm(
+        request.user,
+        request.POST or None,
+    )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        update_session_auth_hash(request, request.user)
+        messages.success(request, "Tu contraseña fue actualizada.")
+        return redirect("gestion:home")
+
+    return render(
+        request,
+        "cuentas/autenticacion/cambiar_contrasena.html",
+        {"form": form},
+    )
 
 @login_required(login_url="cuentas:login")
 def notificaciones(request):

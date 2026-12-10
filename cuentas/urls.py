@@ -9,6 +9,7 @@ app_name = "cuentas"
 urlpatterns = [
     path("iniciar-sesion/", views.iniciar_sesion, name="login"),
     path("cerrar-sesion/", views.cerrar_sesion, name="logout"),
+    path("cambiar-contrasena/", views.cambiar_contrasena, name="cambiar_contrasena"),
     path("sin-permiso/", views.sin_permiso, name="sin_permiso"),
     path(
         "recuperar-contrasena/",

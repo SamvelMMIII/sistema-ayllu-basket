@@ -208,11 +208,21 @@ class JugadorForm(forms.ModelForm):
     def clean(self):
         datos = super().clean()
         fecha = datos.get("fecha_nacimiento")
-        if fecha and calcular_edad(fecha) < 18 and not datos.get("apoderado"):
+        apoderado = datos.get("apoderado")
+        if fecha and calcular_edad(fecha) < 18:
+            if not apoderado:
+                self.add_error(
+                    "apoderado",
+                    "Selecciona un apoderado para registrar a un jugador menor de edad.",
+                )
+            else:
+                datos["correo_contacto"] = apoderado.correo
+        elif fecha and not datos.get("correo_contacto"):
             self.add_error(
-                "apoderado",
-                "Selecciona un apoderado para registrar a un jugador menor de edad.",
+                "correo_contacto",
+                "Ingresa un correo para enviar el enlace de activación.",
             )
+
         return datos
 
     class Meta:
@@ -223,6 +233,7 @@ class JugadorForm(forms.ModelForm):
             "rama",
             "fecha_nacimiento",
             "telefono",
+            "correo_contacto",
             "apoderado",
         ]
         widgets = {
@@ -233,7 +244,8 @@ class JugadorForm(forms.ModelForm):
                 attrs={"class": "field", "placeholder": "RUT con dígito verificador"}
             ),
             "fecha_nacimiento": forms.DateInput(
-                attrs={"class": "field", "type": "date"}
+                format="%Y-%m-%d",
+                attrs={"class": "field", "type": "date"},
             ),
             "telefono": forms.TextInput(
                 attrs={
@@ -243,6 +255,9 @@ class JugadorForm(forms.ModelForm):
                     "placeholder": "+56 9 1234 5678",
                 }
             ),
+            "correo_contacto": forms.EmailInput(
+                attrs={"class": "field", "autocomplete": "email"}
+            ),
             "apoderado": forms.Select(attrs={"class": "field"}),
         }
         labels = {
@@ -251,6 +266,7 @@ class JugadorForm(forms.ModelForm):
             "rama": "Rama",
             "fecha_nacimiento": "Fecha de nacimiento",
             "telefono": "Teléfono del jugador",
+            "correo_contacto": "Correo de contacto",
             "apoderado": "Apoderado responsable",
         }
 
@@ -262,6 +278,12 @@ class ActualizarJugadorForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["apoderado"].empty_label = "Sin apoderado (jugador adulto)"
+        if self.instance.pk and self.instance.apoderado_id:
+            self.initial["correo_contacto"] = self.instance.apoderado.correo
+        elif self.instance.pk and not self.initial.get("correo_contacto"):
+            perfil = getattr(self.instance, "perfil_usuario", None)
+            if perfil:
+                self.initial["correo_contacto"] = perfil.usuario.email
 
     def clean_fecha_nacimiento(self):
         fecha = self.cleaned_data["fecha_nacimiento"]
@@ -274,6 +296,13 @@ class ActualizarJugadorForm(forms.ModelForm):
         fecha = datos.get("fecha_nacimiento")
         rama = datos.get("rama")
         categoria = datos.get("categoria")
+        apoderado = datos.get("apoderado")
+
+        if (
+            apoderado
+            and self.instance.apoderado_id != apoderado.pk
+        ):
+            datos["correo_contacto"] = apoderado.correo
 
         if fecha and calcular_edad(fecha) < 18 and not datos.get("apoderado"):
             self.add_error(
@@ -299,6 +328,7 @@ class ActualizarJugadorForm(forms.ModelForm):
                         "jugador para esta temporada."
                     ),
                 )
+
         return datos
 
     class Meta:
@@ -309,6 +339,7 @@ class ActualizarJugadorForm(forms.ModelForm):
             "rama",
             "fecha_nacimiento",
             "telefono",
+            "correo_contacto",
             "categoria",
             "apoderado",
         ]
@@ -320,7 +351,8 @@ class ActualizarJugadorForm(forms.ModelForm):
                 attrs={"class": "field", "placeholder": "RUT con dígito verificador"}
             ),
             "fecha_nacimiento": forms.DateInput(
-                attrs={"class": "field", "type": "date"}
+                format="%Y-%m-%d",
+                attrs={"class": "field", "type": "date"},
             ),
             "telefono": forms.TextInput(
                 attrs={
@@ -329,6 +361,9 @@ class ActualizarJugadorForm(forms.ModelForm):
                     "autocomplete": "tel",
                     "placeholder": "+56 9 1234 5678",
                 }
+            ),
+            "correo_contacto": forms.EmailInput(
+                attrs={"class": "field", "autocomplete": "email"}
             ),
             "categoria": forms.Select(attrs={"class": "field"}),
             "apoderado": forms.Select(attrs={"class": "field"}),
@@ -339,6 +374,7 @@ class ActualizarJugadorForm(forms.ModelForm):
             "rama": "Rama",
             "fecha_nacimiento": "Fecha de nacimiento",
             "telefono": "Teléfono del jugador",
+            "correo_contacto": "Correo de contacto",
             "categoria": "Categoría",
             "apoderado": "Apoderado responsable",
         }
@@ -476,6 +512,7 @@ class SolicitudInscripcionForm(forms.ModelForm):
                         campo,
                         "Este dato es obligatorio para inscribir a un menor.",
                     )
+
         return datos
 
 

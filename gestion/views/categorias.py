@@ -84,6 +84,10 @@ def categorias(request):
             "total_jugadores": Jugador.objects.count(),
             "puede_gestionar": _usuario_puede_gestionar(request),
             "puede_consultar_jugadores": _usuario_puede_consultar_jugadores(request),
+            "puede_ver_detalle_categoria": (
+                _usuario_puede_consultar_jugadores(request)
+                or es_cuenta_familiar
+            ),
             "es_entrenador": bool(perfil and perfil.rol == "entrenador"),
             "es_cuenta_familiar": es_cuenta_familiar,
             "es_jugador": bool(perfil and perfil.rol == "jugador"),
@@ -131,30 +135,51 @@ def editar_categoria(request, categoria_id):
 
 @login_required(login_url="cuentas:login")
 def categoria_detalle(request, categoria_id):
-    if not _usuario_puede_consultar_jugadores(request):
+    perfil = getattr(request.user, "perfil", None)
+    es_cuenta_familiar = bool(
+        perfil and perfil.rol in ("jugador", "apoderado")
+    )
+    puede_consultar_todas = _usuario_puede_consultar_jugadores(request)
+
+    if not puede_consultar_todas and not es_cuenta_familiar:
         return redirect("cuentas:sin_permiso")
 
     categoria = get_object_or_404(Categoria, pk=categoria_id)
     jugadores_lista = categoria.jugador_set.order_by("nombre_completo")
+    if es_cuenta_familiar:
+        if perfil.rol == "jugador" and perfil.jugador_id:
+            jugadores_lista = jugadores_lista.filter(pk=perfil.jugador_id)
+        elif perfil.rol == "apoderado" and perfil.apoderado_id:
+            jugadores_lista = jugadores_lista.filter(
+                apoderado_id=perfil.apoderado_id
+            )
+        else:
+            jugadores_lista = jugadores_lista.none()
+
+        if not jugadores_lista.exists():
+            return redirect("cuentas:sin_permiso")
+
     puede_gestionar = _usuario_puede_gestionar(request)
+    es_entrenador = bool(perfil and perfil.rol == "entrenador")
     if puede_gestionar:
         jugadores_lista = jugadores_lista.select_related("apoderado")
-    else:
+    elif es_entrenador or es_cuenta_familiar:
         jugadores_lista = jugadores_lista.only(
             "nombre_completo",
             "rut_jugador",
             "fecha_nacimiento",
         )
+
+    total_jugadores = jugadores_lista.count()
     return render(request, "gestion/categoria/categoria_detalle.html", {
         "categoria": categoria,
         "jugadores": jugadores_lista,
-        "total_jugadores": jugadores_lista.count(),
+        "total_jugadores": total_jugadores,
         "temporada": timezone.localdate().year,
         "puede_gestionar": puede_gestionar,
-        "es_entrenador": bool(
-            getattr(request.user, "perfil", None)
-            and request.user.perfil.rol == "entrenador"
-        ),
+        "es_entrenador": es_entrenador,
+        "es_cuenta_familiar": es_cuenta_familiar,
+        "es_jugador": bool(perfil and perfil.rol == "jugador"),
     })
 
 

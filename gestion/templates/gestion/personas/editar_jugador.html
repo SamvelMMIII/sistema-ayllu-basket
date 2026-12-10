@@ -27,6 +27,13 @@
         <h2 class="card-title">Datos del jugador</h2>
         <p class="card-subtitle">Los cambios se guardan en el registro del club.</p>
       </div>
+      {% if jugador.apoderado %}
+        <a
+          href="{% url 'gestion:editar_apoderado' jugador.apoderado.pk %}"
+          class="btn btn-light btn-sm">
+          Editar datos del apoderado
+        </a>
+      {% endif %}
     </div>
     <div class="card-body">
       <form method="post" novalidate>
@@ -65,6 +72,12 @@
           </div>
 
           <div class="form-field">
+            <label for="{{ form.correo_contacto.id_for_label }}">{{ form.correo_contacto.label }}</label>
+            {{ form.correo_contacto }}
+            {{ form.correo_contacto.errors }}
+          </div>
+
+          <div class="form-field">
             <label for="{{ form.categoria.id_for_label }}">{{ form.categoria.label }}</label>
             {{ form.categoria }}
             {{ form.categoria.errors }}
@@ -76,6 +89,11 @@
             {{ form.apoderado.errors }}
           </div>
         </div>
+
+        <p class="form-hint">
+          En jugadores menores, el correo de contacto corresponde al apoderado.
+          Sus otros datos se editan desde su ficha.
+        </p>
 
         <div class="player-form-actions">
           <a href="{% url 'gestion:jugadores' %}" class="btn btn-light">Cancelar</a>
