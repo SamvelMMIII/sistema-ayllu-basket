@@ -116,8 +116,16 @@
                     {{ jugador.apoderado.correo }}
                     <br>
                     <span class="muted">{{ jugador.apoderado.telefono }}</span>
-                  {% elif jugador.telefono %}
-                    <span>{{ jugador.telefono }}</span>
+                  {% elif jugador.correo_contacto or jugador.telefono or jugador.perfil_usuario.usuario.email %}
+                    {% if jugador.correo_contacto %}
+                      {{ jugador.correo_contacto }}
+                    {% else %}
+                      {{ jugador.perfil_usuario.usuario.email }}
+                    {% endif %}
+                    {% if jugador.telefono %}
+                      <br>
+                      <span class="muted">{{ jugador.telefono }}</span>
+                    {% endif %}
                   {% else %}
                     <span class="muted">Sin datos de contacto</span>
                   {% endif %}

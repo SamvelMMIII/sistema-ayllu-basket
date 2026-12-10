@@ -64,6 +64,13 @@
             {{ form.telefono.errors }}
           </div>
 
+          <div class="form-field">
+            <label for="{{ form.correo_contacto.id_for_label }}">{{ form.correo_contacto.label }}</label>
+            {{ form.correo_contacto }}
+            {{ form.correo_contacto.errors }}
+            <p class="form-hint">Para un menor, se usa el correo del apoderado seleccionado.</p>
+          </div>
+
           <div class="form-field full">
             <label for="{{ form.apoderado.id_for_label }}">{{ form.apoderado.label }}</label>
             {{ form.apoderado }}

@@ -1,16 +1,19 @@
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from cuentas import notificaciones as messages
+from cuentas.models import PerfilUsuario
 
+from ..accesos import _crear_cuenta_de_acceso, _enviar_enlace_activacion
 from ..forms import ActualizarJugadorForm, ApoderadoForm, JugadorForm
 from ..models import Apoderado, Categoria, Jugador
 from ..permisos import (
     _usuario_puede_consultar_jugadores,
     _usuario_puede_gestionar,
 )
-from ..reglas import _categoria_por_nacimiento
+from ..reglas import _categoria_por_nacimiento, _es_menor_de_edad
 
 
 @login_required(login_url="cuentas:login")
@@ -27,7 +30,10 @@ def jugadores(request):
         "nombre_completo"
     )
     if not es_entrenador:
-        lista_jugadores = lista_jugadores.select_related("apoderado")
+        lista_jugadores = lista_jugadores.select_related(
+            "apoderado",
+            "perfil_usuario__usuario",
+        )
     if query:
         filtros = (
             Q(nombre_completo__icontains=query)
@@ -81,13 +87,55 @@ def registrar_jugador(request):
             )
             if categoria:
                 jugador.categoria = categoria
-                jugador.save()
-                messages.success(request, "El jugador fue inscrito correctamente.")
-                return redirect("gestion:jugadores")
-            form.add_error(
-                "fecha_nacimiento",
-                "No hay una categoría configurada para el año de nacimiento ingresado.",
-            )
+                try:
+                    with transaction.atomic():
+                        jugador.save()
+                        if _es_menor_de_edad(jugador.fecha_nacimiento):
+                            apoderado = jugador.apoderado
+                            perfil, enviar_activacion = _crear_cuenta_de_acceso(
+                                apoderado.rut_apoderado,
+                                apoderado.correo,
+                                apoderado.nombre_completo,
+                                PerfilUsuario.Rol.APODERADO,
+                                apoderado=apoderado,
+                            )
+                        else:
+                            perfil, enviar_activacion = _crear_cuenta_de_acceso(
+                                jugador.rut_jugador,
+                                jugador.correo_contacto,
+                                jugador.nombre_completo,
+                                PerfilUsuario.Rol.JUGADOR,
+                                jugador=jugador,
+                            )
+                except IntegrityError:
+                    form.add_error(
+                        None,
+                        "No se pudo crear el acceso. Revisa si el RUT ya tiene otra cuenta vinculada.",
+                    )
+                else:
+                    messages.success(request, "El jugador fue inscrito correctamente.")
+                    if enviar_activacion:
+                        if _enviar_enlace_activacion(request, perfil.usuario):
+                            messages.success(
+                                request,
+                                "Enviamos un enlace para crear la contraseña de acceso.",
+                            )
+                        else:
+                            messages.warning(
+                                request,
+                                "La cuenta quedó creada, pero no se pudo enviar el enlace. Contacta al club para activarla.",
+                            )
+                    else:
+                        messages.info(
+                            request,
+                            "La cuenta ya estaba vinculada y conserva su contraseña actual.",
+                        )
+                    return redirect("gestion:jugadores")
+            else:
+                form.add_error(
+                    "fecha_nacimiento",
+                    "No hay una categoría configurada para el año de nacimiento ingresado.",
+                )
     else:
         form = JugadorForm()
     return render(request, "gestion/personas/registrar_jugador.html", {"form": form})
@@ -105,7 +153,20 @@ def editar_jugador(request, jugador_id):
     if request.method == "POST":
         form = ActualizarJugadorForm(request.POST, instance=jugador)
         if form.is_valid():
-            form.save()
+            jugador = form.save()
+            if jugador.apoderado and form.cleaned_data["correo_contacto"]:
+                apoderado = jugador.apoderado
+                apoderado.correo = form.cleaned_data["correo_contacto"]
+                apoderado.save(update_fields=["correo"])
+                perfil_apoderado = getattr(apoderado, "perfil_usuario", None)
+                if perfil_apoderado:
+                    usuario = perfil_apoderado.usuario
+                    usuario.email = apoderado.correo
+                    usuario.save(update_fields=["email"])
+            elif jugador.correo_contacto and hasattr(jugador, "perfil_usuario"):
+                usuario = jugador.perfil_usuario.usuario
+                usuario.email = jugador.correo_contacto
+                usuario.save(update_fields=["email"])
             messages.success(
                 request,
                 f"Los datos de {jugador.nombre_completo} fueron actualizados.",
