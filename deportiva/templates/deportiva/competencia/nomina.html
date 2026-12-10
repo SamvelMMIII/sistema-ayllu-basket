@@ -5,7 +5,7 @@
 {% block topbar_title %}Nómina de liga{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/nomina.css' %}">
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/nomina.css' %}?v=2">
 {% endblock %}
 
 {% block content %}
@@ -25,14 +25,16 @@
     </div>
   </section>
 
-  <div class="notice roster-rule">
+  <aside class="roster-rule" aria-label="Criterio de elegibilidad">
     <i class="bi bi-info-circle" aria-hidden="true"></i>
-    <p>
-      La elegibilidad se calcula por año de nacimiento y rama. Para esta nómina se usa el año
-      de inicio de la temporada: {{ anio_temporada }}.
-    </p>
-  </div>
-
+    <div>
+      <strong>Criterio de elegibilidad</strong>
+      <p>
+        Se revisan el año de nacimiento y la rama del jugador según la temporada
+        {{ anio_temporada }}.
+      </p>
+    </div>
+  </aside>
   <section class="roster-summary" aria-label="Resumen de la nómina">
     <article class="card roster-summary-card">
       <span>Jugadores revisados</span>

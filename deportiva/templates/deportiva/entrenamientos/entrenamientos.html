@@ -71,10 +71,6 @@
                           href="{% url 'deportiva:registrar_asistencia' entrenamiento.pk %}">
                           Registrar asistencia
                         </a>
-                      {% else %}
-                        <span class="muted">
-                          Disponible desde {{ entrenamiento.hora_inicio|time:'H:i' }}
-                        </span>
                       {% endif %}
                     {% endif %}
                     <a

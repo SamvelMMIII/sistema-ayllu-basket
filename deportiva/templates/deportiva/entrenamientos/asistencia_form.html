@@ -95,11 +95,13 @@
         </table>
       </div>
 
-      <div class="training-form-actions">
-        <button class="btn btn-primary" type="submit">
-          Guardar asistencia
-        </button>
-      </div>
+      {% if jugadores %}
+        <div class="training-form-actions">
+          <button class="btn btn-primary" type="submit">
+            Guardar asistencia
+          </button>
+        </div>
+      {% endif %}
     </form>
   </article>
 {% endblock %}

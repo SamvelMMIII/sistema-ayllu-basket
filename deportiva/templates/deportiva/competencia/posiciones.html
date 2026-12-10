@@ -5,7 +5,7 @@
 {% block topbar_title %}Posiciones de la liga{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/partidos.css' %}">
+  <link rel="stylesheet" href="{% static 'deportiva/recursos/css/partidos.css' %}?v=2">
 {% endblock %}
 
 {% block content %}
@@ -29,13 +29,17 @@
     </div>
   </section>
 
-  <div class="notice standings-notice">
+  <aside class="standings-notice" aria-label="Criterio de cálculo de posiciones">
     <i class="bi bi-info-circle" aria-hidden="true"></i>
-    <p>
-      El orden se calcula con los resultados registrados: victorias, diferencia de puntos
-      y puntos a favor. La tabla puede estar incompleta si faltan partidos por ingresar. No reemplaza la clasificación oficial del torneo.
-    </p>
-  </div>
+    <div>
+      <strong>Cálculo de posiciones</strong>
+      <p>
+        El orden se calcula con los resultados registrados: victorias, diferencia de puntos
+        y puntos a favor. La tabla puede estar incompleta si faltan partidos por ingresar.
+        No reemplaza la clasificación oficial del torneo.
+      </p>
+    </div>
+  </aside>
 
   {% for tabla in tablas %}
     <article class="card standings-card">
