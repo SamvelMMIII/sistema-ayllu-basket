@@ -50,4 +50,8 @@ urlpatterns = [
     path("notificaciones/marcar-todas-leidas/", views.marcar_todas_notificaciones_leidas, name="marcar_todas_notificaciones_leidas"),
     path("notificaciones/vaciar/", views.eliminar_todas_notificaciones, name="eliminar_todas_notificaciones"),
     path("notificaciones/<int:notificacion_id>/eliminar/", views.eliminar_notificacion, name="eliminar_notificacion"),
+    path("usuarios/", views.UsuarioListView, name="usuario-list"),
+    path("usuarios/crear/", views.UsuarioCreateView, name="usuario-create"),
+    path("usuarios/<int:id>/editar/", views.UsuarioUpdateView, name="usuario-update"),
+    path("usuarios/<int:id>/desactivar/", views.desactivar_cuenta, name="desactivar-cuenta"),
 ]

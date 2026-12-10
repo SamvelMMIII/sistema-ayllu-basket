@@ -128,9 +128,7 @@
           {% endif %}
 
           {% if puede_gestionar_usuarios %}
-            <a
-              class="nav-link {% if request.resolver_match.url_name == 'usuarios' %}active{% endif %}"
-              href="{% url 'gestion:usuarios' %}">
+            <a class="nav-link {% if 'usuario' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'cuentas:usuario-list' %}">
               <i class="bi bi-person-gear"></i>
               <span>Usuarios</span>
             </a>

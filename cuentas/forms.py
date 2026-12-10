@@ -101,3 +101,58 @@ class ContrasenaCuentaForm(FormularioCambioContrasena):
         self.fields["new_password2"].widget.attrs.update(
             {"class": "field", "autocomplete": "new-password"}
         )
+
+class UsuarioForm(forms.ModelForm):
+    first_name = forms.CharField(max_length=30, label="Nombres", widget=forms.TextInput(attrs={"class": "field", "placeholder": "Nombres"}))
+    last_name = forms.CharField(max_length=150, label="Apellidos", widget=forms.TextInput(attrs={"class": "field", "placeholder": "Apellidos"}))
+    email = forms.EmailField(label="Correo electrónico", widget=forms.EmailInput(attrs={"class": "field", "placeholder": "correo@ejemplo.cl"}))
+    password = forms.CharField(label="Contraseña", required=False, widget=forms.PasswordInput(attrs={"class": "field", "placeholder": "******", "autocomplete": "new-password"}))
+    
+    rol = forms.ChoiceField(
+        choices=[
+            (PerfilUsuario.Rol.TESORERA, "Tesorera"),
+            (PerfilUsuario.Rol.SECRETARIA, "Secretaria"),
+            (PerfilUsuario.Rol.ENTRENADOR, "Entrenador"),
+        ],
+        label="Rol en el sistema",
+        widget=forms.Select(attrs={"class": "field"})
+    )
+
+    class Meta:
+        model = PerfilUsuario
+        fields = ["rut", "telefono", "rol"]
+        widgets = {
+            "rut": forms.TextInput( attrs={"class": "field", "placeholder": "RUT"}),
+            "telefono": forms.TextInput(attrs={"class": "field", "placeholder": "+56 9 1234 5678"}),
+        }
+        labels = {
+            "rut": "RUT del usuario",
+            "telefono": "Teléfono de contacto",
+        }
+
+    def clean_rut(self):
+        rut = self.cleaned_data.get("rut")
+        if rut:
+            rut_limpio = rut.replace(".", "").replace("-", "")
+            if "-" not in rut:
+                self.add_error("rut", "El RUT debe llevar guion. Ejemplo: 12345678-9")
+            if len(rut_limpio) > 9:
+                self.add_error("rut", "El RUT es demasiado largo.")
+            if len(rut_limpio) < 9:
+                self.add_error("rut", "El RUT es demasiado corto.")
+            
+            qs = User.objects.filter(username=rut)
+            if self.instance and self.instance.pk:
+                qs = qs.exclude(pk=self.instance.usuario_id)
+            if qs.exists():
+                self.add_error("rut", "Ya existe un usuario registrado con este RUT.")
+        return rut 
+
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get("telefono")
+        if telefono:
+            if len(telefono) > 9:
+                self.add_error("telefono", "El teléfono no puede tener más de 9 dígitos.")
+            if len(telefono) < 9:
+                self.add_error("telefono", "El teléfono debe tener 9 dígitos.")
+        return telefono
