@@ -1,10 +1,11 @@
-from . import notificaciones as messages
+from django.contrib import messages as mensajes_django
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from . import notificaciones as messages
 from .forms import InicioSesionForm
 from .models import Notificacion
 
@@ -26,13 +27,13 @@ def iniciar_sesion(request):
         login(request, form.get_user())
         return redirect(siguiente or "gestion:home")
 
-    return render(request, "cuentas/acceso.html", {"form": form, "next": siguiente})
+    return render(request, "cuentas/autenticacion/acceso.html", {"form": form, "next": siguiente})
 
 
 @require_POST
 def cerrar_sesion(request):
     logout(request)
-    messages.success(request, "Se cerró la sesión.")
+    mensajes_django.success(request, "Se cerró la sesión.")
     return redirect("cuentas:login")
 
 
@@ -43,11 +44,15 @@ def sin_permiso(request):
 
 @login_required(login_url="cuentas:login")
 def notificaciones(request):
+    messages.limitar_historial(request.user)
     avisos = request.user.notificaciones.all()
     return render(
         request,
-        "cuentas/notificaciones.html",
-        {"notificaciones": avisos},
+        "cuentas/notificaciones/notificaciones.html",
+        {
+            "notificaciones": avisos,
+            "notificaciones_pendientes": avisos.filter(leida=False).count(),
+        },
     )
 
 
@@ -65,6 +70,18 @@ def marcar_notificacion_leida(request, notificacion_id):
 
     return redirect("cuentas:notificaciones")
 
+
+@login_required(login_url="cuentas:login")
+@require_POST
+def marcar_todas_notificaciones_leidas(request):
+    actualizadas = request.user.notificaciones.filter(leida=False).update(leida=True)
+    if actualizadas:
+        mensajes_django.success(
+            request,
+            "Todas las notificaciones quedaron como leídas.",
+        )
+    return redirect("cuentas:notificaciones")
+
 @login_required(login_url="cuentas:login")
 @require_POST
 def eliminar_notificacion(request, notificacion_id):
@@ -75,4 +92,12 @@ def eliminar_notificacion(request, notificacion_id):
         leida=True,
     )
     notificacion.delete()
+    return redirect("cuentas:notificaciones")
+
+
+@login_required(login_url="cuentas:login")
+@require_POST
+def eliminar_todas_notificaciones(request):
+    request.user.notificaciones.all().delete()
+    mensajes_django.success(request, "Se vació el historial de notificaciones.")
     return redirect("cuentas:notificaciones")

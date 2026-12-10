@@ -9,9 +9,34 @@
     <div>
       <p class="eyebrow">Cuenta / Notificaciones</p>
       <h1>Notificaciones</h1>
-      <p>Historial de avisos de tu cuenta.</p>
+      <p>
+        Se conservan hasta 20 confirmaciones y avisos informativos recientes.
+        Los errores y advertencias se muestran al momento y no quedan en el historial.
+      </p>
     </div>
   </section>
+
+  {% if notificaciones %}
+    <div class="notification-history-actions">
+      {% if notificaciones_pendientes %}
+        <form method="post" action="{% url 'cuentas:marcar_todas_notificaciones_leidas' %}">
+          {% csrf_token %}
+          <button class="btn btn-light" type="submit">Marcar todas como leídas</button>
+        </form>
+      {% endif %}
+      <form method="post" action="{% url 'cuentas:eliminar_todas_notificaciones' %}">
+        {% csrf_token %}
+        <button
+          class="btn btn-danger"
+          type="button"
+          data-confirm-delete
+          data-confirm-title="Vaciar historial"
+          data-confirm-message="Se eliminarán todas tus notificaciones, incluso las que no has leído. Esta acción no se puede deshacer.">
+          Vaciar historial
+        </button>
+      </form>
+    </div>
+  {% endif %}
 
   <section class="notification-list" aria-label="Historial de notificaciones">
     {% for notificacion in notificaciones %}

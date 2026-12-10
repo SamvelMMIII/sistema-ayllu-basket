@@ -43,6 +43,18 @@
   gap: 12px;
 }
 
+.notification-history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.notification-history-actions form {
+  margin: 0;
+}
+
 .notification-item {
   display: flex;
   align-items: center;
@@ -193,6 +205,10 @@
 }
 
 @media (max-width: 600px) {
+  .notification-history-actions {
+    justify-content: flex-start;
+  }
+
   .notification-item {
     align-items: flex-start;
     flex-wrap: wrap;

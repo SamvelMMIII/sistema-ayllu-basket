@@ -24,6 +24,40 @@ def contexto_cuenta(request):
         "puede_gestionar_usuarios": bool(
             usuario.is_authenticated and usuario.is_superuser
         ),
+        "puede_ver_mi_cuenta": bool(
+            usuario.is_authenticated
+            and perfil
+            and perfil.rol in ("jugador", "apoderado")
+        ),
+        "puede_ver_competencias": bool(
+            usuario.is_authenticated
+            and (
+                usuario.is_superuser
+                or (
+                    perfil and perfil.rol in (
+                        "secretaria",
+                        "entrenador",
+                        "presidente",
+                    )
+                )
+            )
+        ),
+        "puede_ver_calendario": bool(
+            usuario.is_authenticated
+            and (
+                usuario.is_superuser
+                or (
+                    perfil
+                    and perfil.rol in (
+                        "secretaria",
+                        "entrenador",
+                        "presidente",
+                        "jugador",
+                        "apoderado",
+                    )
+                )
+            )
+        ),
         "puede_ver_pagos": bool(
             usuario.is_authenticated
             and (
@@ -39,8 +73,8 @@ def contexto_cuenta(request):
                     perfil
                     and perfil.rol in (
                         "secretaria",
-                        "tesorera",
                         "entrenador",
+                        "presidente",
                     )
                 )
             )
@@ -58,7 +92,12 @@ def contexto_cuenta(request):
                 usuario.is_superuser
                 or (
                     perfil
-                    and perfil.rol in ("tesorera", "secretaria", "entrenador")
+                    and perfil.rol in (
+                        "tesorera",
+                        "secretaria",
+                        "entrenador",
+                        "presidente",
+                    )
                 )
             )
         ),

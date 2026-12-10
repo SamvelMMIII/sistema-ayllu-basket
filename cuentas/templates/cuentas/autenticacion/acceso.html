@@ -29,7 +29,7 @@
       <section class="auth-panel">
         <h2>Iniciar sesión</h2>
         <p>Ingresa con el correo o RUT y la contraseña de tu cuenta.</p>
-        {% include 'cuentas/_mensajes_notyf.html' %}
+        {% include 'cuentas/notificaciones/_mensajes_notyf.html' %}
         <form class="auth-form" method="post" novalidate>
           {% csrf_token %}
           {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
