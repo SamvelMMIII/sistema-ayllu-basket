@@ -110,11 +110,11 @@
                   {% endif %}
                 </div>
 
-                {% if puede_consultar_jugadores %}
+                {% if puede_ver_detalle_categoria %}
                   <div class="category-actions">
                     <a href="{% url 'gestion:categoria_detalle' categoria.pk %}" class="btn btn-light btn-sm">
                       <i class="bi bi-people"></i>
-                      {% if es_entrenador %}Ver jugadores{% else %}Ver categoría{% endif %}
+                      {% if es_entrenador %}Ver jugadores{% elif es_cuenta_familiar %}Ver ficha{% else %}Ver categoría{% endif %}
                     </a>
                     {% if puede_gestionar %}
                       <a href="{% url 'gestion:editar_categoria' categoria.pk %}" class="btn btn-primary btn-sm">

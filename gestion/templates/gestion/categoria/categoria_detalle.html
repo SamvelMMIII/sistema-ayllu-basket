@@ -78,7 +78,13 @@
         <span class="stat-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
       </div>
       <div class="stat-value">{{ total_jugadores }}</div>
-      <div class="stat-foot">Total registrados</div>
+      <div class="stat-foot">
+        {% if es_cuenta_familiar %}
+          {% if es_jugador %}Vinculado a tu cuenta{% else %}Vinculados a tu cuenta{% endif %}
+        {% else %}
+          Total registrados
+        {% endif %}
+      </div>
     </article>
 
     <article class="card stat-card">
@@ -96,8 +102,20 @@
   <article class="card category-roster-card">
     <div class="card-head">
       <div>
-        <h2 class="card-title">Jugadores</h2>
-        <p class="card-subtitle">{{ total_jugadores }} registrados en esta categoría</p>
+        <h2 class="card-title">
+          {% if es_cuenta_familiar %}
+            {% if es_jugador %}Mi ficha{% else %}Fichas de mis jugadores{% endif %}
+          {% else %}
+            Jugadores
+          {% endif %}
+        </h2>
+        <p class="card-subtitle">
+          {% if es_cuenta_familiar %}
+            {% if es_jugador %}Datos de tu ficha registrada{% else %}Datos de los jugadores vinculados a tu cuenta{% endif %}
+          {% else %}
+            {{ total_jugadores }} registrados en esta categoría
+          {% endif %}
+        </p>
       </div>
     </div>
 
@@ -152,7 +170,13 @@
       </div>
     {% else %}
       <div class="card-body category-empty-state">
-        <p>No hay jugadores registrados en esta categoría.</p>
+        <p>
+          {% if es_cuenta_familiar %}
+            No hay jugadores vinculados a tu cuenta en esta categoría.
+          {% else %}
+            No hay jugadores registrados en esta categoría.
+          {% endif %}
+        </p>
       </div>
     {% endif %}
   </article>
