@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import (
     AuthenticationForm,
+    PasswordChangeForm as FormularioCambioContrasena,
     PasswordResetForm,
     SetPasswordForm,
 )
@@ -75,6 +76,23 @@ class RecuperarContrasenaForm(PasswordResetForm):
 class CambiarContrasenaForm(SetPasswordForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["new_password1"].label = "Nueva contraseña"
+        self.fields["new_password1"].widget.attrs.update(
+            {"class": "field", "autocomplete": "new-password"}
+        )
+        self.fields["new_password2"].label = "Confirma la nueva contraseña"
+        self.fields["new_password2"].widget.attrs.update(
+            {"class": "field", "autocomplete": "new-password"}
+        )
+
+
+class ContrasenaCuentaForm(FormularioCambioContrasena):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["old_password"].label = "Contraseña actual"
+        self.fields["old_password"].widget.attrs.update(
+            {"class": "field", "autocomplete": "current-password"}
+        )
         self.fields["new_password1"].label = "Nueva contraseña"
         self.fields["new_password1"].widget.attrs.update(
             {"class": "field", "autocomplete": "new-password"}

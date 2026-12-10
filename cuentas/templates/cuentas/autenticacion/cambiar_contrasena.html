@@ -1,0 +1,50 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Cambiar contraseña | Ayllu Basket{% endblock %}
+{% block topbar_title %}Cambiar contraseña{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/jugadores.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Mi cuenta / Seguridad</p>
+      <h1>Cambiar contraseña</h1>
+      <p>Confirma tu contraseña actual y escribe dos veces la nueva.</p>
+    </div>
+  </section>
+
+  <article class="card player-form-card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Actualizar acceso</h2>
+        <p class="card-subtitle">La contraseña nueva debe coincidir en ambos campos.</p>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="form-grid">
+          {% for field in form %}
+            <div class="form-field full">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {{ field.errors }}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="player-form-actions">
+          <a href="{% url 'gestion:home' %}" class="btn btn-light">Cancelar</a>
+          <button type="submit" class="btn btn-primary">Guardar contraseña</button>
+        </div>
+      </form>
+    </div>
+  </article>
+{% endblock %}
