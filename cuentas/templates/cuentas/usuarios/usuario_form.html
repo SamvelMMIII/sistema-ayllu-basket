@@ -1,0 +1,99 @@
+{% extends "gestion/base.html" %}
+{% load static %}
+
+{% block title %}{{ action }} Usuario | Ayllu Basket{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/jugadores.css' %}">
+{% endblock %}
+
+{% block topbar_title %}{{ action }} Usuario{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión del club / Usuarios / {{ action }}</p>
+      <h1>{{ action }} Usuario Administrativo</h1>
+      <p>Registra o modifica los datos de acceso para el personal del club.</p>
+    </div>
+    <div class="actions">
+      <a href="{% url 'cuentas:usuario-list' %}" class="btn btn-light">
+        <i class="bi bi-arrow-left"></i> Volver al directorio
+      </a>
+    </div>
+  </section>
+
+  <article class="card player-form-card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Datos del Usuario</h2>
+        <p class="card-subtitle">El RUT se utilizará como nombre de usuario para iniciar sesión.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger mb-3">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+            {{ form.first_name }}
+            {{ form.first_name.errors }}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+            {{ form.last_name }}
+            {{ form.last_name.errors }}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.rut.id_for_label }}">{{ form.rut.label }}</label>
+            {{ form.rut }}
+            {{ form.rut.errors }}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.telefono.id_for_label }}">{{ form.telefono.label }}</label>
+            {{ form.telefono }}
+            {{ form.telefono.errors }}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.rol.id_for_label }}">{{ form.rol.label }}</label>
+            {{ form.rol }}
+            {{ form.rol.errors }}
+          </div>
+
+          <div class="form-field full">
+            <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+            {{ form.password }}
+            {{ form.password.errors }}
+            {% if action == 'Modificar' %}
+              <p class="form-hint">Dejar en blanco si no deseas cambiar la contraseña actual.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="player-form-actions">
+          <a href="{% url 'cuentas:usuario-list' %}" class="btn btn-light">Cancelar</a>
+          <button class="btn btn-primary" type="submit">
+            <i class="bi bi-check2"></i> Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </article>
+{% endblock %}

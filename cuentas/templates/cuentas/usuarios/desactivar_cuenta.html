@@ -1,0 +1,68 @@
+{% extends "gestion/base.html" %}
+{% load static %}
+
+{% block title %}Cambiar Estado de Usuario | Ayllu Basket{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/jugadores.css' %}">
+{% endblock %}
+
+{% block topbar_title %}Cambiar Estado de Usuario{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión del club / Usuarios / Estado</p>
+      <h1>Cambiar Estado de la Cuenta</h1>
+      <p>Confirma si deseas activar o desactivar el acceso al sistema para este usuario.</p>
+    </div>
+    <div class="actions">
+      <a href="{% url 'cuentas:usuario-list' %}" class="btn btn-light">
+        <i class="bi bi-arrow-left"></i> Volver al directorio
+      </a>
+    </div>
+  </section>
+
+  <article class="card player-form-card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Confirmar Acción</h2>
+        <p class="card-subtitle">Esta acción no elimina los datos del usuario, solo restringe su inicio de sesión.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      
+      {% if perfil.usuario.is_active %}
+        <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+          <div>
+            <h5 class="alert-heading mb-1">Desactivar Cuenta</h5>
+            <p class="mb-0">¿Estás seguro de que deseas <strong>desactivar</strong> la cuenta de <strong>{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</strong>?</p>
+            <small>El usuario ya no podrá iniciar sesión en el sistema, pero todos sus datos e historial se conservarán intactos.</small>
+          </div>
+        </div>
+      {% else %}
+        <div class="alert alert-success d-flex align-items-center mb-4" role="alert">
+          <i class="bi bi-check-circle-fill me-3 fs-4"></i>
+          <div>
+            <h5 class="alert-heading mb-1">Activar Cuenta</h5>
+            <p class="mb-0">¿Estás seguro de que deseas <strong>activar</strong> la cuenta de <strong>{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</strong>?</p>
+            <small>El usuario podrá volver a iniciar sesión en el sistema con sus credenciales habituales.</small>
+          </div>
+        </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="player-form-actions">
+          <a href="{% url 'cuentas:usuario-list' %}" class="btn btn-light">Cancelar</a>
+          <button type="submit" class="btn {% if perfil.usuario.is_active %}btn-warning{% else %}btn-primary{% endif %}">
+            <i class="bi bi-{% if perfil.usuario.is_active %}pause-circle{% else %}play-circle{% endif %}"></i>
+            Sí, {% if perfil.usuario.is_active %}desactivar{% else %}activar{% endif %} cuenta
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </article>
+{% endblock %}
