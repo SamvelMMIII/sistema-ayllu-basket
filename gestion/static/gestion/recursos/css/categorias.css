@@ -1,4 +1,4 @@
-﻿.category-card {
+.category-card {
   padding: 19px;
 }
 
@@ -207,5 +207,174 @@
 
   .category-form-actions {
     flex-wrap: wrap;
+  }
+}
+
+.category-section .grid-3 {
+  gap: 18px;
+}
+
+.category-section .category-card {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 22px;
+  color: #272321;
+  background: #fff;
+  border: 1px solid #e2dcd5;
+  border-radius: 12px;
+  box-shadow: 0 8px 22px rgba(32, 25, 20, .08);
+}
+
+.category-section .category-mark {
+  color: var(--wine);
+  background: var(--cream);
+  border: 1px solid var(--line);
+}
+
+.category-section .category-rama {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.category-section .category-rama-mixta {
+  color: #fff;
+  background: #92700d;
+  border-color: #b18c1c;
+}
+
+.category-section .category-rama-damas {
+  color: #fff;
+  background: #873044;
+  border-color: #a94b5f;
+}
+
+.category-section .category-rama-varones {
+  color: #fff;
+  background: #365a83;
+  border-color: #5076a1;
+}
+
+.category-section .category-card h2 {
+  margin: 16px 0 5px;
+  color: #252525;
+  font: 800 23px/1.2 'Manrope', sans-serif;
+}
+
+.category-section .category-detail {
+  min-height: 0;
+  margin: 0 0 12px;
+  color: #655e58;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.category-section .category-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 16px;
+  padding: 12px 0;
+  color: #625b55;
+  border-top: 1px solid #e7e1db;
+  border-bottom: 1px solid #e7e1db;
+  font-size: 13px;
+}
+
+.category-section .category-info i {
+  color: var(--wine);
+}
+
+.category-section .category-actions {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.category-section .category-actions .btn-light {
+  color: #fff;
+  background: var(--wine);
+  border-color: var(--wine);
+}
+
+.category-section .category-actions .btn-light:hover,
+.category-section .category-actions .btn-light:focus-visible {
+  color: #fff;
+  background: var(--wine-dark);
+  border-color: var(--wine-dark);
+}
+.category-section .category-actions .btn-primary {
+  color: #fff;
+  background: var(--wine);
+}
+
+.category-section .category-actions .btn-primary:hover,
+.category-section .category-actions .btn-primary:focus-visible {
+  background: var(--wine-dark);
+}
+
+@media (max-width: 600px) {
+  .category-section .category-card {
+    min-height: 0;
+    padding: 20px;
+  }
+}
+
+
+.category-section .category-group + .category-group {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid #d3d7da;
+}
+
+.category-section .category-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.category-section .category-group-heading h2 {
+  margin: 0;
+  padding-left: 13px;
+  border-left: 4px solid var(--orange);
+  color: var(--ink);
+  font: 800 24px/1.2 'Manrope', sans-serif;
+}
+
+.category-section .category-group-mixta .category-group-heading h2 {
+  border-left-color: #b18c1c;
+}
+
+.category-section .category-group-damas .category-group-heading h2 {
+  border-left-color: #a94b5f;
+}
+
+.category-section .category-group-varones .category-group-heading h2 {
+  border-left-color: #5076a1;
+}
+
+.category-section .category-group-heading span {
+  padding: 6px 12px;
+  color: var(--wine-dark);
+  background: #e9ecef;
+  border: 1px solid #d8dde2;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .category-section .category-group-heading h2 {
+    font-size: 21px;
   }
 }

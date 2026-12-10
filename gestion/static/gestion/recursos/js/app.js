@@ -33,8 +33,8 @@ for (var deleteIndex = 0; deleteIndex < deleteButtons.length; deleteIndex += 1) 
     }
 
     formToDelete = form;
-    deleteTitle.textContent = this.dataset.confirmTitle || "Confirmar eliminaci?n";
-    deleteMessage.textContent = this.dataset.confirmMessage || "Esta acci?n no se puede deshacer.";
+    deleteTitle.textContent = this.dataset.confirmTitle || "Confirmar eliminación";
+    deleteMessage.textContent = this.dataset.confirmMessage || "Esta acción no se puede deshacer.";
     deleteDialog.showModal();
   });
 }

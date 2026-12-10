@@ -1,18 +1,19 @@
 {% extends 'gestion/base.html' %}
+{% load l10n %}
 
-{% block title %}Reporte de Deudores | Ayllu Basket{% endblock %}
-{% block topbar_title %}Seguimiento de Deudas{% endblock %}
+{% block title %}Cuotas pendientes | Ayllu Basket{% endblock %}
+{% block topbar_title %}Seguimiento de cuotas{% endblock %}
 
 {% block content %}
   <section class="page-heading">
     <div>
       <p class="eyebrow">Gestión del club / Pagos / Deudores</p>
-      <h1>Reporte de Deudores</h1>
-      <p>Jugadores con cuotas pendientes de pago.</p>
+      <h1>Cuotas pendientes</h1>
+      <p>Jugadores con cuotas pendientes y monto asignado.</p>
     </div>
     <div class="actions">
       <a href="{% url 'gestion:pagos' %}" class="btn btn-light">
-        <i class="bi bi-arrow-left"></i> Volver a Pagos
+        <i class="bi bi-arrow-left"></i> Volver a pagos
       </a>
     </div>
   </section>
@@ -20,14 +21,14 @@
   <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
     <article class="card" style="flex: 1;">
       <div class="card-body">
-        <h2 class="card-title" style="color: #dc3545;">${{ total_general }}</h2>
-        <p class="card-subtitle">Deuda Total del Club</p>
+        <h2 class="card-title" style="color: #dc3545;">${{ total_general|localize }}</h2>
+        <p class="card-subtitle">Monto pendiente total (CLP)</p>
       </div>
     </article>
     <article class="card" style="flex: 1;">
       <div class="card-body">
         <h2 class="card-title" style="color: #0d6efd;">{{ deudas|length }}</h2>
-        <p class="card-subtitle">Jugadores con Deuda</p>
+        <p class="card-subtitle">Jugadores con monto pendiente</p>
       </div>
     </article>
   </div>
@@ -35,8 +36,8 @@
   <article class="card">
     <div class="card-head">
       <div>
-        <h2 class="card-title">Listado de Jugadores Morosos</h2>
-        <p class="card-subtitle">Ordenados por mayor deuda</p>
+        <h2 class="card-title">Cuotas con monto pendiente</h2>
+        <p class="card-subtitle">Ordenados por monto pendiente</p>
       </div>
     </div>
     <div class="card-body">      
@@ -62,7 +63,7 @@
               <th>Jugador</th>
               <th>Categoría</th>
               <th>Meses Pendientes</th>
-              <th>Deuda Total</th>
+              <th>Monto pendiente (CLP)</th>
               <th>Acciones</th>
             </tr>
           </thead>
@@ -81,10 +82,10 @@
                   <span class="badge bg-warning text-dark">{{ d.meses_pendientes }} mes{{ d.meses_pendientes|pluralize:"es" }}</span>
                 {% endif %}
               </td>
-              <td><strong style="color: #dc3545;">${{ d.total_deuda|default:"0" }}</strong></td>
+              <td><strong style="color: #dc3545;">${{ d.total_deuda|default:"0"|localize }}</strong></td>
               <td>
                 <a href="{% url 'gestion:historial_pagos_jugador' d.jugador__id %}" class="btn btn-sm btn-light">
-                  Ver detalle
+                  Ver historial
                 </a>                
                 {% if d.jugador__apoderado__telefono %}
                   <a href="https://wa.me/{% if '56' not in d.jugador__apoderado__telefono %}56{% endif %}{{ d.jugador__apoderado__telefono|cut:' '|cut:'-'|cut:'+' }}?text=Hola%20{{ d.jugador__apoderado__nombre_completo }},%20le%20escribimos%20del%20Ayllu%20Basket.%20Le%20recordamos%20que%20{{ d.jugador__nombre_completo }}%20tiene%20{{ d.meses_pendientes }}%20mes(es)%20de%20mensualidad%20pendiente(s)%20por%20un%20total%20de%20${{ d.total_deuda }}.%20Por%20favor,%20comuniquese%20con%20tesoreria." 
@@ -98,7 +99,8 @@
             <tr>
               <td colspan="5" style="text-align: center;">
                 <i class="bi bi-check-circle" style="color: #198754; font-size: 2rem;"></i><br>
-                <strong>No hay jugadores con deuda.</strong>
+                <strong>No hay cuotas con monto pendiente por cobrar.</strong><br>
+                <span class="muted">Las cuotas sin monto asignado se muestran en el listado de pagos.</span>
               </td>
             </tr>
             {% endfor %}

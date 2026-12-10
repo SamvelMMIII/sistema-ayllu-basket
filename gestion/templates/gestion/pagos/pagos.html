@@ -1,5 +1,5 @@
 {% extends 'gestion/base.html' %}
-{% load static %}
+{% load static l10n %}
 
 {% block title %}Pagos | Ayllu Basket{% endblock %}
 {% block topbar_title %}Tesorería del club{% endblock %}
@@ -22,13 +22,13 @@
     <article class="card" style="flex: 1;">
       <div class="card-body">
         <h2 class="card-title" style="color: #dc3545;">{{ pendientes }}</h2>
-        <p class="card-subtitle">Cuotas Pendientes ({{ query|default:"Todas" }})</p>
+        <p class="card-subtitle">Cuotas pendientes según los filtros actuales</p>
       </div>
     </article>
     <article class="card" style="flex: 1;">
       <div class="card-body">
         <h2 class="card-title" style="color: #198754;">{{ pagadas }}</h2>
-        <p class="card-subtitle">Cuotas Pagadas ({{ query|default:"Todas" }})</p>
+        <p class="card-subtitle">Cuotas pagadas según los filtros actuales</p>
       </div>
     </article>
   </div>
@@ -36,7 +36,7 @@
   <article class="card">
     <div class="card-head">
       <div>
-        <h2 class="card-title">Listado de Cuotas</h2>
+        <h2 class="card-title">Listado de cuotas</h2>
         <p class="card-subtitle">Información financiera del club</p>
       </div>
     </div>
@@ -73,7 +73,7 @@
       
       <div class="actions" style="margin-bottom: 1rem;">
         <a href="{% url 'gestion:deudores' %}" class="btn btn-danger">
-          <i class="bi bi-exclamation-triangle"></i> Ver de deudores
+          <i class="bi bi-exclamation-triangle"></i> Ver cuotas con monto pendiente
         </a>
       </div>
       <div class="table-responsive">
@@ -82,7 +82,7 @@
             <tr>
               <th>Jugador</th>
               <th>Mensualidad</th>
-              <th>Monto</th>
+              <th>Monto (CLP)</th>
               <th>Estado</th>
               <th>Acción</th>
             </tr>
@@ -93,27 +93,27 @@
               <td><strong>{{ m.jugador.nombre_completo }}</strong><br><small>{{ m.jugador.rut_jugador }}</small></td>
               <td>{{ m.get_mes_display }} {{ m.anio }}</td>
               <td>
-                {% if m.monto %}
-                  ${{ m.monto }}
+                {% if m.monto > 0 %}
+                  ${{ m.monto|localize }}
                 {% else %}
-                  <span style="color: #6c757d;">Sin asignar</span>
+                  <span class="muted">Monto pendiente de asignar</span>
                 {% endif %}
               </td>
               <td>
                 {% if m.esta_pagada %}
-                  <span class="badge bg-success">Pagada ({{ m.get_medio_pago_display }})</span>
+                  <span class="badge bg-success">Pagada ({{ m.get_medio_pago_display|default:"medio no informado" }})</span>
                 {% else %}
                   <span class="badge bg-danger">Pendiente</span>
                 {% endif %}
               </td>
               <td>
                 {% if not m.esta_pagada %}
-                  <a href="{% url 'gestion:registrar_pago' m.id %}" class="btn btn-primary btn-sm">Pagar</a>
+                  <a href="{% url 'gestion:registrar_pago' m.id %}" class="btn btn-primary btn-sm">Registrar pago</a>
                 {% else %}
                   <small>{{ m.fecha_pago|date:"d/m/Y" }}</small>
                 {% endif %}
                 <a href="{% url 'gestion:historial_pagos_jugador' m.jugador.pk %}" class="btn btn-sm btn-light">
-                  <i class="bi bi-cash-coin"></i> Pagos
+                  <i class="bi bi-clock-history"></i> Ver historial
                 </a>
               </td>
             </tr>
