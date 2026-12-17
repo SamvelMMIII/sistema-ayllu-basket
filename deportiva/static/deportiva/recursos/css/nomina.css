@@ -21,7 +21,7 @@
 .roster-rule strong {
   display: block;
   margin-bottom: 3px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .roster-rule p {
@@ -45,7 +45,7 @@
 
 .roster-summary-card span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 

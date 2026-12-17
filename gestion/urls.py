@@ -7,8 +7,17 @@ from .views.categorias import (
     editar_categoria,
     eliminar_categoria,
 )
+from .views.historia import (
+    crear_hito,
+    editar_historia_club,
+    editar_hito,
+    eliminar_hito,
+    hitos_club,
+)
 from .views.inscripciones import (
     aprobar_solicitud,
+    marcar_entrevista_realizada,
+    programar_entrevista,
     rechazar_solicitud,
     revisar_solicitud,
     solicitudes_inscripcion,
@@ -44,8 +53,15 @@ urlpatterns = [
     path("inscripcion/solicitar/", solicitar_inscripcion, name="solicitar_inscripcion"),
     path("inscripcion/solicitudes/", solicitudes_inscripcion, name="solicitudes_inscripcion"),
     path("inscripcion/solicitudes/<int:solicitud_id>/", revisar_solicitud, name="revisar_solicitud"),
+    path("inscripcion/solicitudes/<int:solicitud_id>/entrevista/", programar_entrevista, name="programar_entrevista"),
+    path("inscripcion/solicitudes/<int:solicitud_id>/entrevista/realizada/", marcar_entrevista_realizada, name="marcar_entrevista_realizada"),
     path("inscripcion/solicitudes/<int:solicitud_id>/aprobar/", aprobar_solicitud, name="aprobar_solicitud"),
     path("inscripcion/solicitudes/<int:solicitud_id>/rechazar/", rechazar_solicitud, name="rechazar_solicitud"),
+    path("historia/", hitos_club, name="hitos_club"),
+    path("historia/presentacion/", editar_historia_club, name="editar_historia_club"),
+    path("historia/hitos/crear/", crear_hito, name="crear_hito"),
+    path("historia/hitos/<int:hito_id>/editar/", editar_hito, name="editar_hito"),
+    path("historia/hitos/<int:hito_id>/eliminar/", eliminar_hito, name="eliminar_hito"),
     path("inicio/", home, name="home"),
     path("jugadores/", jugadores, name="jugadores"),
     path("jugadores/registrar/", registrar_jugador, name="registrar_jugador"),

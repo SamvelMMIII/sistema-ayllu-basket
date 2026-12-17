@@ -10,15 +10,21 @@ from cuentas import notificaciones as messages
 from cuentas.models import PerfilUsuario
 
 from ..accesos import _crear_cuenta_de_acceso, _enviar_enlace_activacion
-from ..forms import RechazoSolicitudForm
+from ..forms import ProgramarEntrevistaForm, RechazoSolicitudForm
 from ..models import (
     RAMA_PERSONA_CHOICES,
     Apoderado,
     Jugador,
     SolicitudInscripcion,
 )
-from ..permisos import _usuario_puede_gestionar
 from ..reglas import _categoria_por_nacimiento, _es_menor_de_edad
+
+
+def _puede_revisar_solicitudes(request):
+    if request.user.is_superuser:
+        return True
+    perfil = getattr(request.user, "perfil", None)
+    return bool(perfil and perfil.rol == "secretaria")
 
 
 def _notificar_revision(request, solicitud, asunto, mensaje):
@@ -32,17 +38,33 @@ def _notificar_revision(request, solicitud, asunto, mensaje):
     if not enviado:
         messages.warning(
             request,
-            "La decisión quedó guardada, pero no se pudo enviar el correo.",
+            "El cambio quedó guardado, pero no se pudo enviar el correo.",
         )
+    return bool(enviado)
 
 
-def _mostrar_revision(request, solicitud, form_rechazo):
+def _mostrar_revision(
+    request,
+    solicitud,
+    form_rechazo=None,
+    form_entrevista=None,
+):
+    if form_rechazo is None:
+        form_rechazo = RechazoSolicitudForm()
+    if form_entrevista is None:
+        inicial = {}
+        if solicitud.fecha_entrevista:
+            fecha_local = timezone.localtime(solicitud.fecha_entrevista)
+            inicial["fecha_entrevista"] = fecha_local.strftime("%Y-%m-%dT%H:%M")
+        form_entrevista = ProgramarEntrevistaForm(initial=inicial)
+
     return render(
         request,
         "gestion/inscripciones/revisar_solicitud.html",
         {
             "solicitud": solicitud,
             "form_rechazo": form_rechazo,
+            "form_entrevista": form_entrevista,
             "es_menor": _es_menor_de_edad(solicitud.fecha_nacimiento),
         },
     )
@@ -50,13 +72,15 @@ def _mostrar_revision(request, solicitud, form_rechazo):
 
 @login_required(login_url="cuentas:login")
 def solicitudes_inscripcion(request):
-    if not request.user.is_superuser:
-        perfil = getattr(request.user, "perfil", None)
-        if not perfil or perfil.rol != "secretaria":
-            return redirect("cuentas:sin_permiso")
+    if not _puede_revisar_solicitudes(request):
+        return redirect("cuentas:sin_permiso")
 
     solicitudes = SolicitudInscripcion.objects.filter(
-        estado=SolicitudInscripcion.Estado.PENDIENTE
+        estado__in=(
+            SolicitudInscripcion.Estado.PENDIENTE,
+            SolicitudInscripcion.Estado.ENTREVISTA_PROGRAMADA,
+            SolicitudInscripcion.Estado.ENTREVISTA_REALIZADA,
+        )
     )
     return render(
         request,
@@ -67,26 +91,84 @@ def solicitudes_inscripcion(request):
 
 @login_required(login_url="cuentas:login")
 def revisar_solicitud(request, solicitud_id):
-    if not request.user.is_superuser:
-        perfil = getattr(request.user, "perfil", None)
-        if not perfil or perfil.rol != "secretaria":
-            return redirect("cuentas:sin_permiso")
+    if not _puede_revisar_solicitudes(request):
+        return redirect("cuentas:sin_permiso")
 
     solicitud = get_object_or_404(SolicitudInscripcion, pk=solicitud_id)
-    return _mostrar_revision(
+    return _mostrar_revision(request, solicitud)
+
+
+@login_required(login_url="cuentas:login")
+@require_POST
+def programar_entrevista(request, solicitud_id):
+    if not _puede_revisar_solicitudes(request):
+        return redirect("cuentas:sin_permiso")
+
+    solicitud = get_object_or_404(SolicitudInscripcion, pk=solicitud_id)
+    estados_permitidos = (
+        SolicitudInscripcion.Estado.PENDIENTE,
+        SolicitudInscripcion.Estado.ENTREVISTA_PROGRAMADA,
+    )
+    if solicitud.estado not in estados_permitidos:
+        messages.warning(request, "Esta preinscripción ya no admite cambios de cita.")
+        return redirect("gestion:revisar_solicitud", solicitud_id=solicitud.pk)
+
+    form = ProgramarEntrevistaForm(request.POST)
+    if not form.is_valid():
+        return _mostrar_revision(
+            request,
+            solicitud,
+            form_rechazo=RechazoSolicitudForm(),
+            form_entrevista=form,
+        )
+
+    solicitud.fecha_entrevista = form.cleaned_data["fecha_entrevista"]
+    solicitud.estado = SolicitudInscripcion.Estado.ENTREVISTA_PROGRAMADA
+    solicitud.save(update_fields=["fecha_entrevista", "estado"])
+
+    fecha_local = timezone.localtime(solicitud.fecha_entrevista)
+    fecha_texto = fecha_local.strftime("%d/%m/%Y a las %H:%M")
+    messages.success(request, "La entrevista quedó programada.")
+    _notificar_revision(
         request,
         solicitud,
-        RechazoSolicitudForm(),
+        "Cita para entrevista de Ayllu Basket",
+        (
+            f"Hola, {solicitud.nombre_jugador}.\n\n"
+            f"El equipo de Ayllu Basket te cita a una entrevista el {fecha_texto}.\n"
+            "La entrevista será en Ramón Ahumada 719, esquina Miguel Squella, "
+            "sector Guañacagua, Arica. Si necesitas cambiar la fecha, contacta al club."
+        ),
     )
+    return redirect("gestion:revisar_solicitud", solicitud_id=solicitud.pk)
+
+
+@login_required(login_url="cuentas:login")
+@require_POST
+def marcar_entrevista_realizada(request, solicitud_id):
+    if not _puede_revisar_solicitudes(request):
+        return redirect("cuentas:sin_permiso")
+
+    solicitud = get_object_or_404(SolicitudInscripcion, pk=solicitud_id)
+    if solicitud.estado != SolicitudInscripcion.Estado.ENTREVISTA_PROGRAMADA:
+        messages.warning(request, "Primero debes programar la entrevista.")
+    elif not solicitud.fecha_entrevista:
+        messages.warning(request, "La preinscripción no tiene una cita registrada.")
+    elif solicitud.fecha_entrevista > timezone.now():
+        messages.warning(request, "La entrevista todavía no llega a la fecha programada.")
+    else:
+        solicitud.estado = SolicitudInscripcion.Estado.ENTREVISTA_REALIZADA
+        solicitud.save(update_fields=["estado"])
+        messages.success(request, "La entrevista quedó registrada como realizada.")
+
+    return redirect("gestion:revisar_solicitud", solicitud_id=solicitud.pk)
 
 
 @login_required(login_url="cuentas:login")
 @require_POST
 def aprobar_solicitud(request, solicitud_id):
-    if not request.user.is_superuser:
-        perfil = getattr(request.user, "perfil", None)
-        if not perfil or perfil.rol != "secretaria":
-            return redirect("cuentas:sin_permiso")
+    if not _puede_revisar_solicitudes(request):
+        return redirect("cuentas:sin_permiso")
 
     perfil_acceso = None
     enviar_activacion = False
@@ -96,21 +178,21 @@ def aprobar_solicitud(request, solicitud_id):
                 SolicitudInscripcion.objects.select_for_update(),
                 pk=solicitud_id,
             )
-            if solicitud.estado != SolicitudInscripcion.Estado.PENDIENTE:
+            if solicitud.estado != SolicitudInscripcion.Estado.ENTREVISTA_REALIZADA:
                 messages.warning(
                     request,
-                    "Esta solicitud ya fue revisada.",
+                    "Registra la entrevista antes de aprobar la inscripción.",
                 )
-                return redirect("gestion:solicitudes_inscripcion")
+                return redirect(
+                    "gestion:revisar_solicitud",
+                    solicitud_id=solicitud.pk,
+                )
 
             jugador_existente = Jugador.objects.filter(
                 rut_jugador=solicitud.rut_jugador,
             ).first()
             if jugador_existente:
-                messages.error(
-                    request,
-                    "Ya existe un jugador registrado con ese RUT.",
-                )
+                messages.error(request, "Ya existe un jugador registrado con ese RUT.")
                 return redirect(
                     "gestion:revisar_solicitud",
                     solicitud_id=solicitud.pk,
@@ -197,46 +279,29 @@ def aprobar_solicitud(request, solicitud_id):
                     PerfilUsuario.Rol.JUGADOR,
                     jugador=jugador,
                 )
+
             solicitud.estado = SolicitudInscripcion.Estado.APROBADA
             solicitud.rama = rama
             solicitud.revisado_por = request.user
             solicitud.fecha_revision = timezone.now()
             solicitud.save(
-                update_fields=[
-                    "estado",
-                    "rama",
-                    "revisado_por",
-                    "fecha_revision",
-                ]
+                update_fields=["estado", "rama", "revisado_por", "fecha_revision"]
             )
     except IntegrityError:
         messages.error(
             request,
-            (
-                "No se pudo aprobar la solicitud porque ya existe un "
-                "registro con esos datos."
-            ),
+            "No se pudo aprobar la solicitud porque ya existe un registro con esos datos.",
         )
-        return redirect(
-            "gestion:revisar_solicitud",
-            solicitud_id=solicitud_id,
-        )
+        return redirect("gestion:revisar_solicitud", solicitud_id=solicitud_id)
 
-    messages.success(
-        request,
-        "La solicitud fue aprobada y el jugador quedó registrado.",
-    )
+    messages.success(request, "La solicitud fue aprobada y el jugador quedó registrado.")
     if enviar_activacion:
         if _enviar_enlace_activacion(request, perfil_acceso.usuario):
-            messages.success(
-                request,
-                "Enviamos un enlace para crear la contraseña de acceso.",
-            )
+            messages.success(request, "Enviamos un enlace para crear la contraseña de acceso.")
         else:
             messages.warning(
                 request,
-                "La cuenta quedó creada, pero no se pudo enviar el enlace. "
-                "Contacta al club para activarla.",
+                "La cuenta quedó creada, pero no se pudo enviar el enlace. Contacta al club para activarla.",
             )
     else:
         _notificar_revision(
@@ -244,8 +309,8 @@ def aprobar_solicitud(request, solicitud_id):
             solicitud,
             "Solicitud de inscripción aprobada",
             (
-                f"La solicitud de inscripción de {solicitud.nombre_jugador} "
-                "fue aprobada. La cuenta ya puede seguir utilizándose."
+                f"La solicitud de inscripción de {solicitud.nombre_jugador} fue aprobada. "
+                "La cuenta ya puede seguir utilizándose."
             ),
         )
     return redirect("gestion:solicitudes_inscripcion")
@@ -254,42 +319,43 @@ def aprobar_solicitud(request, solicitud_id):
 @login_required(login_url="cuentas:login")
 @require_POST
 def rechazar_solicitud(request, solicitud_id):
-    if not request.user.is_superuser:
-        perfil = getattr(request.user, "perfil", None)
-        if not perfil or perfil.rol != "secretaria":
-            return redirect("cuentas:sin_permiso")
+    if not _puede_revisar_solicitudes(request):
+        return redirect("cuentas:sin_permiso")
 
     solicitud = get_object_or_404(SolicitudInscripcion, pk=solicitud_id)
-    if solicitud.estado != SolicitudInscripcion.Estado.PENDIENTE:
-        messages.warning(request, "Esta solicitud ya fue revisada.")
+    estados_abiertos = (
+        SolicitudInscripcion.Estado.PENDIENTE,
+        SolicitudInscripcion.Estado.ENTREVISTA_PROGRAMADA,
+        SolicitudInscripcion.Estado.ENTREVISTA_REALIZADA,
+    )
+    if solicitud.estado not in estados_abiertos:
+        messages.warning(request, "Esta preinscripción ya fue revisada.")
         return redirect("gestion:solicitudes_inscripcion")
 
     form = RechazoSolicitudForm(request.POST)
     if not form.is_valid():
-        return _mostrar_revision(request, solicitud, form)
+        return _mostrar_revision(
+            request,
+            solicitud,
+            form_rechazo=form,
+        )
 
     solicitud.estado = SolicitudInscripcion.Estado.RECHAZADA
     solicitud.motivo_rechazo = form.cleaned_data["motivo_rechazo"]
     solicitud.revisado_por = request.user
     solicitud.fecha_revision = timezone.now()
     solicitud.save(
-        update_fields=[
-            "estado",
-            "motivo_rechazo",
-            "revisado_por",
-            "fecha_revision",
-        ]
+        update_fields=["estado", "motivo_rechazo", "revisado_por", "fecha_revision"]
     )
 
-    messages.success(request, "La solicitud fue rechazada.")
+    messages.success(request, "La preinscripción fue rechazada.")
     _notificar_revision(
         request,
         solicitud,
         "Solicitud de inscripción rechazada",
         (
-            f"La solicitud de inscripción de {solicitud.nombre_jugador} "
-            "fue rechazada por el siguiente motivo:\n\n"
-            f"{solicitud.motivo_rechazo}"
+            f"La solicitud de inscripción de {solicitud.nombre_jugador} fue rechazada "
+            f"por el siguiente motivo:\n\n{solicitud.motivo_rechazo}"
         ),
     )
     return redirect("gestion:solicitudes_inscripcion")

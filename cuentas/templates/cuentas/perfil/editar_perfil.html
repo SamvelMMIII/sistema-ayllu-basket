@@ -1,0 +1,73 @@
+{% extends 'gestion/base.html' %}
+
+{% block title %}Editar perfil | Ayllu Basket{% endblock %}
+{% block topbar_title %}Mi perfil{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Mi cuenta / Perfil</p>
+      <h1>Editar perfil</h1>
+      <p>Actualiza tu nombre y datos de contacto.</p>
+    </div>
+  </section>
+
+  <article class="card profile-edit-card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Datos personales</h2>
+        <p class="card-subtitle">
+          El RUT y el rol se mantienen registrados por el club.
+        </p>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="form-grid">
+          {% for field in form %}
+            <div class="form-field">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {{ field.errors }}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="profile-account-details">
+          <div>
+            <span>Rol</span>
+            <strong>{% if perfil %}{{ perfil.get_rol_display }}{% elif user.is_superuser %}Administrador{% else %}Cuenta{% endif %}</strong>
+          </div>
+          <div>
+            {% if perfil.rut %}
+              <span>RUT de acceso</span>
+              <strong>{{ perfil.rut }}</strong>
+            {% else %}
+              <span>Usuario de acceso</span>
+              <strong>{{ user.username }}</strong>
+            {% endif %}
+          </div>
+        </div>
+
+        <p class="profile-edit-note">
+          {% if perfil.jugador %}
+            Los cambios de contacto también se guardarán en los datos de tu ficha de jugador.
+          {% elif perfil.apoderado %}
+            Los cambios de contacto también se guardarán en los datos de tu ficha de apoderado.
+          {% else %}
+            Los cambios se aplicarán a tu cuenta del club.
+          {% endif %}
+        </p>
+
+        <div class="profile-edit-actions">
+          <a class="btn btn-light" href="{% url 'gestion:home' %}">Cancelar</a>
+          <button class="btn btn-primary" type="submit">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </article>
+{% endblock %}

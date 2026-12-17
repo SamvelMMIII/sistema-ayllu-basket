@@ -5,6 +5,8 @@ from django.utils import timezone
 from .models import (
     Apoderado,
     Categoria,
+    HistoriaClub,
+    HitoClub,
     Jugador,
     Mensualidad,
     RAMA_PERSONA_CHOICES,
@@ -527,6 +529,56 @@ class RechazoSolicitudForm(forms.Form):
             }
         ),
     )
+
+
+class ProgramarEntrevistaForm(forms.Form):
+    fecha_entrevista = forms.DateTimeField(
+        label="Fecha y hora de la entrevista",
+        input_formats=["%Y-%m-%dT%H:%M"],
+        widget=forms.DateTimeInput(
+            attrs={"class": "field", "type": "datetime-local"},
+            format="%Y-%m-%dT%H:%M",
+        ),
+    )
+
+    def clean_fecha_entrevista(self):
+        fecha = self.cleaned_data["fecha_entrevista"]
+        if timezone.is_naive(fecha):
+            fecha = timezone.make_aware(fecha, timezone.get_current_timezone())
+        if fecha <= timezone.now():
+            raise ValidationError("La entrevista debe programarse para una fecha futura.")
+        return fecha
+
+class HistoriaClubForm(forms.ModelForm):
+    class Meta:
+        model = HistoriaClub
+        fields = ["titulo", "introduccion"]
+        widgets = {
+            "titulo": forms.TextInput(attrs={"class": "field"}),
+            "introduccion": forms.Textarea(attrs={"class": "field", "rows": 4}),
+        }
+        labels = {
+            "titulo": "Título de la sección",
+            "introduccion": "Presentación del club",
+        }
+
+
+class HitoClubForm(forms.ModelForm):
+    class Meta:
+        model = HitoClub
+        fields = ["titulo", "descripcion", "orden", "publicado"]
+        widgets = {
+            "titulo": forms.TextInput(attrs={"class": "field"}),
+            "descripcion": forms.Textarea(attrs={"class": "field", "rows": 5}),
+            "orden": forms.NumberInput(attrs={"class": "field", "min": 0}),
+            "publicado": forms.CheckboxInput(),
+        }
+        labels = {
+            "titulo": "Título del hito",
+            "descripcion": "Descripción",
+            "orden": "Orden de aparición",
+            "publicado": "Mostrar en la página pública",
+        }
 
 class RegistrarPagoForm(forms.Form):
     monto = forms.DecimalField(

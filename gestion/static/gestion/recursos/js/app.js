@@ -58,3 +58,13 @@ if (confirmDeleteButton) {
     }
   });
 }
+
+var menuCuenta = document.querySelector(".account-dropdown");
+
+if (menuCuenta) {
+  document.addEventListener("click", function (evento) {
+    if (menuCuenta.open && !menuCuenta.contains(evento.target)) {
+      menuCuenta.open = false;
+    }
+  });
+}

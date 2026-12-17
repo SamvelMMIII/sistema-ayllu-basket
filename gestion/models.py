@@ -59,7 +59,9 @@ class Jugador(models.Model):
 
 class SolicitudInscripcion(models.Model):
     class Estado(models.TextChoices):
-        PENDIENTE = "pendiente", "Pendiente"
+        PENDIENTE = "pendiente", "Preinscripción pendiente"
+        ENTREVISTA_PROGRAMADA = "entrevista_programada", "Entrevista programada"
+        ENTREVISTA_REALIZADA = "entrevista_realizada", "Entrevista realizada"
         APROBADA = "aprobada", "Aprobada"
         RECHAZADA = "rechazada", "Rechazada"
 
@@ -74,11 +76,12 @@ class SolicitudInscripcion(models.Model):
     )
     telefono_jugador = models.CharField(max_length=20, blank=True)
     correo_contacto = models.EmailField()
+    fecha_entrevista = models.DateTimeField(null=True, blank=True)
     nombre_apoderado = models.CharField(max_length=150, blank=True)
     rut_apoderado = models.CharField(max_length=15, blank=True)
     telefono_apoderado = models.CharField(max_length=20, blank=True)
     estado = models.CharField(
-        max_length=10,
+        max_length=25,
         choices=Estado.choices,
         default=Estado.PENDIENTE,
     )
@@ -100,6 +103,32 @@ class SolicitudInscripcion(models.Model):
 
     def __str__(self):
         return f"{self.nombre_jugador} ({self.get_estado_display()})"
+
+class HistoriaClub(models.Model):
+    titulo = models.CharField(max_length=120)
+    introduccion = models.TextField()
+
+    class Meta:
+        verbose_name = "historia del club"
+        verbose_name_plural = "historia del club"
+
+    def __str__(self):
+        return self.titulo
+
+
+class HitoClub(models.Model):
+    titulo = models.CharField(max_length=150)
+    descripcion = models.TextField()
+    orden = models.PositiveSmallIntegerField(default=0)
+    publicado = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["orden", "pk"]
+        verbose_name = "hito del club"
+        verbose_name_plural = "hitos del club"
+
+    def __str__(self):
+        return self.titulo
 
 class Mensualidad(models.Model):
     MEDIOS_PAGO = (

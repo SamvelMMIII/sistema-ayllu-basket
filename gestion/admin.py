@@ -4,6 +4,8 @@ from .forms import ActualizarJugadorForm, CategoriaForm
 from .models import (
     Apoderado,
     Categoria,
+    HistoriaClub,
+    HitoClub,
     Jugador,
     SolicitudInscripcion,
 )
@@ -44,6 +46,18 @@ class CategoriaAdmin(AdminSoloSuperusuario):
     form = CategoriaForm
 
 
+@admin.register(HistoriaClub)
+class HistoriaClubAdmin(AdminSoloSuperusuario):
+    list_display = ("titulo",)
+
+
+@admin.register(HitoClub)
+class HitoClubAdmin(AdminSoloSuperusuario):
+    list_display = ("titulo", "orden", "publicado")
+    list_filter = ("publicado",)
+    search_fields = ("titulo", "descripcion")
+
+
 @admin.register(Jugador)
 class JugadorAdmin(AdminSoloSuperusuario):
     form = ActualizarJugadorForm
@@ -66,6 +80,7 @@ class SolicitudInscripcionAdmin(AdminSoloSuperusuario):
         "rut_jugador",
         "fecha_nacimiento",
         "correo_contacto",
+        "fecha_entrevista",
         "nombre_apoderado",
         "rut_apoderado",
         "telefono_apoderado",
