@@ -72,3 +72,16 @@ if (mensajesPendientes) {
     mensajesPendientes.classList.add("mensajes-pendientes-fallback");
   }
 }
+
+var panelNotificaciones = document.querySelector(".notification-dropdown");
+
+if (panelNotificaciones) {
+  document.addEventListener("click", function (evento) {
+    if (
+      panelNotificaciones.open
+      && !panelNotificaciones.contains(evento.target)
+    ) {
+      panelNotificaciones.open = false;
+    }
+  });
+}

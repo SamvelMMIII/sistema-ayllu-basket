@@ -156,3 +156,30 @@ class UsuarioForm(forms.ModelForm):
             if len(telefono) < 9:
                 self.add_error("telefono", "El teléfono debe tener 9 dígitos.")
         return telefono
+
+class PerfilCuentaForm(forms.Form):
+    nombres = forms.CharField(
+        max_length=30,
+        label="Nombres",
+        widget=forms.TextInput(attrs={"class": "field", "autocomplete": "given-name"}),
+    )
+    apellidos = forms.CharField(
+        max_length=150,
+        label="Apellidos",
+        widget=forms.TextInput(attrs={"class": "field", "autocomplete": "family-name"}),
+    )
+    correo = forms.EmailField(
+        label="Correo electr\u00f3nico",
+        widget=forms.EmailInput(attrs={"class": "field", "autocomplete": "email"}),
+    )
+    telefono = forms.CharField(
+        max_length=20,
+        required=False,
+        label="Tel\u00e9fono",
+        widget=forms.TextInput(attrs={"class": "field", "autocomplete": "tel"}),
+    )
+
+    def __init__(self, *args, mostrar_telefono=True, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not mostrar_telefono:
+            self.fields.pop("telefono")

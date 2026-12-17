@@ -5,11 +5,93 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User
+from django.db import transaction
 from django.db.models import Q
 from . import notificaciones as messages
-from .forms import ContrasenaCuentaForm, InicioSesionForm, UsuarioForm
-from .models import Notificacion, PerfilUsuario
+from .forms import (
+    ContrasenaCuentaForm,
+    InicioSesionForm,
+    PerfilCuentaForm,
+    UsuarioForm,
+)
+from .models import PerfilUsuario
 
+
+
+@login_required(login_url="cuentas:login")
+def editar_perfil(request):
+    perfil = PerfilUsuario.objects.select_related("jugador", "apoderado").filter(
+        usuario=request.user,
+    ).first()
+
+    nombre_completo = request.user.get_full_name()
+    correo = request.user.email
+    telefono = perfil.telefono if perfil else ""
+
+    if perfil and perfil.jugador:
+        nombre_completo = perfil.jugador.nombre_completo
+        correo = perfil.jugador.correo_contacto or correo
+        telefono = perfil.jugador.telefono or telefono
+    elif perfil and perfil.apoderado:
+        nombre_completo = perfil.apoderado.nombre_completo
+        correo = perfil.apoderado.correo or correo
+        telefono = perfil.apoderado.telefono or telefono
+
+    partes_nombre = nombre_completo.strip().split(maxsplit=1)
+    datos_iniciales = {
+        "nombres": partes_nombre[0] if partes_nombre else "",
+        "apellidos": partes_nombre[1] if len(partes_nombre) > 1 else "",
+        "correo": correo,
+        "telefono": telefono,
+    }
+    form = PerfilCuentaForm(
+        request.POST or None,
+        initial=datos_iniciales,
+        mostrar_telefono=bool(perfil),
+    )
+
+    if request.method == "POST" and form.is_valid():
+        nombres = form.cleaned_data["nombres"].strip()
+        apellidos = form.cleaned_data["apellidos"].strip()
+        nombre_completo = f"{nombres} {apellidos}".strip()
+        correo = form.cleaned_data["correo"]
+
+        with transaction.atomic():
+            request.user.first_name = nombres
+            request.user.last_name = apellidos
+            request.user.email = correo
+            request.user.save(update_fields=["first_name", "last_name", "email"])
+
+            if perfil:
+                perfil.telefono = form.cleaned_data.get("telefono", perfil.telefono)
+                perfil.save(update_fields=["telefono"])
+
+                if perfil.jugador:
+                    jugador = perfil.jugador
+                    jugador.nombre_completo = nombre_completo
+                    jugador.correo_contacto = correo
+                    jugador.telefono = perfil.telefono
+                    jugador.save(
+                        update_fields=["nombre_completo", "correo_contacto", "telefono"]
+                    )
+                elif perfil.apoderado:
+                    apoderado = perfil.apoderado
+                    apoderado.nombre_completo = nombre_completo
+                    apoderado.correo = correo
+                    apoderado.telefono = perfil.telefono
+                    apoderado.save(
+                        update_fields=["nombre_completo", "correo", "telefono"]
+                    )
+                    apoderado.jugador_set.update(correo_contacto=correo)
+
+        messages.success(request, "Los datos de tu perfil fueron actualizados.")
+        return redirect("cuentas:perfil")
+
+    return render(
+        request,
+        "cuentas/perfil/editar_perfil.html",
+        {"form": form, "perfil": perfil},
+    )
 
 def iniciar_sesion(request):
     siguiente = request.POST.get("next") or request.GET.get("next", "")
@@ -63,64 +145,18 @@ def cambiar_contrasena(request):
     )
 
 @login_required(login_url="cuentas:login")
-def notificaciones(request):
-    messages.limitar_historial(request.user)
-    avisos = request.user.notificaciones.all()
-    return render(
-        request,
-        "cuentas/notificaciones/notificaciones.html",
-        {
-            "notificaciones": avisos,
-            "notificaciones_pendientes": avisos.filter(leida=False).count(),
-        },
-    )
-
-
-@login_required(login_url="cuentas:login")
-@require_POST
-def marcar_notificacion_leida(request, notificacion_id):
-    notificacion = get_object_or_404(
-        Notificacion,
-        pk=notificacion_id,
-        usuario=request.user,
-    )
-    if notificacion.leida is False:
-        notificacion.leida = True
-        notificacion.save(update_fields=["leida"])
-
-    return redirect("cuentas:notificaciones")
-
-
-@login_required(login_url="cuentas:login")
-@require_POST
-def marcar_todas_notificaciones_leidas(request):
-    actualizadas = request.user.notificaciones.filter(leida=False).update(leida=True)
-    if actualizadas:
-        mensajes_django.success(
-            request,
-            "Todas las notificaciones quedaron como leídas.",
-        )
-    return redirect("cuentas:notificaciones")
-
-@login_required(login_url="cuentas:login")
-@require_POST
-def eliminar_notificacion(request, notificacion_id):
-    notificacion = get_object_or_404(
-        Notificacion,
-        pk=notificacion_id,
-        usuario=request.user,
-        leida=True,
-    )
-    notificacion.delete()
-    return redirect("cuentas:notificaciones")
-
-
-@login_required(login_url="cuentas:login")
 @require_POST
 def eliminar_todas_notificaciones(request):
     request.user.notificaciones.all().delete()
-    mensajes_django.success(request, "Se vació el historial de notificaciones.")
-    return redirect("cuentas:notificaciones")
+    mensajes_django.success(request, "Se vaciaron tus notificaciones.")
+    siguiente = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(
+        siguiente,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        siguiente = "gestion:home"
+    return redirect(siguiente)
 
 
 @login_required(login_url="cuentas:login")

@@ -21,6 +21,13 @@ def contexto_cuenta(request):
             if usuario.is_authenticated
             else 0
         ),
+        "notificaciones_recientes": (
+            Notificacion.objects
+            .filter(usuario=usuario)
+            .order_by("-fecha_creacion", "-pk")[:20]
+            if usuario.is_authenticated
+            else []
+        ),
         "puede_gestionar_usuarios": bool(
             usuario.is_authenticated and usuario.is_superuser
         ),

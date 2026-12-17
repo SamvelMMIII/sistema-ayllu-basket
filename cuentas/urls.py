@@ -9,6 +9,7 @@ app_name = "cuentas"
 urlpatterns = [
     path("iniciar-sesion/", views.iniciar_sesion, name="login"),
     path("cerrar-sesion/", views.cerrar_sesion, name="logout"),
+    path("perfil/", views.editar_perfil, name="perfil"),
     path("cambiar-contrasena/", views.cambiar_contrasena, name="cambiar_contrasena"),
     path("sin-permiso/", views.sin_permiso, name="sin_permiso"),
     path(
@@ -45,11 +46,11 @@ urlpatterns = [
         ),
         name="password_reset_complete",
     ),
-    path("notificaciones/", views.notificaciones, name="notificaciones"),
-    path("notificaciones/<int:notificacion_id>/leida/", views.marcar_notificacion_leida, name="marcar_notificacion_leida"),
-    path("notificaciones/marcar-todas-leidas/", views.marcar_todas_notificaciones_leidas, name="marcar_todas_notificaciones_leidas"),
-    path("notificaciones/vaciar/", views.eliminar_todas_notificaciones, name="eliminar_todas_notificaciones"),
-    path("notificaciones/<int:notificacion_id>/eliminar/", views.eliminar_notificacion, name="eliminar_notificacion"),
+    path(
+        "notificaciones/vaciar/",
+        views.eliminar_todas_notificaciones,
+        name="eliminar_todas_notificaciones",
+    ),
     path("usuarios/", views.UsuarioListView, name="usuario-list"),
     path("usuarios/crear/", views.UsuarioCreateView, name="usuario-create"),
     path("usuarios/<int:id>/editar/", views.UsuarioUpdateView, name="usuario-update"),
