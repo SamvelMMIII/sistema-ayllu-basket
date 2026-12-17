@@ -4,11 +4,18 @@ from django.utils import timezone
 from cuentas import notificaciones as messages
 
 from ..forms import SolicitudInscripcionForm
-from ..models import Categoria, RAMA_CHOICES
+from ..models import Categoria, HistoriaClub, HitoClub, RAMA_CHOICES
 
 
 def inicio_publico(request):
-    return render(request, "gestion/publicas/inicio_publico.html")
+    return render(
+        request,
+        "gestion/publicas/inicio_publico.html",
+        {
+            "historia": HistoriaClub.objects.first(),
+            "hitos": HitoClub.objects.filter(publicado=True),
+        },
+    )
 
 
 def categorias_publicas(request):
@@ -49,7 +56,7 @@ def solicitar_inscripcion(request):
         form.save()
         messages.success(
             request,
-            "La solicitud fue enviada y quedó pendiente de revisión.",
+            "La preinscripción fue enviada. El equipo administrativo se pondrá en contacto para coordinar una entrevista.",
         )
         return redirect("gestion:solicitar_inscripcion")
 

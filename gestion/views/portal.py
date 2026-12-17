@@ -50,7 +50,11 @@ def home(request):
             contexto.update({
                 "es_secretaria": True,
                 "total_solicitudes_pendientes": SolicitudInscripcion.objects.filter(
-                    estado=SolicitudInscripcion.Estado.PENDIENTE
+                    estado__in=(
+                        SolicitudInscripcion.Estado.PENDIENTE,
+                        SolicitudInscripcion.Estado.ENTREVISTA_PROGRAMADA,
+                        SolicitudInscripcion.Estado.ENTREVISTA_REALIZADA,
+                    )
                 ).count(),
             })
 

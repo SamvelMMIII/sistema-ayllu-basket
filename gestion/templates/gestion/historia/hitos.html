@@ -1,0 +1,97 @@
+{% extends "gestion/base.html" %}
+{% load static %}
+
+{% block title %}Historia del club | Ayllu Basket{% endblock %}
+{% block topbar_title %}Historia del club{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/historia.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Administración / Contenido público</p>
+      <h1>Historia del club</h1>
+      <p>Edita la presentación y los hitos que aparecen en la página pública.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href="{% url 'gestion:crear_hito' %}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Agregar hito
+      </a>
+    </div>
+  </section>
+
+  <article class="card history-edit-card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Presentación</h2>
+        <p class="card-subtitle">Texto que acompaña el título de la historia.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <form method="post" action="{% url 'gestion:editar_historia_club' %}">
+        {% csrf_token %}
+        {% if form_historia.non_field_errors %}
+          <div class="history-form-errors">{{ form_historia.non_field_errors }}</div>
+        {% endif %}
+        <div class="form-field">
+          <label for="{{ form_historia.titulo.id_for_label }}">{{ form_historia.titulo.label }}</label>
+          {{ form_historia.titulo }}
+          {{ form_historia.titulo.errors }}
+        </div>
+        <div class="form-field">
+          <label for="{{ form_historia.introduccion.id_for_label }}">{{ form_historia.introduccion.label }}</label>
+          {{ form_historia.introduccion }}
+          {{ form_historia.introduccion.errors }}
+        </div>
+        <button class="btn btn-primary" type="submit">Guardar presentación</button>
+      </form>
+    </div>
+  </article>
+
+  <section class="history-admin-list">
+    <div class="section-heading">
+      <div>
+        <h2>Hitos</h2>
+        <p>Ordenados de menor a mayor según su posición.</p>
+      </div>
+    </div>
+
+    {% for hito in hitos %}
+      <article class="card history-admin-item">
+        <div class="history-admin-copy">
+          <span class="history-order">{{ hito.orden }}</span>
+          <div>
+            <h3>{{ hito.titulo }}</h3>
+            <p>{{ hito.descripcion }}</p>
+            {% if hito.publicado %}
+              <span class="history-status history-status-published">Visible en la página pública</span>
+            {% else %}
+              <span class="history-status">Oculto de la página pública</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="history-admin-actions">
+          <a class="btn btn-light" href="{% url 'gestion:editar_hito' hito.pk %}">Editar</a>
+          <form method="post" action="{% url 'gestion:eliminar_hito' hito.pk %}">
+            {% csrf_token %}
+            <button
+              class="btn btn-danger"
+              type="submit"
+              data-confirm-delete
+              data-confirm-title="Eliminar hito"
+              data-confirm-message="¿Quieres eliminar este hito de la historia del club?">
+              Eliminar
+            </button>
+          </form>
+        </div>
+      </article>
+    {% empty %}
+      <article class="card history-empty">
+        <p>Aún no hay hitos registrados. Agrega el primero para mostrarlo en la página pública.</p>
+      </article>
+    {% endfor %}
+  </section>
+{% endblock %}

@@ -76,6 +76,14 @@
             <span>Categorías</span>
           </a>
 
+          {% if puede_gestionar_historia %}
+            <a
+              class="nav-link {% if 'hito' in request.resolver_match.url_name or 'historia' in request.resolver_match.url_name %}active{% endif %}"
+              href="{% url 'gestion:hitos_club' %}">
+              <i class="bi bi-book-half"></i>
+              <span>Historia del club</span>
+            </a>
+          {% endif %}
           {% if puede_ver_competencias %}
             <a
               class="nav-link {% if request.resolver_match.url_name == 'ligas' or request.resolver_match.url_name == 'crear_liga' or request.resolver_match.url_name == 'editar_liga' or request.resolver_match.url_name == 'crear_temporada' or request.resolver_match.url_name == 'editar_temporada' %}active{% endif %}"

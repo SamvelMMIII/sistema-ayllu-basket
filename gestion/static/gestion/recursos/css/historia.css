@@ -1,0 +1,130 @@
+.history-edit-card .card-body {
+  padding: 24px;
+}
+
+.history-edit-card form {
+  display: grid;
+  gap: 18px;
+}
+
+.history-order-field {
+  max-width: 180px;
+}
+
+.history-publish-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text, #292321);
+}
+
+.history-publish-field input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--wine, #681d27);
+}
+
+.history-form-actions,
+.history-admin-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.history-form-errors,
+.history-edit-card .errorlist {
+  color: #a5282b;
+}
+
+.history-admin-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.history-admin-list .section-heading {
+  margin-bottom: 2px;
+}
+
+.history-admin-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 24px;
+}
+
+.history-admin-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.history-order {
+  display: inline-grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f8ece5;
+  color: var(--ink, #282421);
+  font-weight: 700;
+}
+
+.history-admin-copy h3 {
+  margin: 0 0 7px;
+}
+
+.history-admin-copy p {
+  margin: 0 0 10px;
+  color: var(--muted, #6b7280);
+  line-height: 1.6;
+}
+
+.history-status {
+  color: var(--muted, #6b7280);
+  font-size: 0.88rem;
+}
+
+.history-status-published {
+  color: #24714d;
+}
+
+.history-admin-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.history-admin-actions form {
+  display: block;
+  margin: 0;
+}
+
+.history-admin-actions > a,
+.history-admin-actions form .btn {
+  width: 96px;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+
+.history-empty {
+  padding: 24px;
+}
+
+.history-empty p {
+  margin: 0;
+  color: var(--muted, #6b7280);
+}
+
+@media (max-width: 720px) {
+  .history-admin-actions {
+    align-self: flex-start;
+  }
+  .history-admin-item {
+    flex-direction: column;
+  }
+}

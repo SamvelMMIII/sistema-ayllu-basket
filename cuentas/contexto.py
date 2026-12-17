@@ -102,4 +102,11 @@ def contexto_cuenta(request):
             )
         ),
         "puede_revisar_solicitudes": puede_revisar_solicitudes,
+        "puede_gestionar_historia": bool(
+            usuario.is_authenticated
+            and (
+                usuario.is_superuser
+                or (perfil and perfil.rol in ("presidente", "secretaria"))
+            )
+        ),
     }

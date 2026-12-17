@@ -1,0 +1,63 @@
+{% extends "gestion/base.html" %}
+{% load static %}
+
+{% block title %}{% if es_nuevo %}Agregar hito{% else %}Editar hito{% endif %} | Ayllu Basket{% endblock %}
+{% block topbar_title %}{% if es_nuevo %}Agregar hito{% else %}Editar hito{% endif %}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/historia.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Administración / Historia del club</p>
+      <h1>{% if es_nuevo %}Agregar hito{% else %}Editar hito{% endif %}</h1>
+      <p>Completa el texto que verá el público en la página del club.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-light" href="{% url 'gestion:hitos_club' %}">Volver a la historia</a>
+    </div>
+  </section>
+
+  <article class="card history-edit-card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Datos del hito</h2>
+        <p class="card-subtitle">Puedes incluir la fecha o temporada dentro de la descripción.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="history-form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="form-field">
+          <label for="{{ form.titulo.id_for_label }}">{{ form.titulo.label }}</label>
+          {{ form.titulo }}
+          {{ form.titulo.errors }}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.descripcion.id_for_label }}">{{ form.descripcion.label }}</label>
+          {{ form.descripcion }}
+          {{ form.descripcion.errors }}
+        </div>
+        <div class="form-field history-order-field">
+          <label for="{{ form.orden.id_for_label }}">{{ form.orden.label }}</label>
+          {{ form.orden }}
+          {{ form.orden.errors }}
+        </div>
+        <label class="history-publish-field" for="{{ form.publicado.id_for_label }}">
+          {{ form.publicado }}
+          <span>{{ form.publicado.label }}</span>
+        </label>
+        {{ form.publicado.errors }}
+        <div class="history-form-actions">
+          <a class="btn btn-light" href="{% url 'gestion:hitos_club' %}">Cancelar</a>
+          <button class="btn btn-primary" type="submit">Guardar hito</button>
+        </div>
+      </form>
+    </div>
+  </article>
+{% endblock %}
