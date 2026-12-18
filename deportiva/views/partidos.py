@@ -10,6 +10,7 @@ from ..permisos import (
     _usuario_puede_administrar_ligas,
     _usuario_puede_consultar_competencias,
 )
+from gestion.permisos import _categorias_entrenador
 
 
 @login_required(login_url="cuentas:login")
@@ -26,6 +27,12 @@ def partidos_liga(request, liga_id):
         .select_related("categoria")
         .order_by("fecha", "hora", "categoria__nombre_categoria")
     )
+    perfil = getattr(request.user, "perfil", None)
+    if perfil and perfil.rol == "entrenador" and not request.user.is_superuser:
+        categorias_entrenador = _categorias_entrenador(request)
+        if not liga.categorias.filter(pk__in=categorias_entrenador).exists():
+            return redirect("cuentas:sin_permiso")
+        partidos = partidos.filter(categoria__in=categorias_entrenador)
     return render(
         request,
         "deportiva/competencia/partidos.html",
@@ -194,9 +201,17 @@ def posiciones_liga(request, liga_id):
         Liga.objects.select_related("temporada").prefetch_related("categorias"),
         pk=liga_id,
     )
+    perfil = getattr(request.user, "perfil", None)
+    categorias_liga = liga.categorias.all()
+    if perfil and perfil.rol == "entrenador" and not request.user.is_superuser:
+        categorias_liga = categorias_liga.filter(
+            pk__in=_categorias_entrenador(request)
+        )
+        if not categorias_liga.exists():
+            return redirect("cuentas:sin_permiso")
     tablas = []
 
-    for categoria in liga.categorias.order_by(
+    for categoria in categorias_liga.order_by(
         "edad_minima",
         "nombre_categoria",
     ):

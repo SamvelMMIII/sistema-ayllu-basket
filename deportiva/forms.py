@@ -1,6 +1,7 @@
 from django import forms
 from django.utils import timezone
 from gestion.models import Categoria
+from gestion.permisos import _categorias_entrenador
 from .models import Entrenamiento, Liga, Partido, Temporada
 
 
@@ -16,10 +17,12 @@ class TemporadaForm(forms.ModelForm):
                 }
             ),
             "fecha_inicio": forms.DateInput(
-                attrs={"class": "field", "type": "date"}
+                attrs={"class": "field", "type": "date"},
+                format="%Y-%m-%d",
             ),
             "fecha_fin": forms.DateInput(
-                attrs={"class": "field", "type": "date"}
+                attrs={"class": "field", "type": "date"},
+                format="%Y-%m-%d",
             ),
         }
         labels = {
@@ -213,11 +216,14 @@ class EntrenamientoForm(forms.ModelForm):
             "plan": "Plan del entrenamiento",
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, request=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["categoria"].queryset = Categoria.objects.order_by(
-            "edad_minima",
-            "nombre_categoria",
+        categorias = Categoria.objects.all()
+        perfil = getattr(request.user, "perfil", None) if request else None
+        if perfil and perfil.rol == "entrenador" and not request.user.is_superuser:
+            categorias = _categorias_entrenador(request)
+        self.fields["categoria"].queryset = categorias.order_by(
+            "edad_minima", "nombre_categoria"
         )
 
     def clean_fecha(self):

@@ -23,10 +23,7 @@ def _usuario_puede_administrar_entrenamientos(request):
     if request.user.is_superuser:
         return True
     perfil = getattr(request.user, "perfil", None)
-    return bool(
-        perfil
-        and perfil.rol in ("secretaria", "entrenador")
-    )
+    return bool(perfil and perfil.rol == "entrenador")
 
 
 def _usuario_puede_registrar_asistencia(request):

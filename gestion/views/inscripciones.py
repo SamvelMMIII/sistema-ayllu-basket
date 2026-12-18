@@ -262,6 +262,11 @@ def aprobar_solicitud(request, solicitud_id):
                 apoderado=apoderado,
                 telefono=solicitud.telefono_jugador,
                 correo_contacto=solicitud.correo_contacto,
+                tiene_condicion_salud=solicitud.tiene_condicion_salud,
+                detalle_salud=solicitud.detalle_salud,
+                contacto_emergencia_nombre=solicitud.contacto_emergencia_nombre,
+                contacto_emergencia_telefono=solicitud.contacto_emergencia_telefono,
+                autoriza_uso_datos_salud=solicitud.autoriza_uso_datos_salud,
             )
             if apoderado:
                 perfil_acceso, enviar_activacion = _crear_cuenta_de_acceso(

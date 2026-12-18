@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views.categorias import (
+    asignar_entrenador,
     categorias,
     categoria_detalle,
     crear_categoria,
@@ -67,6 +68,7 @@ urlpatterns = [
     path("jugadores/registrar/", registrar_jugador, name="registrar_jugador"),
     path("jugadores/<int:jugador_id>/editar/", editar_jugador, name="editar_jugador"),
     path("categorias/", categorias, name="categorias"),
+    path("categorias/asignar-entrenador/", asignar_entrenador, name="asignar_entrenador"),
     path("calendario/", calendario, name="calendario"),
     path("pagos/", pagos, name="pagos"),
     path("mi-cuenta/pagos/", mis_pagos, name="mis_pagos"),

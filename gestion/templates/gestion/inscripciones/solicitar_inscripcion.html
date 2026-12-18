@@ -7,7 +7,7 @@
     <title>Preinscripción | Ayllu Basket</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/estilos.css' %}?v=3">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/acceso.css' %}?v=8">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/acceso.css' %}?v=9">
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css">
@@ -36,68 +36,109 @@
         <h2>Enviar preinscripción</h2>
         <p>Completa los datos del jugador para enviar una preinscripción. El equipo administrativo coordinará una entrevista antes de decidir la inscripción.</p>
         {% include 'cuentas/notificaciones/_mensajes_notyf.html' %}
-        <form class="auth-form" method="post" novalidate>
+        <form class="auth-form registration-form" method="post" novalidate>
           {% csrf_token %}
           {% if form.non_field_errors %}
             <div class="auth-error" role="alert">{{ form.non_field_errors }}</div>
           {% endif %}
 
-          <div class="form-field">
-            <label for="{{ form.nombre_jugador.id_for_label }}">{{ form.nombre_jugador.label }}</label>
-            {{ form.nombre_jugador }}
-            {{ form.nombre_jugador.errors }}
+          <div class="registration-fields">
+            <h3>Datos del jugador</h3>
+            <div class="form-field">
+              <label for="{{ form.nombre_jugador.id_for_label }}">{{ form.nombre_jugador.label }}</label>
+              {{ form.nombre_jugador }}
+              {{ form.nombre_jugador.errors }}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ form.rut_jugador.id_for_label }}">{{ form.rut_jugador.label }}</label>
+              {{ form.rut_jugador }}
+              {{ form.rut_jugador.errors }}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ form.rama.id_for_label }}">{{ form.rama.label }}</label>
+              {{ form.rama }}
+              {{ form.rama.errors }}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ form.fecha_nacimiento.id_for_label }}">{{ form.fecha_nacimiento.label }}</label>
+              {{ form.fecha_nacimiento }}
+              {{ form.fecha_nacimiento.errors }}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ form.telefono_jugador.id_for_label }}">{{ form.telefono_jugador.label }}</label>
+              {{ form.telefono_jugador }}
+              {{ form.telefono_jugador.errors }}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ form.correo_contacto.id_for_label }}">{{ form.correo_contacto.label }}</label>
+              {{ form.correo_contacto }}
+              {{ form.correo_contacto.errors }}
+            </div>
+
+            <h3>Datos del apoderado</h3>
+            <p class="form-hint">Obligatorios para jugadores menores de 18 años.</p>
+
+            <div class="form-field">
+              <label for="{{ form.nombre_apoderado.id_for_label }}">{{ form.nombre_apoderado.label }}</label>
+              {{ form.nombre_apoderado }}
+              {{ form.nombre_apoderado.errors }}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ form.rut_apoderado.id_for_label }}">{{ form.rut_apoderado.label }}</label>
+              {{ form.rut_apoderado }}
+              {{ form.rut_apoderado.errors }}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ form.telefono_apoderado.id_for_label }}">{{ form.telefono_apoderado.label }}</label>
+              {{ form.telefono_apoderado }}
+              {{ form.telefono_apoderado.errors }}
+            </div>
           </div>
 
-          <div class="form-field">
-            <label for="{{ form.rut_jugador.id_for_label }}">{{ form.rut_jugador.label }}</label>
-            {{ form.rut_jugador }}
-            {{ form.rut_jugador.errors }}
-          </div>
+          <section class="health-form-section">
+            <h3>Información de salud</h3>
+            <p class="form-hint">
+              Indica si el equipo debe considerar una condición o cuidado especial. Estos datos solo los consultarán la secretaría, la presidencia y el entrenador.
+            </p>
 
-          <div class="form-field">
-            <label for="{{ form.rama.id_for_label }}">{{ form.rama.label }}</label>
-            {{ form.rama }}
-            {{ form.rama.errors }}
-          </div>
+            <div class="form-field health-check-field">
+              {{ form.tiene_condicion_salud }}
+              <label for="{{ form.tiene_condicion_salud.id_for_label }}">{{ form.tiene_condicion_salud.label }}</label>
+              {{ form.tiene_condicion_salud.errors }}
+            </div>
 
-          <div class="form-field">
-            <label for="{{ form.fecha_nacimiento.id_for_label }}">{{ form.fecha_nacimiento.label }}</label>
-            {{ form.fecha_nacimiento }}
-            {{ form.fecha_nacimiento.errors }}
-          </div>
+            <div class="form-field">
+              <label for="{{ form.detalle_salud.id_for_label }}">{{ form.detalle_salud.label }}</label>
+              {{ form.detalle_salud }}
+              {{ form.detalle_salud.errors }}
+            </div>
 
-          <div class="form-field">
-            <label for="{{ form.telefono_jugador.id_for_label }}">{{ form.telefono_jugador.label }}</label>
-            {{ form.telefono_jugador }}
-            {{ form.telefono_jugador.errors }}
-          </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="{{ form.contacto_emergencia_nombre.id_for_label }}">{{ form.contacto_emergencia_nombre.label }}</label>
+                {{ form.contacto_emergencia_nombre }}
+                {{ form.contacto_emergencia_nombre.errors }}
+              </div>
+              <div class="form-field">
+                <label for="{{ form.contacto_emergencia_telefono.id_for_label }}">{{ form.contacto_emergencia_telefono.label }}</label>
+                {{ form.contacto_emergencia_telefono }}
+                {{ form.contacto_emergencia_telefono.errors }}
+              </div>
+            </div>
 
-          <div class="form-field">
-            <label for="{{ form.correo_contacto.id_for_label }}">{{ form.correo_contacto.label }}</label>
-            {{ form.correo_contacto }}
-            {{ form.correo_contacto.errors }}
-          </div>
-
-          <h3>Datos del apoderado</h3>
-          <p class="form-hint">Obligatorios para jugadores menores de 18 años.</p>
-
-          <div class="form-field">
-            <label for="{{ form.nombre_apoderado.id_for_label }}">{{ form.nombre_apoderado.label }}</label>
-            {{ form.nombre_apoderado }}
-            {{ form.nombre_apoderado.errors }}
-          </div>
-
-          <div class="form-field">
-            <label for="{{ form.rut_apoderado.id_for_label }}">{{ form.rut_apoderado.label }}</label>
-            {{ form.rut_apoderado }}
-            {{ form.rut_apoderado.errors }}
-          </div>
-
-          <div class="form-field">
-            <label for="{{ form.telefono_apoderado.id_for_label }}">{{ form.telefono_apoderado.label }}</label>
-            {{ form.telefono_apoderado }}
-            {{ form.telefono_apoderado.errors }}
-          </div>
+            <div class="form-field health-check-field">
+              {{ form.autoriza_uso_datos_salud }}
+              <label for="{{ form.autoriza_uso_datos_salud.id_for_label }}">{{ form.autoriza_uso_datos_salud.label }}</label>
+              {{ form.autoriza_uso_datos_salud.errors }}
+            </div>
+          </section>
 
           <button class="btn btn-primary" type="submit">
             Enviar preinscripción <i class="bi bi-arrow-right"></i>

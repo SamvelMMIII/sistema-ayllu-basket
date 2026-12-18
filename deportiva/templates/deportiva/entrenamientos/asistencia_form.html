@@ -54,7 +54,26 @@
           <tbody>
             {% for fila in jugadores %}
               <tr>
-                <td>{{ fila.jugador.nombre_completo }}</td>
+                <td>
+                  {{ fila.jugador.nombre_completo }}
+                  {% if fila.jugador.tiene_condicion_salud %}
+                    <div class="attendance-health">
+                      <span class="health-badge">Atención especial</span>
+                      <details class="health-details">
+                        <summary>Salud y contacto de emergencia</summary>
+                        <p>{{ fila.jugador.detalle_salud|linebreaksbr }}</p>
+                        {% if fila.jugador.contacto_emergencia_nombre or fila.jugador.contacto_emergencia_telefono %}
+                          <p><strong>Contacto:</strong> {{ fila.jugador.contacto_emergencia_nombre }} - {{ fila.jugador.contacto_emergencia_telefono }}</p>
+                        {% endif %}
+                      </details>
+                    </div>
+                  {% elif fila.jugador.contacto_emergencia_nombre or fila.jugador.contacto_emergencia_telefono %}
+                    <details class="health-details">
+                      <summary>Contacto de emergencia</summary>
+                      <p>{{ fila.jugador.contacto_emergencia_nombre }} - {{ fila.jugador.contacto_emergencia_telefono }}</p>
+                    </details>
+                  {% endif %}
+                </td>
                 <td>{{ fila.jugador.rut_jugador }}</td>
                 <td>
                   <div

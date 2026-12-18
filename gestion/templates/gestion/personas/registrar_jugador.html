@@ -79,6 +79,40 @@
           </div>
         </div>
 
+          {% if puede_editar_datos_salud %}
+            <section class="health-form-section full">
+              <h3>Información de salud</h3>
+              <p class="form-hint">Datos de acceso restringido para el cuidado del jugador.</p>
+              <div class="form-field health-check-field">
+                {{ form.tiene_condicion_salud }}
+                <label for="{{ form.tiene_condicion_salud.id_for_label }}">{{ form.tiene_condicion_salud.label }}</label>
+                {{ form.tiene_condicion_salud.errors }}
+              </div>
+              <div class="form-field">
+                <label for="{{ form.detalle_salud.id_for_label }}">{{ form.detalle_salud.label }}</label>
+                {{ form.detalle_salud }}
+                {{ form.detalle_salud.errors }}
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="{{ form.contacto_emergencia_nombre.id_for_label }}">{{ form.contacto_emergencia_nombre.label }}</label>
+                  {{ form.contacto_emergencia_nombre }}
+                  {{ form.contacto_emergencia_nombre.errors }}
+                </div>
+                <div class="form-field">
+                  <label for="{{ form.contacto_emergencia_telefono.id_for_label }}">{{ form.contacto_emergencia_telefono.label }}</label>
+                  {{ form.contacto_emergencia_telefono }}
+                  {{ form.contacto_emergencia_telefono.errors }}
+                </div>
+              </div>
+              <div class="form-field health-check-field">
+                {{ form.autoriza_uso_datos_salud }}
+                <label for="{{ form.autoriza_uso_datos_salud.id_for_label }}">{{ form.autoriza_uso_datos_salud.label }}</label>
+                {{ form.autoriza_uso_datos_salud.errors }}
+              </div>
+            </section>
+          {% endif %}
+
         <div class="player-form-actions">
           <a href="{% url 'gestion:jugadores' %}" class="btn btn-light">Cancelar</a>
           <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Guardar inscripción</button>

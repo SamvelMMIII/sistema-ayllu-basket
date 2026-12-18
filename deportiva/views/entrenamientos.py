@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 
 from cuentas import notificaciones as messages
 from gestion.models import Categoria, Jugador
+from gestion.permisos import _categorias_entrenador
 
 from ..forms import EntrenamientoForm
 from ..models import AsistenciaEntrenamiento, Entrenamiento
@@ -23,10 +24,12 @@ def entrenamientos(request):
     if not _usuario_puede_consultar_competencias(request):
         return redirect("cuentas:sin_permiso")
 
+    sesiones = Entrenamiento.objects.select_related("categoria")
+    perfil = getattr(request.user, "perfil", None)
+    if perfil and perfil.rol == "entrenador" and not request.user.is_superuser:
+        sesiones = sesiones.filter(categoria__in=_categorias_entrenador(request))
     sesiones = list(
-        Entrenamiento.objects
-        .select_related("categoria")
-        .order_by("fecha", "hora_inicio", "categoria__nombre_categoria")
+        sesiones.order_by("fecha", "hora_inicio", "categoria__nombre_categoria")
     )
     fecha_actual = timezone.localdate()
     hora_actual = timezone.localtime().time().replace(tzinfo=None)
@@ -75,6 +78,11 @@ def historial_asistencia(request):
             "jugador__nombre_completo",
         )
     )
+    perfil = getattr(request.user, "perfil", None)
+    if perfil and perfil.rol == "entrenador" and not request.user.is_superuser:
+        asistencias = asistencias.filter(
+            entrenamiento__categoria__in=_categorias_entrenador(request)
+        )
 
     if busqueda:
         asistencias = asistencias.filter(
@@ -103,7 +111,11 @@ def historial_asistencia(request):
         "deportiva/entrenamientos/historial_asistencia.html",
         {
             "asistencias": asistencias,
-            "categorias": Categoria.objects.order_by("nombre_categoria"),
+            "categorias": (
+                _categorias_entrenador(request).order_by("nombre_categoria")
+                if perfil and perfil.rol == "entrenador" and not request.user.is_superuser
+                else Categoria.objects.order_by("nombre_categoria")
+            ),
             "busqueda": busqueda,
             "categoria_id": categoria_id,
             "total_registros": total_registros,
@@ -153,9 +165,9 @@ def crear_entrenamiento(request):
         return redirect("cuentas:sin_permiso")
 
     if request.method == "POST":
-        form = EntrenamientoForm(request.POST)
+        form = EntrenamientoForm(request.POST, request=request)
     else:
-        form = EntrenamientoForm()
+        form = EntrenamientoForm(request=request)
 
     if request.method == "POST" and form.is_valid():
         form.save()
@@ -174,17 +186,21 @@ def editar_entrenamiento(request, entrenamiento_id):
     if not _usuario_puede_administrar_entrenamientos(request):
         return redirect("cuentas:sin_permiso")
 
-    entrenamiento = get_object_or_404(
-        Entrenamiento,
-        pk=entrenamiento_id,
-    )
+    entrenamientos = Entrenamiento.objects.all()
+    perfil = getattr(request.user, "perfil", None)
+    if perfil and perfil.rol == "entrenador" and not request.user.is_superuser:
+        entrenamientos = entrenamientos.filter(
+            categoria__in=_categorias_entrenador(request)
+        )
+    entrenamiento = get_object_or_404(entrenamientos, pk=entrenamiento_id)
     if request.method == "POST":
         form = EntrenamientoForm(
             request.POST,
             instance=entrenamiento,
+            request=request,
         )
     else:
-        form = EntrenamientoForm(instance=entrenamiento)
+        form = EntrenamientoForm(instance=entrenamiento, request=request)
 
     if request.method == "POST" and form.is_valid():
         if form.has_changed():
@@ -210,10 +226,13 @@ def eliminar_entrenamiento(request, entrenamiento_id):
     if not _usuario_puede_administrar_entrenamientos(request):
         return redirect("cuentas:sin_permiso")
 
-    entrenamiento = get_object_or_404(
-        Entrenamiento,
-        pk=entrenamiento_id,
-    )
+    entrenamientos = Entrenamiento.objects.all()
+    perfil = getattr(request.user, "perfil", None)
+    if perfil and perfil.rol == "entrenador" and not request.user.is_superuser:
+        entrenamientos = entrenamientos.filter(
+            categoria__in=_categorias_entrenador(request)
+        )
+    entrenamiento = get_object_or_404(entrenamientos, pk=entrenamiento_id)
     entrenamiento.delete()
     messages.success(request, "El entrenamiento fue eliminado.")
     return redirect("deportiva:entrenamientos")
@@ -224,10 +243,13 @@ def registrar_asistencia(request, entrenamiento_id):
     if not _usuario_puede_registrar_asistencia(request):
         return redirect("cuentas:sin_permiso")
 
-    entrenamiento = get_object_or_404(
-        Entrenamiento.objects.select_related("categoria"),
-        pk=entrenamiento_id,
-    )
+    entrenamientos = Entrenamiento.objects.select_related("categoria")
+    perfil = getattr(request.user, "perfil", None)
+    if perfil and perfil.rol == "entrenador" and not request.user.is_superuser:
+        entrenamientos = entrenamientos.filter(
+            categoria__in=_categorias_entrenador(request)
+        )
+    entrenamiento = get_object_or_404(entrenamientos, pk=entrenamiento_id)
     ahora = timezone.localtime()
     entrenamiento_futuro = (
         entrenamiento.fecha > timezone.localdate()

@@ -29,6 +29,11 @@ class Categoria(models.Model):
     edad_minima = models.PositiveSmallIntegerField()
     edad_maxima = models.PositiveSmallIntegerField(null=True, blank=True)
     precio_mensualidad = models.DecimalField(max_digits=10, decimal_places=0, null=True, blank=True)
+    entrenadores = models.ManyToManyField(
+        "cuentas.PerfilUsuario",
+        related_name="categorias_a_cargo",
+        blank=True,
+    )
 
     @property
     def anio_inicio(self):
@@ -52,6 +57,11 @@ class Jugador(models.Model):
     rut_jugador = models.CharField(max_length=15, unique=True)
     telefono = models.CharField(max_length=20, blank=True)
     correo_contacto = models.EmailField(blank=True)
+    tiene_condicion_salud = models.BooleanField(default=False)
+    detalle_salud = models.TextField(blank=True)
+    contacto_emergencia_nombre = models.CharField(max_length=120, blank=True)
+    contacto_emergencia_telefono = models.CharField(max_length=20, blank=True)
+    autoriza_uso_datos_salud = models.BooleanField(default=False)
 
     def __str__(self):
         return f"{self.nombre_completo} - {self.rut_jugador}"
@@ -76,6 +86,11 @@ class SolicitudInscripcion(models.Model):
     )
     telefono_jugador = models.CharField(max_length=20, blank=True)
     correo_contacto = models.EmailField()
+    tiene_condicion_salud = models.BooleanField(default=False)
+    detalle_salud = models.TextField(blank=True)
+    contacto_emergencia_nombre = models.CharField(max_length=120, blank=True)
+    contacto_emergencia_telefono = models.CharField(max_length=20, blank=True)
+    autoriza_uso_datos_salud = models.BooleanField(default=False)
     fecha_entrevista = models.DateTimeField(null=True, blank=True)
     nombre_apoderado = models.CharField(max_length=150, blank=True)
     rut_apoderado = models.CharField(max_length=15, blank=True)

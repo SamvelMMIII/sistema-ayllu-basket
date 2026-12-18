@@ -12,6 +12,7 @@ from ..permisos import (
     _usuario_puede_administrar_ligas,
     _usuario_puede_consultar_competencias,
 )
+from gestion.permisos import _categorias_entrenador
 
 
 @login_required(login_url="cuentas:login")
@@ -21,16 +22,27 @@ def ligas(request):
         return redirect("cuentas:sin_permiso")
 
     puede_administrar = _usuario_puede_administrar_ligas(request)
+    ligas_registradas = (
+        Liga.objects
+        .select_related("temporada")
+        .prefetch_related("categorias")
+    )
+    temporadas = Temporada.objects.prefetch_related("ligas")
+    perfil = getattr(request.user, "perfil", None)
+    if perfil and perfil.rol == "entrenador" and not request.user.is_superuser:
+        categorias_entrenador = _categorias_entrenador(request)
+        ligas_registradas = ligas_registradas.filter(
+            categorias__in=categorias_entrenador
+        ).distinct()
+        temporadas = temporadas.filter(
+            ligas__categorias__in=categorias_entrenador
+        ).distinct()
     return render(
         request,
         "deportiva/competencia/ligas.html",
         {
-            "ligas": (
-                Liga.objects
-                .select_related("temporada")
-                .prefetch_related("categorias")
-            ),
-            "temporadas": Temporada.objects.prefetch_related("ligas"),
+            "ligas": ligas_registradas,
+            "temporadas": temporadas,
             "puede_administrar": puede_administrar,
             "puede_ver_competencias": puede_ver_competencias,
         },
@@ -186,6 +198,11 @@ def nomina_liga(request, liga_id):
     )
     anio_temporada = liga.temporada.fecha_inicio.year
     categorias = liga.categorias.order_by("edad_minima", "nombre_categoria")
+    perfil = getattr(request.user, "perfil", None)
+    if perfil and perfil.rol == "entrenador" and not request.user.is_superuser:
+        categorias = categorias.filter(pk__in=_categorias_entrenador(request))
+        if not categorias.exists():
+            return redirect("cuentas:sin_permiso")
     grupos_nomina = []
     total_jugadores = 0
     total_elegibles = 0

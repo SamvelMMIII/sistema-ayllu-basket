@@ -46,6 +46,27 @@
     </div>
   </article>
 
+  <article class="card health-record-card">
+    <div class="card-body">
+      {% if solicitud.tiene_condicion_salud %}
+        <section class="health-record">
+          <h2>Información de salud y emergencia</h2>
+          <p><strong>Condición e indicaciones:</strong> {{ solicitud.detalle_salud|linebreaksbr }}</p>
+          <p><strong>Contacto de emergencia:</strong> {{ solicitud.contacto_emergencia_nombre }} - {{ solicitud.contacto_emergencia_telefono }}</p>
+          <p class="muted">Autorización registrada para el uso de estos datos durante las actividades del club.</p>
+        </section>
+      {% else %}
+        <section class="health-record">
+          <h2>Información de salud y emergencia</h2>
+          <p>No se informó una condición de salud que requiera atención especial.</p>
+          {% if solicitud.contacto_emergencia_nombre or solicitud.contacto_emergencia_telefono %}
+            <p><strong>Contacto de emergencia:</strong> {{ solicitud.contacto_emergencia_nombre }} - {{ solicitud.contacto_emergencia_telefono }}</p>
+          {% endif %}
+        </section>
+      {% endif %}
+    </div>
+  </article>
+
   {% if solicitud.estado == "pendiente" or solicitud.estado == "entrevista_programada" %}
     <div class="solicitud-actions">
       <article class="card solicitud-action-card">

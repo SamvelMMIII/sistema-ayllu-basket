@@ -85,6 +85,9 @@
               <th>Contacto</th>
               <th>Acción</th>
             {% endif %}
+            {% if puede_ver_datos_salud %}
+              <th>Salud</th>
+            {% endif %}
           </tr>
         </thead>
 
@@ -135,16 +138,37 @@
                     <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar
                   </a>
                   {% if puede_ver_pagos %}
-                    <a href="{% url 'gestion:historial_pagos_jugador' jugador.pk %}" class="btn btn-sm btn-light">
+                    <a href="{% url 'pagos:historial_pagos_jugador' jugador.pk %}" class="btn btn-sm btn-light">
                       <i class="bi bi-cash-coin"></i> Pagos
                     </a>
+                  {% endif %}
+                </td>
+              {% endif %}
+              {% if puede_ver_datos_salud %}
+                <td>
+                  {% if jugador.tiene_condicion_salud %}
+                    <span class="health-badge">Atención especial</span>
+                    <details class="health-details">
+                      <summary>Salud y emergencia</summary>
+                      <p>{{ jugador.detalle_salud|linebreaksbr }}</p>
+                      {% if jugador.contacto_emergencia_nombre or jugador.contacto_emergencia_telefono %}
+                        <p><strong>Contacto:</strong> {{ jugador.contacto_emergencia_nombre }} - {{ jugador.contacto_emergencia_telefono }}</p>
+                      {% endif %}
+                    </details>
+                  {% elif jugador.contacto_emergencia_nombre or jugador.contacto_emergencia_telefono %}
+                    <details class="health-details">
+                      <summary>Contacto de emergencia</summary>
+                      <p>{{ jugador.contacto_emergencia_nombre }} - {{ jugador.contacto_emergencia_telefono }}</p>
+                    </details>
+                  {% else %}
+                    <span class="muted">Sin indicaciones</span>
                   {% endif %}
                 </td>
               {% endif %}
             </tr>
           {% empty %}
             <tr>
-              <td colspan="{% if puede_gestionar %}7{% else %}4{% endif %}" class="table-empty">
+              <td colspan="{{ columnas_jugadores }}" class="table-empty">
                 {% if query or categoria_id %}
                   No hay jugadores que coincidan con esos filtros.
                 {% else %}
