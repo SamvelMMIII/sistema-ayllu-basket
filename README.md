@@ -1,32 +1,37 @@
 # Ayllu Basket
 
-Sistema web para la gestión del club, desarrollado con Django 5.2.
+Sistema web para gestionar jugadores, inscripciones, pagos y actividades deportivas del club. Desarrollado con Django 5.2.
 
 ## Requisitos
 
 - Python 3.12
 - Pipenv
 
-## Puesta en marcha
+## Instalación local
 
-En PowerShell, desde la carpeta del proyecto:
+Desde PowerShell, en la carpeta del proyecto:
 
-~~~powershell
+```powershell
 pipenv sync
 Copy-Item .env.example .env
 pipenv run python manage.py migrate
 pipenv run python manage.py createsuperuser
 pipenv run python manage.py runserver
-~~~
+```
 
-Antes de iniciar, revisa .env y configura SECRET_KEY. El proyecto usa SQLite para el entorno local. Durante el desarrollo, los correos se muestran en la terminal del servidor.
+Configura `SECRET_KEY` en `.env` antes de iniciar. El proyecto usa SQLite local y, durante el desarrollo, los correos aparecen en la terminal de `runserver`.
+
+## Módulos
+
+- `cuentas`: acceso, perfiles y notificaciones.
+- `gestion`: jugadores, categorías e inscripciones.
+- `deportiva`: ligas, temporadas, entrenamientos y asistencia.
+- `pagos`: mensualidades, historial y Webpay Plus.
 
 ## Accesos
 
-- Inicio público: http://127.0.0.1:8000/
+- Sitio público: http://127.0.0.1:8000/
 - Solicitud de inscripción: http://127.0.0.1:8000/inscripcion/solicitar/
-- Administración de Django: http://127.0.0.1:8000/admin/
+- Administración Django: http://127.0.0.1:8000/admin/
 
-Las solicitudes de inscripción quedan pendientes hasta que el personal autorizado las revise. Los roles del club se administran desde Cuentas > Perfiles de usuario en Django Admin.
-
-La base local y el archivo .env están excluidos de Git.
+Los roles del club se administran desde **Cuentas > Perfiles de usuario** en Django Admin.
