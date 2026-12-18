@@ -170,12 +170,42 @@
   margin: 0 auto;
 }
 
+.assignment-card {
+  overflow: hidden;
+  border-color: #d5dbe1;
+}
+
 .category-form-body {
   padding: 24px;
 }
 
 .category-form-grid {
-  row-gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: 24px;
+  row-gap: 22px;
+}
+
+.category-form-grid .form-field {
+  min-width: 0;
+}
+
+.category-form-grid .field {
+  width: 100%;
+}
+
+.category-coach-field {
+  grid-column: 1 / -1;
+}
+
+.category-coach-field select.field {
+  height: auto;
+  min-height: 118px;
+  padding: 8px 12px;
+}
+
+.category-coach-field option {
+  padding: 5px 4px;
 }
 
 .category-field-error,
@@ -200,13 +230,101 @@
   border-top: 1px solid var(--line);
 }
 
+.assignment-trainer-field {
+  max-width: 520px;
+  margin-bottom: 22px;
+}
+
+.assignment-all-field {
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfaf9;
+}
+
+.assignment-all-field label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.assignment-all-field input,
+.category-checkbox-list input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--wine);
+}
+
+.assignment-all-field .card-subtitle,
+.assignment-category-field .card-subtitle {
+  margin: 6px 0 0 26px;
+}
+
+.assignment-category-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.assignment-category-field legend {
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.category-checkbox-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-checkbox-list li {
+  min-width: 0;
+  list-style: none;
+}
+
+.category-checkbox-list label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.category-checkbox-list label:hover {
+  border-color: var(--orange);
+  background: #fffaf6;
+}
+
 @media (max-width: 600px) {
+  .category-form-grid {
+    grid-template-columns: 1fr;
+    row-gap: 18px;
+  }
+
+  .category-coach-field {
+    grid-column: auto;
+  }
+
   .category-form-body {
     padding: 18px 16px;
   }
 
   .category-form-actions {
     flex-wrap: wrap;
+  }
+
+  .category-checkbox-list {
+    grid-template-columns: 1fr;
   }
 }
 

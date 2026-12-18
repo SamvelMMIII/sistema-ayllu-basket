@@ -175,3 +175,89 @@
     grid-column: auto;
   }
 }
+
+.health-form-section {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand);
+  border-radius: 12px;
+  background: var(--surface-soft, #faf8f6);
+}
+
+.health-form-section h3 {
+  margin: 0;
+}
+
+.health-form-section .form-hint {
+  margin: -8px 0 0;
+}
+
+.health-check-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.health-check-field input[type="checkbox"] {
+  margin-top: 4px;
+}
+
+.health-check-field label {
+  margin: 0;
+}
+
+.health-record-card {
+  margin-top: 18px;
+}
+
+.health-record {
+  display: grid;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.health-record h2,
+.health-record p {
+  margin: 0;
+}
+
+.health-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid #e8b6b2;
+  border-radius: 6px;
+  background: #fff0ef;
+  color: #842d2c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.health-details {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.health-details summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.health-details p {
+  margin: 6px 0 0;
+  color: var(--ink);
+  white-space: normal;
+}
+
+.attendance-health {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin-top: 6px;
+}

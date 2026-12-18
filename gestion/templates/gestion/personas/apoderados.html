@@ -52,8 +52,8 @@
               <td>{{ apoderado.telefono }}</td>
               <td>{{ apoderado.correo }}</td>
               <td style="text-align:right; white-space:nowrap;">
-                <a href="{% url 'gestion:apoderado_detalle' apoderado.pk %}" class="btn btn-light" title="Ver"><i class="bi bi-eye"></i></a>
-                <a href="{% url 'gestion:editar_apoderado' apoderado.pk %}" class="btn btn-light" title="Editar"><i class="bi bi-pencil"></i></a>
+                <a href="{% url 'gestion:apoderado_detalle' apoderado.pk %}" class="btn btn-light">Ver</a>
+                <a href="{% url 'gestion:editar_apoderado' apoderado.pk %}" class="btn btn-light">Editar</a>
               </td>
             </tr>
           {% empty %}
