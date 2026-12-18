@@ -9,7 +9,6 @@ from .models import (
     HistoriaClub,
     HitoClub,
     Jugador,
-    Mensualidad,
     RAMA_PERSONA_CHOICES,
     SolicitudInscripcion,
 )
@@ -738,24 +737,3 @@ class HitoClubForm(forms.ModelForm):
             "orden": "Orden de aparición",
             "publicado": "Mostrar en la página pública",
         }
-
-class RegistrarPagoForm(forms.Form):
-    monto = forms.DecimalField(
-        label="Monto del pago (CLP)",
-        min_value=1,
-        max_digits=10,
-        decimal_places=0,
-        error_messages={
-            "min_value": "El monto debe ser mayor que $0.",
-            "max_digits": "El monto supera el máximo permitido.",
-            "max_decimal_places": "Ingresa el monto en pesos enteros, sin decimales.",
-        },
-        widget=forms.NumberInput(
-            attrs={"class": "field", "min": "1", "step": "1"}
-        ),
-    )
-    medio_pago = forms.ChoiceField(
-        label="Medio de pago",
-        choices=Mensualidad.MEDIOS_PAGO,
-        widget=forms.Select(attrs={"class": "field"}),
-    )

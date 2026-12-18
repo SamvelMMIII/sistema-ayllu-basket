@@ -23,13 +23,6 @@ from .views.inscripciones import (
     revisar_solicitud,
     solicitudes_inscripcion,
 )
-from .views.pagos import (
-    deudores,
-    historial_pagos_jugador,
-    mis_pagos,
-    pagos,
-    registrar_pago,
-)
 from .views.personas import (
     apoderado_detalle,
     apoderados,
@@ -70,8 +63,6 @@ urlpatterns = [
     path("categorias/", categorias, name="categorias"),
     path("categorias/asignar-entrenador/", asignar_entrenador, name="asignar_entrenador"),
     path("calendario/", calendario, name="calendario"),
-    path("pagos/", pagos, name="pagos"),
-    path("mi-cuenta/pagos/", mis_pagos, name="mis_pagos"),
     path("usuarios/", usuarios, name="usuarios"),
     path("apoderados/", apoderados, name="apoderados"),
     path("apoderados/registrar/", registrar_apoderado, name="registrar_apoderado"),
@@ -81,7 +72,4 @@ urlpatterns = [
     path("categorias/<int:categoria_id>/eliminar/", eliminar_categoria, name="eliminar_categoria"),
     path("apoderados/<int:apoderado_id>/", apoderado_detalle, name="apoderado_detalle"),
     path("apoderados/<int:apoderado_id>/editar/", editar_apoderado, name="editar_apoderado"),
-    path("pagos/<int:mensualidad_id>/registrar/", registrar_pago, name="registrar_pago"),
-    path("pagos/jugador/<int:jugador_id>/", historial_pagos_jugador, name="historial_pagos_jugador"),
-    path("pagos/deudores/", deudores, name="deudores"),
 ]
