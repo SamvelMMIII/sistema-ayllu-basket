@@ -197,3 +197,250 @@
     padding: 32px 24px 36px;
   }
 }
+
+.health-form-section {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand);
+  border-radius: 12px;
+  background: var(--surface-soft, #faf8f6);
+}
+
+.health-form-section h3 {
+  margin: 0;
+}
+
+.health-form-section .form-hint {
+  margin: -8px 0 0;
+}
+
+.health-check-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.health-check-field input[type="checkbox"] {
+  margin-top: 4px;
+}
+
+.health-check-field label {
+  margin: 0;
+}
+
+.health-record-card {
+  margin-top: 18px;
+}
+
+.health-record {
+  display: grid;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.health-record h2,
+.health-record p {
+  margin: 0;
+}
+
+.health-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid #e8b6b2;
+  border-radius: 6px;
+  background: #fff0ef;
+  color: #842d2c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.health-details {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.health-details summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.health-details p {
+  margin: 6px 0 0;
+  color: var(--ink);
+  white-space: normal;
+}
+
+.attendance-health {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+/* Health section layout */
+.health-form-section {
+  gap: 16px;
+  padding: 22px;
+  border-color: #e7ddd5;
+  border-left: 4px solid var(--wine);
+  border-radius: 14px;
+  background: #faf7f4;
+}
+
+.health-form-section h3 {
+  color: var(--ink);
+  font-size: 19px;
+}
+
+.auth-form .health-form-section > .form-hint {
+  max-width: 48ch;
+  margin: -10px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.auth-form .health-form-section .health-check-field {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 10px;
+  padding: 11px 12px;
+  border: 1px solid #e9dfd8;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.auth-form .health-form-section .health-check-field input[type="checkbox"] {
+  grid-column: 1;
+  grid-row: 1;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--wine);
+}
+
+.auth-form .health-form-section .health-check-field label {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.auth-form .health-form-section .health-check-field .errorlist {
+  grid-column: 2;
+  margin: 2px 0 0;
+}
+
+.auth-form .health-form-section .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.auth-form .health-form-section .form-field {
+  min-width: 0;
+}
+
+.auth-form .health-form-section .field {
+  width: 100%;
+}
+
+.auth-form .health-form-section textarea.field {
+  height: auto;
+  min-height: 104px;
+  padding: 12px 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+@media (max-width: 520px) {
+  .health-form-section {
+    padding: 16px;
+  }
+
+  .auth-form .health-form-section .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* Registration form layout */
+.auth-card.auth-registration {
+  width: min(1320px, 100%);
+  grid-template-columns: .68fr 1.32fr;
+}
+
+.auth-card.auth-registration .auth-panel {
+  align-self: stretch;
+  padding: 42px clamp(32px, 4vw, 58px);
+}
+
+.registration-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  row-gap: 14px;
+}
+
+.registration-fields {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.registration-fields > h3,
+.registration-fields > .form-hint {
+  grid-column: 1 / -1;
+}
+
+.registration-fields > h3:not(:first-child) {
+  margin-top: 4px;
+}
+
+.auth-form.registration-form .health-form-section,
+.auth-form.registration-form > .btn {
+  grid-column: 1 / -1;
+}
+
+.auth-form.registration-form > .btn {
+  margin-top: 0;
+}
+
+.auth-card.auth-registration .auth-panel > p:not(.auth-switch) {
+  max-width: 66ch;
+  margin-bottom: 22px;
+}
+
+@media (max-width: 760px) {
+  .auth-card.auth-registration .auth-panel {
+    padding: 30px 24px 34px;
+  }
+}
+
+@media (max-width: 560px) {
+  .registration-fields,
+  .registration-form {
+    grid-template-columns: 1fr;
+  }
+
+  .registration-fields > h3,
+  .registration-fields > .form-hint,
+  .auth-form.registration-form .health-form-section,
+  .auth-form.registration-form > .btn {
+    grid-column: 1;
+  }
+
+  .auth-form.registration-form .health-form-section .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auth-form.registration-form .registration-fields > h3 {
+  margin: 2px 0 0;
+}

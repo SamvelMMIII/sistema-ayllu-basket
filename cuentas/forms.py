@@ -33,6 +33,7 @@ class InicioSesionForm(AuthenticationForm):
                 "class": "field",
                 "autocomplete": "current-password",
                 "placeholder": "Tu contraseña",
+                "data-toggle-password-on-input": "true",
             }
         ),
     )
