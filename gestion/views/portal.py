@@ -5,7 +5,9 @@ from django.utils import timezone
 
 from deportiva.models import Entrenamiento, Partido
 
-from ..models import Apoderado, Categoria, Jugador, Mensualidad, SolicitudInscripcion
+from ..models import Apoderado, Categoria, Jugador, SolicitudInscripcion
+from pagos.models import Mensualidad
+from ..permisos import _categorias_entrenador
 
 
 @login_required(login_url="cuentas:login")
@@ -38,9 +40,14 @@ def home(request):
             Q(fecha__gt=hoy)
             | Q(fecha=hoy, hora_termino__gte=hora_actual)
         ).order_by("fecha", "hora_inicio")
+        jugadores = Jugador.objects.all()
+        if perfil.rol == "entrenador" and not request.user.is_superuser:
+            categorias_entrenador = _categorias_entrenador(request)
+            sesiones = sesiones.filter(categoria__in=categorias_entrenador)
+            jugadores = jugadores.filter(categoria__in=categorias_entrenador)
 
         contexto = {
-            "total_jugadores": Jugador.objects.count(),
+            "total_jugadores": jugadores.count(),
             "total_entrenamientos_proximos": sesiones.count(),
             "proximos_entrenamientos": sesiones[:5],
         }
@@ -155,6 +162,12 @@ def calendario(request):
             categoria_id__in=categorias_jugadores
         )
         partidos = partidos.filter(categoria_id__in=categorias_jugadores)
+    elif not request.user.is_superuser and perfil and perfil.rol == "entrenador":
+        categorias_entrenador = _categorias_entrenador(request)
+        entrenamientos = entrenamientos.filter(
+            categoria__in=categorias_entrenador
+        )
+        partidos = partidos.filter(categoria__in=categorias_entrenador)
 
     eventos = []
     for entrenamiento in entrenamientos:

@@ -1,0 +1,103 @@
+.account-status-confirm {
+  border-width: 1px;
+  border-style: solid;
+}
+
+.account-status-confirm.btn-danger {
+  border-color: #7f1e1e;
+}
+
+.account-status-confirm.btn-primary {
+  border-color: #49121a;
+}
+
+.user-actions {
+  white-space: nowrap;
+}
+
+.user-actions .btn + .btn {
+  margin-left: 6px;
+}
+
+.account-status-card {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.account-status-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--wine);
+  border-radius: 10px;
+  background: var(--surface-soft, #faf8f6);
+}
+
+.account-status-notice--disable {
+  border-left-color: #a12828;
+}
+
+.account-status-notice--enable {
+  border-left-color: var(--green);
+}
+
+.account-status-notice > i {
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+  color: var(--wine);
+  font-size: 19px;
+}
+
+.account-status-notice--disable > i {
+  color: #a12828;
+}
+
+.account-status-notice--enable > i {
+  color: var(--green);
+}
+
+.account-status-notice h5,
+.account-status-notice p {
+  margin-top: 0;
+}
+
+.account-status-notice h5 {
+  margin-bottom: 7px;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.account-status-notice p {
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.account-status-notice small {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.account-status-form {
+  margin-top: 22px;
+}
+
+.account-status-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 520px) {
+  .account-status-actions {
+    flex-direction: column-reverse;
+  }
+
+  .account-status-actions .btn {
+    width: 100%;
+  }
+}

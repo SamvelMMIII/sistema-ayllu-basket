@@ -6,7 +6,7 @@
 {% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'gestion/recursos/css/categorias.css' %}" />
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/categorias.css' %}?v=2" />
 {% endblock %}
 
 {% block topbar_title %}
@@ -100,6 +100,15 @@
             <label for="{{ form.precio_mensualidad.id_for_label }}">{{ form.precio_mensualidad.label }}</label>
             {{ form.precio_mensualidad }}
             {% for error in form.precio_mensualidad.errors %}
+              <p class="category-field-error">{{ error }}</p>
+            {% endfor %}
+          </div>
+
+          <div class="form-field category-coach-field">
+            <label for="{{ form.entrenadores.id_for_label }}">{{ form.entrenadores.label }}</label>
+            {{ form.entrenadores }}
+            <p class="card-subtitle">Solo las cuentas asignadas podrán consultar esta categoría y tomar asistencia.</p>
+            {% for error in form.entrenadores.errors %}
               <p class="category-field-error">{{ error }}</p>
             {% endfor %}
           </div>

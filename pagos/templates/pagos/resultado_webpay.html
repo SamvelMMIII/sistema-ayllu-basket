@@ -1,0 +1,63 @@
+{% extends 'gestion/base.html' %}
+{% load static l10n %}
+
+{% block title %}Resultado del pago | Ayllu Basket{% endblock %}
+{% block topbar_title %}Resultado del pago{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'pagos/recursos/css/pagos.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+  <main class="webpay-result">
+    <article class="card webpay-result-card {% if exitoso %}webpay-result-card--success{% else %}webpay-result-card--pending{% endif %}">
+      <div class="webpay-result-icon" aria-hidden="true">
+        {% if exitoso %}
+          <i class="bi bi-check-lg"></i>
+        {% else %}
+          <i class="bi bi-exclamation-lg"></i>
+        {% endif %}
+      </div>
+
+      <p class="eyebrow">Mi cuenta / Pagos</p>
+      <h1>{% if exitoso %}¡Pago realizado con éxito!{% else %}Pago no confirmado{% endif %}</h1>
+      <p class="webpay-result-message">{{ mensaje }}</p>
+
+      {% if intento %}
+        <dl class="webpay-result-details">
+          <div>
+            <dt>Jugador</dt>
+            <dd>{{ intento.mensualidad.jugador.nombre_completo }}</dd>
+          </div>
+          <div>
+            <dt>Mensualidad</dt>
+            <dd>{{ intento.mensualidad.get_mes_display }} {{ intento.mensualidad.anio }}</dd>
+          </div>
+          <div>
+            <dt>Número de operación</dt>
+            <dd>{{ intento.orden_compra }}</dd>
+          </div>
+          <div>
+            <dt>Monto</dt>
+            <dd>${{ intento.monto|localize }} CLP</dd>
+          </div>
+          <div>
+            <dt>Estado</dt>
+            <dd>
+              <span class="webpay-result-status {% if exitoso %}webpay-result-status--success{% else %}webpay-result-status--pending{% endif %}">
+                {{ intento.get_estado_display }}
+              </span>
+            </dd>
+          </div>
+        </dl>
+      {% endif %}
+
+      <div class="webpay-result-actions">
+        <a class="btn btn-primary" href="{% url 'pagos:mis_pagos' %}">Volver a mis pagos</a>
+        {% if exitoso and intento %}
+          <a class="btn btn-light" href="{% url 'pagos:comprobante_pago' intento.mensualidad_id %}">Ver comprobante</a>
+        {% endif %}
+      </div>
+    </article>
+  </main>
+{% endblock %}

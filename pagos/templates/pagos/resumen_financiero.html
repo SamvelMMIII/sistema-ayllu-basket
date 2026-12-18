@@ -1,0 +1,93 @@
+{% extends 'gestion/base.html' %}
+{% load static l10n %}
+
+{% block title %}Resumen financiero | Ayllu Basket{% endblock %}
+{% block topbar_title %}Resumen financiero{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'pagos/recursos/css/pagos.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión financiera / Club</p>
+      <h1>Resumen financiero</h1>
+      <p>Totales históricos del club al {{ hoy|date:"d/m/Y" }}. Montos en pesos chilenos.</p>
+    </div>
+    {% if puede_ver_pagos %}
+      <div class="actions">
+        <a href="{% url 'pagos:pagos' %}" class="btn btn-light">Volver a pagos</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="payment-summary finance-summary" aria-label="Totales financieros del club">
+    <article class="card payment-stat payment-stat--paid">
+      <div class="card-body">
+        <h2 class="card-title">${{ total_recaudado|default:0|localize }}</h2>
+        <p class="card-subtitle">Total recaudado</p>
+      </div>
+    </article>
+    <article class="card payment-stat payment-stat--pending">
+      <div class="card-body">
+        <h2 class="card-title">${{ por_cobrar|default:0|localize }}</h2>
+        <p class="card-subtitle">Por cobrar con monto asignado</p>
+      </div>
+    </article>
+    <article class="card payment-stat payment-stat--overdue">
+      <div class="card-body">
+        <h2 class="card-title">${{ monto_vencido|default:0|localize }}</h2>
+        <p class="card-subtitle">Cuotas vencidas</p>
+      </div>
+    </article>
+    <article class="card payment-stat">
+      <div class="card-body">
+        <h2 class="card-title">{{ cuotas_sin_monto|default:0 }}</h2>
+        <p class="card-subtitle">Cuotas sin monto asignado</p>
+      </div>
+    </article>
+  </section>
+
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Resumen por mensualidad</h2>
+        <p class="card-subtitle">Últimos 12 períodos registrados</p>
+      </div>
+    </div>
+    <div class="card-body table-wrap">
+      <table class="payment-table">
+        <thead>
+          <tr>
+            <th>Período</th>
+            <th>Recaudado</th>
+            <th>Por cobrar</th>
+            <th>Vencido</th>
+            <th>Cuotas pagadas</th>
+            <th>Cuotas pendientes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for periodo in periodos %}
+            <tr>
+              <td>{{ periodo.mes|stringformat:"02d" }}/{{ periodo.anio }}</td>
+              <td>${{ periodo.recaudado|default:0|localize }}</td>
+              <td>${{ periodo.por_cobrar|default:0|localize }}</td>
+              <td>${{ periodo.vencido|default:0|localize }}</td>
+              <td>{{ periodo.pagadas }}</td>
+              <td>{{ periodo.pendientes }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td class="payment-empty" colspan="6">
+                <strong>Aún no hay mensualidades registradas.</strong>
+                El resumen aparecerá cuando se generen cuotas.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+{% endblock %}

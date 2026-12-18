@@ -1,0 +1,34 @@
+{% extends 'gestion/base.html' %}
+{% load l10n %}
+
+{% block title %}Continuar pago | Ayllu Basket{% endblock %}
+{% block topbar_title %}Pago de mensualidad{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Mi cuenta / Pagos</p>
+      <h1>Continuar pago</h1>
+      <p>Serás enviado a Webpay Plus para completar el pago de forma segura.</p>
+    </div>
+  </section>
+
+  <article class="card payment-form-card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">{{ intento.mensualidad.get_mes_display }} {{ intento.mensualidad.anio }}</h2>
+        <p class="card-subtitle">{{ intento.mensualidad.jugador.nombre_completo }}</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="payment-webpay-amount">Monto: ${{ intento.monto|localize }} CLP</p>
+      <form method="post" action="{{ intento.url_webpay }}">
+        <input type="hidden" name="token_ws" value="{{ intento.token }}">
+        <div class="payment-form-actions">
+          <a class="btn btn-light" href="{% url 'pagos:mis_pagos' %}">Cancelar</a>
+          <button class="btn btn-primary" type="submit">Ir a Webpay</button>
+        </div>
+      </form>
+    </div>
+  </article>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Asignar entrenador | Ayllu Basket{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'gestion/recursos/css/categorias.css' %}?v=10" />
+{% endblock %}
+
+{% block topbar_title %}Asignar entrenador{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">
+        Administración / <a href="{% url 'gestion:categorias' %}">Categorías</a> / Asignar entrenador
+      </p>
+      <h1>Asignar entrenador a categorías</h1>
+      <p>El entrenador podrá consultar las categorías asignadas y registrar asistencia.</p>
+    </div>
+    <div class="actions">
+      <a href="{% url 'gestion:categorias' %}" class="btn btn-light">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Volver a categorías
+      </a>
+    </div>
+  </section>
+
+  <article class="card category-form-card assignment-card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Datos de asignación</h2>
+        <p class="card-subtitle">Las asignaciones existentes se conservarán.</p>
+      </div>
+    </div>
+    <div class="card-body category-form-body">
+      <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="category-form-errors">
+            {% for error in form.non_field_errors %}
+              <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="form-field assignment-trainer-field">
+          <label for="{{ form.entrenador.id_for_label }}">{{ form.entrenador.label }}</label>
+          {{ form.entrenador }}
+          {% for error in form.entrenador.errors %}
+            <p class="category-field-error">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <div class="assignment-all-field">
+          <label for="{{ form.todas_las_categorias.id_for_label }}">
+            {{ form.todas_las_categorias }}
+            {{ form.todas_las_categorias.label }}
+          </label>
+          <p class="card-subtitle">Marca para elegir todas; si no, selecciona categorías específicas.</p>
+        </div>
+
+        <fieldset class="assignment-category-field">
+          <legend>{{ form.categorias.label }}</legend>
+          <p class="card-subtitle">Si no marcas la opción anterior, selecciona las categorías que tendrá a cargo.</p>
+          {{ form.categorias }}
+          {% for error in form.categorias.errors %}
+            <p class="category-field-error">{{ error }}</p>
+          {% endfor %}
+        </fieldset>
+
+        <div class="category-form-actions">
+          <a href="{% url 'gestion:categorias' %}" class="btn btn-light">Cancelar</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg" aria-hidden="true"></i>
+            Guardar asignación
+          </button>
+        </div>
+      </form>
+    </div>
+  </article>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'gestion/recursos/js/asignacion_categorias.js' %}?v=1"></script>
+{% endblock %}

@@ -65,7 +65,7 @@
         </div>
       </div>
       <div class="card-body actions">
-        <a class="btn btn-light" href="{% url 'gestion:mis_pagos' %}">
+        <a class="btn btn-light" href="{% url 'pagos:mis_pagos' %}">
           <i class="bi bi-wallet2"></i> Historial de pagos
         </a>
         <a class="btn btn-light" href="{% url 'deportiva:mi_asistencia' %}">
@@ -210,6 +210,9 @@
         </a>
         <a class="btn btn-light" href="{% url 'gestion:calendario' %}">
           <i class="bi bi-calendar-event"></i> Calendario
+        </a>
+        <a class="btn btn-light" href="{% url 'pagos:resumen_financiero' %}">
+          <i class="bi bi-bar-chart-line"></i> Resumen financiero
         </a>
       </div>
     </article>
@@ -370,10 +373,13 @@
         </div>
       </div>
       <div class="card-body actions">
-        <a class="btn btn-primary" href="{% url 'gestion:pagos' %}">
+        <a class="btn btn-primary" href="{% url 'pagos:pagos' %}">
           <i class="bi bi-wallet2"></i> Revisar pagos
         </a>
-        <a class="btn btn-light" href="{% url 'gestion:deudores' %}">
+        <a class="btn btn-light" href="{% url 'pagos:resumen_financiero' %}">
+          <i class="bi bi-bar-chart-line"></i> Resumen financiero
+        </a>
+        <a class="btn btn-light" href="{% url 'pagos:deudores' %}">
           <i class="bi bi-exclamation-circle"></i> Ver cuotas pendientes
         </a>
         <a class="btn btn-light" href="{% url 'gestion:jugadores' %}">

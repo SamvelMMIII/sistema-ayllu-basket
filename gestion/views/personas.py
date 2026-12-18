@@ -10,8 +10,11 @@ from ..accesos import _crear_cuenta_de_acceso, _enviar_enlace_activacion
 from ..forms import ActualizarJugadorForm, ApoderadoForm, JugadorForm
 from ..models import Apoderado, Categoria, Jugador
 from ..permisos import (
+    _categorias_entrenador,
     _usuario_puede_consultar_jugadores,
+    _usuario_puede_editar_datos_salud,
     _usuario_puede_gestionar,
+    _usuario_puede_ver_datos_salud,
 )
 from ..reglas import _categoria_por_nacimiento, _es_menor_de_edad
 
@@ -22,13 +25,23 @@ def jugadores(request):
         return redirect("cuentas:sin_permiso")
 
     perfil = getattr(request.user, "perfil", None)
-    es_entrenador = bool(perfil and perfil.rol == "entrenador")
+    es_entrenador = bool(
+        not request.user.is_superuser
+        and perfil
+        and perfil.rol == "entrenador"
+    )
     query = request.GET.get("q", "").strip()
     categoria_id = request.GET.get("categoria", "").strip()
 
     lista_jugadores = Jugador.objects.select_related("categoria").order_by(
         "nombre_completo"
     )
+    categorias_visibles = Categoria.objects.order_by("nombre_categoria")
+    if es_entrenador:
+        categorias_visibles = _categorias_entrenador(request)
+        lista_jugadores = lista_jugadores.filter(
+            categoria__in=categorias_visibles
+        )
     if not es_entrenador:
         lista_jugadores = lista_jugadores.select_related(
             "apoderado",
@@ -62,13 +75,20 @@ def jugadores(request):
 
     return render(request, "gestion/personas/jugadores.html", {
         "jugadores": lista_jugadores,
-        "categorias": Categoria.objects.order_by("nombre_categoria"),
+        "categorias": categorias_visibles,
         "query": query,
         "categoria_id": categoria_id,
         "categoria_seleccionada": categoria_seleccionada,
-        "total_jugadores": Jugador.objects.count(),
+        "total_jugadores": lista_jugadores.count(),
         "puede_gestionar": _usuario_puede_gestionar(request),
         "es_entrenador": es_entrenador,
+        "puede_ver_datos_salud": _usuario_puede_ver_datos_salud(request),
+        "columnas_jugadores": (
+            3
+            + int(es_entrenador)
+            + (4 if _usuario_puede_gestionar(request) else 0)
+            + int(_usuario_puede_ver_datos_salud(request))
+        ),
     })
 
 
@@ -79,6 +99,15 @@ def registrar_jugador(request):
 
     if request.method == "POST":
         form = JugadorForm(request.POST)
+        if not _usuario_puede_editar_datos_salud(request):
+            for campo in (
+                "tiene_condicion_salud",
+                "detalle_salud",
+                "contacto_emergencia_nombre",
+                "contacto_emergencia_telefono",
+                "autoriza_uso_datos_salud",
+            ):
+                form.fields.pop(campo, None)
         if form.is_valid():
             jugador = form.save(commit=False)
             categoria = _categoria_por_nacimiento(
@@ -138,7 +167,19 @@ def registrar_jugador(request):
                 )
     else:
         form = JugadorForm()
-    return render(request, "gestion/personas/registrar_jugador.html", {"form": form})
+        if not _usuario_puede_editar_datos_salud(request):
+            for campo in (
+                "tiene_condicion_salud",
+                "detalle_salud",
+                "contacto_emergencia_nombre",
+                "contacto_emergencia_telefono",
+                "autoriza_uso_datos_salud",
+            ):
+                form.fields.pop(campo, None)
+    return render(request, "gestion/personas/registrar_jugador.html", {
+        "form": form,
+        "puede_editar_datos_salud": _usuario_puede_editar_datos_salud(request),
+    })
 
 
 @login_required(login_url="cuentas:login")
@@ -152,6 +193,15 @@ def editar_jugador(request, jugador_id):
     )
     if request.method == "POST":
         form = ActualizarJugadorForm(request.POST, instance=jugador)
+        if not _usuario_puede_editar_datos_salud(request):
+            for campo in (
+                "tiene_condicion_salud",
+                "detalle_salud",
+                "contacto_emergencia_nombre",
+                "contacto_emergencia_telefono",
+                "autoriza_uso_datos_salud",
+            ):
+                form.fields.pop(campo, None)
         if form.is_valid():
             jugador = form.save()
             if jugador.apoderado and form.cleaned_data["correo_contacto"]:
@@ -174,10 +224,20 @@ def editar_jugador(request, jugador_id):
             return redirect("gestion:jugadores")
     else:
         form = ActualizarJugadorForm(instance=jugador)
+        if not _usuario_puede_editar_datos_salud(request):
+            for campo in (
+                "tiene_condicion_salud",
+                "detalle_salud",
+                "contacto_emergencia_nombre",
+                "contacto_emergencia_telefono",
+                "autoriza_uso_datos_salud",
+            ):
+                form.fields.pop(campo, None)
 
     return render(request, "gestion/personas/editar_jugador.html", {
         "form": form,
         "jugador": jugador,
+        "puede_editar_datos_salud": _usuario_puede_editar_datos_salud(request),
     })
 
 

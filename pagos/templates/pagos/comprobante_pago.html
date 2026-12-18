@@ -1,0 +1,68 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Comprobante de pago | Ayllu Basket{% endblock %}
+{% block topbar_title %}Comprobante de pago{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'pagos/recursos/css/pagos.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading receipt-heading">
+    <div>
+      <p class="eyebrow">Mi cuenta / Pagos</p>
+      <h1>Comprobante de pago</h1>
+      <p>Registro de la mensualidad pagada en Ayllu Basket.</p>
+    </div>
+    <div class="actions receipt-actions">
+      <button class="btn btn-primary" type="button" onclick="window.print()">
+        <i class="bi bi-printer"></i> Imprimir o guardar
+      </button>
+      <a class="btn btn-light" href="{% url 'pagos:mis_pagos' %}">Volver a mis pagos</a>
+    </div>
+  </section>
+
+  <article class="card payment-receipt">
+    <div class="card-head receipt-header">
+      <div>
+        <h2 class="card-title">Ayllu Basket</h2>
+        <p class="card-subtitle">Comprobante interno N.º {{ mensualidad.pk }}</p>
+      </div>
+      <span class="badge bg-success">Pago registrado</span>
+    </div>
+    <div class="card-body">
+      <dl class="receipt-details">
+        <div>
+          <dt>Jugador</dt>
+          <dd>{{ mensualidad.jugador.nombre_completo }}</dd>
+        </div>
+        <div>
+          <dt>RUT</dt>
+          <dd>{{ mensualidad.jugador.rut_jugador }}</dd>
+        </div>
+        <div>
+          <dt>Categoría</dt>
+          <dd>{{ mensualidad.jugador.categoria.nombre_categoria|default:"Sin categoría asignada" }}</dd>
+        </div>
+        <div>
+          <dt>Mensualidad</dt>
+          <dd>{{ mensualidad.get_mes_display }} {{ mensualidad.anio }}</dd>
+        </div>
+        <div>
+          <dt>Monto pagado</dt>
+          <dd>${{ monto_formateado }} CLP</dd>
+        </div>
+        <div>
+          <dt>Medio de pago</dt>
+          <dd>{{ mensualidad.get_medio_pago_display|default:"No informado" }}</dd>
+        </div>
+        <div>
+          <dt>Fecha de pago</dt>
+          <dd>{% if mensualidad.fecha_pago %}{{ mensualidad.fecha_pago|date:"d/m/Y H:i" }}{% else %}No registrada{% endif %}</dd>
+        </div>
+      </dl>
+      <p class="receipt-note">Este comprobante refleja el pago registrado por el club.</p>
+    </div>
+  </article>
+{% endblock %}

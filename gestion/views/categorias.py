@@ -6,11 +6,13 @@ from django.views.decorators.http import require_POST
 
 from cuentas import notificaciones as messages
 
-from ..forms import CategoriaForm
+from ..forms import AsignarEntrenadorForm, CategoriaForm
 from ..models import RAMA_CHOICES, Categoria, Jugador
 from ..permisos import (
+    _categorias_entrenador,
     _usuario_puede_consultar_jugadores,
     _usuario_puede_gestionar,
+    _usuario_puede_ver_datos_salud,
 )
 
 
@@ -35,6 +37,8 @@ def categorias(request):
         categorias = categorias.filter(
             pk__in=jugadores_vinculados.values("categoria_id")
         )
+    elif not request.user.is_superuser and perfil and perfil.rol == "entrenador":
+        categorias = _categorias_entrenador(request)
 
     categorias_club = sorted(
         categorias,
@@ -81,17 +85,63 @@ def categorias(request):
             "grupos_categorias": grupos_categorias,
             "temporada": temporada,
             "total_categorias": len(categorias_club),
-            "total_jugadores": Jugador.objects.count(),
+            "total_jugadores": (
+                Jugador.objects.filter(categoria__in=categorias_club).count()
+                if perfil and perfil.rol == "entrenador"
+                else Jugador.objects.count()
+            ),
             "puede_gestionar": _usuario_puede_gestionar(request),
             "puede_consultar_jugadores": _usuario_puede_consultar_jugadores(request),
             "puede_ver_detalle_categoria": (
                 _usuario_puede_consultar_jugadores(request)
                 or es_cuenta_familiar
             ),
-            "es_entrenador": bool(perfil and perfil.rol == "entrenador"),
+            "es_entrenador": bool(
+                not request.user.is_superuser
+                and perfil
+                and perfil.rol == "entrenador"
+            ),
             "es_cuenta_familiar": es_cuenta_familiar,
             "es_jugador": bool(perfil and perfil.rol == "jugador"),
         },
+    )
+
+
+@login_required(login_url="cuentas:login")
+def asignar_entrenador(request):
+    if not _usuario_puede_gestionar(request):
+        return redirect("cuentas:sin_permiso")
+
+    if request.method == "POST":
+        form = AsignarEntrenadorForm(request.POST)
+        if form.is_valid():
+            entrenador = form.cleaned_data["entrenador"]
+            if form.cleaned_data["todas_las_categorias"]:
+                categorias_asignadas = list(Categoria.objects.all())
+            else:
+                categorias_asignadas = list(form.cleaned_data["categorias"])
+
+            if not categorias_asignadas:
+                messages.error(request, "No hay categorías para asignar.")
+            else:
+                entrenador.categorias_a_cargo.add(*categorias_asignadas)
+                nombre = (
+                    entrenador.usuario.get_full_name()
+                    or entrenador.usuario.email
+                )
+                messages.success(
+                    request,
+                    f"Se guardó la asignación de {nombre} en "
+                    f"{len(categorias_asignadas)} categorías.",
+                )
+                return redirect("gestion:categorias")
+    else:
+        form = AsignarEntrenadorForm()
+
+    return render(
+        request,
+        "gestion/categoria/asignar_entrenador.html",
+        {"form": form},
     )
 
 
@@ -145,6 +195,13 @@ def categoria_detalle(request, categoria_id):
         return redirect("cuentas:sin_permiso")
 
     categoria = get_object_or_404(Categoria, pk=categoria_id)
+    if (
+        not request.user.is_superuser
+        and perfil
+        and perfil.rol == "entrenador"
+        and not categoria.entrenadores.filter(pk=perfil.pk).exists()
+    ):
+        return redirect("cuentas:sin_permiso")
     jugadores_lista = categoria.jugador_set.order_by("nombre_completo")
     if es_cuenta_familiar:
         if perfil.rol == "jugador" and perfil.jugador_id:
@@ -160,7 +217,11 @@ def categoria_detalle(request, categoria_id):
             return redirect("cuentas:sin_permiso")
 
     puede_gestionar = _usuario_puede_gestionar(request)
-    es_entrenador = bool(perfil and perfil.rol == "entrenador")
+    es_entrenador = bool(
+        not request.user.is_superuser
+        and perfil
+        and perfil.rol == "entrenador"
+    )
     if puede_gestionar:
         jugadores_lista = jugadores_lista.select_related("apoderado")
     elif es_entrenador or es_cuenta_familiar:
@@ -168,6 +229,10 @@ def categoria_detalle(request, categoria_id):
             "nombre_completo",
             "rut_jugador",
             "fecha_nacimiento",
+            "tiene_condicion_salud",
+            "detalle_salud",
+            "contacto_emergencia_nombre",
+            "contacto_emergencia_telefono",
         )
 
     total_jugadores = jugadores_lista.count()
@@ -178,6 +243,7 @@ def categoria_detalle(request, categoria_id):
         "temporada": timezone.localdate().year,
         "puede_gestionar": puede_gestionar,
         "es_entrenador": es_entrenador,
+        "puede_ver_datos_salud": _usuario_puede_ver_datos_salud(request),
         "es_cuenta_familiar": es_cuenta_familiar,
         "es_jugador": bool(perfil and perfil.rol == "jugador"),
     })

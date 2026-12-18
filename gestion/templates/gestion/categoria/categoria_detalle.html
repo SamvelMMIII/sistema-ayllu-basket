@@ -133,6 +133,9 @@
                 <th>Apoderado</th>
                 <th>Contacto</th>
               {% endif %}
+              {% if puede_ver_datos_salud %}
+                <th>Salud</th>
+              {% endif %}
             </tr>
           </thead>
           <tbody>
@@ -160,6 +163,27 @@
                       {{ jugador.telefono }}
                     {% else %}
                       <span class="muted">Sin datos de contacto</span>
+                    {% endif %}
+                  </td>
+                {% endif %}
+                {% if puede_ver_datos_salud %}
+                  <td>
+                    {% if jugador.tiene_condicion_salud %}
+                      <span class="health-badge">Atención especial</span>
+                      <details class="health-details">
+                        <summary>Salud y emergencia</summary>
+                        <p>{{ jugador.detalle_salud|linebreaksbr }}</p>
+                        {% if jugador.contacto_emergencia_nombre or jugador.contacto_emergencia_telefono %}
+                          <p><strong>Contacto:</strong> {{ jugador.contacto_emergencia_nombre }} - {{ jugador.contacto_emergencia_telefono }}</p>
+                        {% endif %}
+                      </details>
+                    {% elif jugador.contacto_emergencia_nombre or jugador.contacto_emergencia_telefono %}
+                      <details class="health-details">
+                        <summary>Contacto de emergencia</summary>
+                        <p>{{ jugador.contacto_emergencia_nombre }} - {{ jugador.contacto_emergencia_telefono }}</p>
+                      </details>
+                    {% else %}
+                      <span class="muted">Sin indicaciones</span>
                     {% endif %}
                   </td>
                 {% endif %}

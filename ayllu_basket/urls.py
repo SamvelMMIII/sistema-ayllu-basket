@@ -5,5 +5,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("cuentas/", include("cuentas.urls")),
     path("", include("deportiva.urls")),
+    path("", include("pagos.urls")),
     path("", include("gestion.urls")),
 ]

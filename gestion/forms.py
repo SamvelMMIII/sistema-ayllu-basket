@@ -1,6 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from cuentas.models import PerfilUsuario
 
 from .models import (
     Apoderado,
@@ -8,17 +9,41 @@ from .models import (
     HistoriaClub,
     HitoClub,
     Jugador,
-    Mensualidad,
     RAMA_PERSONA_CHOICES,
     SolicitudInscripcion,
 )
 from .validaciones import calcular_edad, normalizar_rut
 
 
+def _validar_datos_salud(form, datos):
+    if datos.get("tiene_condicion_salud", False):
+        if not datos.get("detalle_salud", "").strip():
+            form.add_error("detalle_salud", "Describe la condición o cuidado que debemos considerar.")
+        if not datos.get("contacto_emergencia_nombre", "").strip():
+            form.add_error("contacto_emergencia_nombre", "Indica a quién contactar ante una emergencia.")
+        if not datos.get("contacto_emergencia_telefono", "").strip():
+            form.add_error("contacto_emergencia_telefono", "Ingresa un teléfono de emergencia.")
+        if not datos.get("autoriza_uso_datos_salud", False):
+            form.add_error("autoriza_uso_datos_salud", "Debes autorizar el uso de esta información para el cuidado del jugador.")
+    else:
+        datos["detalle_salud"] = ""
+        datos["autoriza_uso_datos_salud"] = False
+    return datos
+
+
 class CategoriaForm(forms.ModelForm):
+    entrenadores = forms.ModelMultipleChoiceField(
+        queryset=PerfilUsuario.objects.filter(rol=PerfilUsuario.Rol.ENTRENADOR)
+        .select_related("usuario")
+        .order_by("usuario__last_name", "usuario__first_name"),
+        required=False,
+        label="Entrenadores a cargo",
+        widget=forms.SelectMultiple(attrs={"class": "field", "size": 4}),
+    )
+
     class Meta:
         model = Categoria
-        fields = ["nombre_categoria", "rama", "edad_minima", "edad_maxima", "precio_mensualidad"]
+        fields = ["nombre_categoria", "rama", "edad_minima", "edad_maxima", "precio_mensualidad", "entrenadores"]
         widgets = {
             "nombre_categoria": forms.TextInput(attrs={"class": "field"}),
             "rama": forms.Select(attrs={"class": "field"}),
@@ -164,6 +189,39 @@ class CategoriaForm(forms.ModelForm):
         return datos
 
 
+class AsignarEntrenadorForm(forms.Form):
+    entrenador = forms.ModelChoiceField(
+        queryset=PerfilUsuario.objects.filter(
+            rol=PerfilUsuario.Rol.ENTRENADOR,
+            usuario__is_active=True,
+        )
+        .select_related("usuario")
+        .order_by("usuario__last_name", "usuario__first_name"),
+        label="Entrenador",
+        widget=forms.Select(attrs={"class": "field"}),
+    )
+    todas_las_categorias = forms.BooleanField(
+        required=False,
+        label="Seleccionar todas las categorías",
+    )
+    categorias = forms.ModelMultipleChoiceField(
+        queryset=Categoria.objects.order_by("edad_minima", "nombre_categoria"),
+        required=False,
+        label="Categorías",
+        widget=forms.CheckboxSelectMultiple(
+            attrs={"class": "category-checkbox-list"}
+        ),
+    )
+
+    def clean(self):
+        datos = super().clean()
+        if not datos.get("todas_las_categorias") and not datos.get("categorias"):
+            raise ValidationError(
+                "Selecciona una o más categorías, o marca la opción para asignarlas todas."
+            )
+        return datos
+
+
 class ApoderadoForm(forms.ModelForm):
     def clean_rut_apoderado(self):
         return normalizar_rut(self.cleaned_data["rut_apoderado"])
@@ -194,6 +252,32 @@ class ApoderadoForm(forms.ModelForm):
 
 
 class JugadorForm(forms.ModelForm):
+    tiene_condicion_salud = forms.BooleanField(
+        required=False,
+        label="¿Hay una condición de salud o cuidado especial?",
+    )
+    detalle_salud = forms.CharField(
+        required=False,
+        label="Condición e indicaciones para el equipo",
+        widget=forms.Textarea(attrs={"class": "field", "rows": 3}),
+    )
+    contacto_emergencia_nombre = forms.CharField(
+        required=False,
+        label="Nombre del contacto de emergencia",
+        max_length=120,
+        widget=forms.TextInput(attrs={"class": "field"}),
+    )
+    contacto_emergencia_telefono = forms.CharField(
+        required=False,
+        label="Teléfono de emergencia",
+        max_length=20,
+        widget=forms.TextInput(attrs={"class": "field", "type": "tel"}),
+    )
+    autoriza_uso_datos_salud = forms.BooleanField(
+        required=False,
+        label="Autorizo el uso de estos datos solo para cuidar la salud y seguridad del jugador.",
+    )
+
     def clean_rut_jugador(self):
         return normalizar_rut(self.cleaned_data["rut_jugador"])
 
@@ -225,7 +309,7 @@ class JugadorForm(forms.ModelForm):
                 "Ingresa un correo para enviar el enlace de activación.",
             )
 
-        return datos
+        return _validar_datos_salud(self, datos)
 
     class Meta:
         model = Jugador
@@ -237,6 +321,11 @@ class JugadorForm(forms.ModelForm):
             "telefono",
             "correo_contacto",
             "apoderado",
+            "tiene_condicion_salud",
+            "detalle_salud",
+            "contacto_emergencia_nombre",
+            "contacto_emergencia_telefono",
+            "autoriza_uso_datos_salud",
         ]
         widgets = {
             "nombre_completo": forms.TextInput(
@@ -274,6 +363,32 @@ class JugadorForm(forms.ModelForm):
 
 
 class ActualizarJugadorForm(forms.ModelForm):
+    tiene_condicion_salud = forms.BooleanField(
+        required=False,
+        label="¿Hay una condición de salud o cuidado especial?",
+    )
+    detalle_salud = forms.CharField(
+        required=False,
+        label="Condición e indicaciones para el equipo",
+        widget=forms.Textarea(attrs={"class": "field", "rows": 3}),
+    )
+    contacto_emergencia_nombre = forms.CharField(
+        required=False,
+        label="Nombre del contacto de emergencia",
+        max_length=120,
+        widget=forms.TextInput(attrs={"class": "field"}),
+    )
+    contacto_emergencia_telefono = forms.CharField(
+        required=False,
+        label="Teléfono de emergencia",
+        max_length=20,
+        widget=forms.TextInput(attrs={"class": "field", "type": "tel"}),
+    )
+    autoriza_uso_datos_salud = forms.BooleanField(
+        required=False,
+        label="Autorizo el uso de estos datos solo para cuidar la salud y seguridad del jugador.",
+    )
+
     def clean_rut_jugador(self):
         return normalizar_rut(self.cleaned_data["rut_jugador"])
 
@@ -331,7 +446,7 @@ class ActualizarJugadorForm(forms.ModelForm):
                     ),
                 )
 
-        return datos
+        return _validar_datos_salud(self, datos)
 
     class Meta:
         model = Jugador
@@ -344,6 +459,11 @@ class ActualizarJugadorForm(forms.ModelForm):
             "correo_contacto",
             "categoria",
             "apoderado",
+            "tiene_condicion_salud",
+            "detalle_salud",
+            "contacto_emergencia_nombre",
+            "contacto_emergencia_telefono",
+            "autoriza_uso_datos_salud",
         ]
         widgets = {
             "nombre_completo": forms.TextInput(
@@ -383,6 +503,32 @@ class ActualizarJugadorForm(forms.ModelForm):
 
 
 class SolicitudInscripcionForm(forms.ModelForm):
+    tiene_condicion_salud = forms.BooleanField(
+        required=False,
+        label="¿Hay una condición de salud o cuidado especial?",
+    )
+    detalle_salud = forms.CharField(
+        required=False,
+        label="Condición e indicaciones para el equipo",
+        widget=forms.Textarea(attrs={"class": "field", "rows": 3}),
+    )
+    contacto_emergencia_nombre = forms.CharField(
+        required=False,
+        label="Nombre del contacto de emergencia",
+        max_length=120,
+        widget=forms.TextInput(attrs={"class": "field"}),
+    )
+    contacto_emergencia_telefono = forms.CharField(
+        required=False,
+        label="Teléfono de emergencia",
+        max_length=20,
+        widget=forms.TextInput(attrs={"class": "field", "type": "tel"}),
+    )
+    autoriza_uso_datos_salud = forms.BooleanField(
+        required=False,
+        label="Autorizo el uso de estos datos solo para cuidar la salud y seguridad del jugador.",
+    )
+
     rama = forms.ChoiceField(
         choices=RAMA_PERSONA_CHOICES,
         label="Rama",
@@ -401,6 +547,11 @@ class SolicitudInscripcionForm(forms.ModelForm):
             "nombre_apoderado",
             "rut_apoderado",
             "telefono_apoderado",
+            "tiene_condicion_salud",
+            "detalle_salud",
+            "contacto_emergencia_nombre",
+            "contacto_emergencia_telefono",
+            "autoriza_uso_datos_salud",
         ]
         widgets = {
             "nombre_jugador": forms.TextInput(
@@ -454,8 +605,15 @@ class SolicitudInscripcionForm(forms.ModelForm):
                     "autocomplete": "tel",
                 }
             ),
+            "tiene_condicion_salud": forms.CheckboxInput(),
+            "detalle_salud": forms.Textarea(attrs={"class": "field", "rows": 3}),
+            "contacto_emergencia_nombre": forms.TextInput(attrs={"class": "field"}),
+            "contacto_emergencia_telefono": forms.TextInput(attrs={"class": "field", "type": "tel"}),
+            "autoriza_uso_datos_salud": forms.CheckboxInput(),
         }
         labels = {
+            "contacto_emergencia_nombre": "Nombre del contacto de emergencia",
+            "autoriza_uso_datos_salud": "Autorizo el uso de estos datos solo para cuidar la salud y seguridad del jugador.",
             "nombre_jugador": "Nombre completo del jugador",
             "rut_jugador": "RUT del jugador",
             "fecha_nacimiento": "Fecha de nacimiento",
@@ -515,7 +673,7 @@ class SolicitudInscripcionForm(forms.ModelForm):
                         "Este dato es obligatorio para inscribir a un menor.",
                     )
 
-        return datos
+        return _validar_datos_salud(self, datos)
 
 
 class RechazoSolicitudForm(forms.Form):
@@ -579,24 +737,3 @@ class HitoClubForm(forms.ModelForm):
             "orden": "Orden de aparición",
             "publicado": "Mostrar en la página pública",
         }
-
-class RegistrarPagoForm(forms.Form):
-    monto = forms.DecimalField(
-        label="Monto del pago (CLP)",
-        min_value=1,
-        max_digits=10,
-        decimal_places=0,
-        error_messages={
-            "min_value": "El monto debe ser mayor que $0.",
-            "max_digits": "El monto supera el máximo permitido.",
-            "max_decimal_places": "Ingresa el monto en pesos enteros, sin decimales.",
-        },
-        widget=forms.NumberInput(
-            attrs={"class": "field", "min": "1", "step": "1"}
-        ),
-    )
-    medio_pago = forms.ChoiceField(
-        label="Medio de pago",
-        choices=Mensualidad.MEDIOS_PAGO,
-        widget=forms.Select(attrs={"class": "field"}),
-    )
