@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'gestion.apps.GestionConfig',
     'cuentas.apps.CuentasConfig',
     'deportiva.apps.DeportivaConfig',
+    'pagos.apps.PagosConfig',
 ]
 
 MIDDLEWARE = [
