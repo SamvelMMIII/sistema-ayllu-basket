@@ -1,0 +1,138 @@
+{% extends 'gestion/base.html' %}
+{% load static l10n %}
+
+{% block title %}Historial de {{ jugador.nombre_completo }} | Ayllu Basket{% endblock %}
+{% block topbar_title %}Historial de Pagos{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'pagos/recursos/css/pagos.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión del club / Pagos / Historial</p>
+      <h1>Historial de {{ jugador.nombre_completo }}</h1>
+      <p>RUT: {{ jugador.rut_jugador }} | Categoría: {{ jugador.categoria.nombre_categoria }}</p>
+    </div>
+    <div class="actions">
+      <a href="{% url 'pagos:pagos' %}" class="btn btn-light">
+        <i class="bi bi-arrow-left"></i> Volver a Pagos
+      </a>
+    </div>
+  </section>
+
+  <div class="payment-summary">
+    <article class="card payment-stat payment-stat--paid">
+      <div class="card-body">
+        <h2 class="card-title">${{ total_pagado }}</h2>
+        <p class="card-subtitle">Total Pagado</p>
+      </div>
+    </article>
+    <article class="card payment-stat payment-stat--overdue">
+      <div class="card-body">
+        <h2 class="card-title">${{ total_pendiente }}</h2>
+        <p class="card-subtitle">Total Pendiente (Deuda)</p>
+      </div>
+    </article>
+  </div>
+
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Detalle de Cuotas</h2>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table payment-table">
+          <thead>
+            <tr>
+              <th>Mensualidad</th>
+              <th>Monto</th>
+              <th>Estado</th>
+              <th>Medio de Pago</th>
+              <th>Fecha de Pago</th>
+              <th>Registrado por</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in mensualidades %}
+            <tr>
+              <td><strong>{{ m.get_mes_display }} {{ m.anio }}</strong></td>
+              <td>
+                {% if m.monto %}
+                  ${{ m.monto }}
+                {% else %}
+                  <span style="color: #6c757d;">Sin asignar</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if m.esta_pagada %}
+                  <span class="badge bg-success">Pagada</span>
+                {% else %}
+                  <span class="badge bg-danger">Pendiente</span>
+                {% endif %}
+              </td>
+              <td>{{ m.get_medio_pago_display|default:"-" }}</td>
+              <td>{{ m.fecha_pago|date:"d/m/Y H:i"|default:"-" }}</td>
+              <td>{{ m.registrado_por.username|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" style="text-align: center;">Este jugador aún no tiene cuotas generadas.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Movimientos Webpay</h2>
+        <p class="card-subtitle">Pagos y devoluciones registrados</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table payment-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Mensualidad</th>
+              <th>Monto</th>
+              <th>Estado</th>
+              <th>Devolución</th>
+              <th>Gestionada por</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pago in historial_webpay %}
+              <tr>
+                <td>{{ pago.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                <td>{{ pago.mensualidad.get_mes_display }} {{ pago.mensualidad.anio }}</td>
+                <td>${{ pago.monto|localize }} CLP</td>
+                <td>{{ pago.get_estado_display }}</td>
+                <td>
+                  {% if pago.fecha_devolucion %}
+                    {{ pago.fecha_devolucion|date:"d/m/Y H:i" }} ({{ pago.tipo_devolucion }})
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>{{ pago.devuelto_por.get_full_name|default:"—" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td class="payment-empty" colspan="6">No hay movimientos Webpay para este jugador.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'gestion/base.html' %}
+{% load static %}
+
+{% block title %}Configurar cuota | Ayllu Basket{% endblock %}
+{% block topbar_title %}Configurar cuota{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'pagos/recursos/css/pagos.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión del club / Pagos / Configurar cuota</p>
+      <h1>{{ mensualidad.jugador.nombre_completo }}</h1>
+      <p>{{ mensualidad.get_mes_display }} {{ mensualidad.anio }}</p>
+    </div>
+  </section>
+
+  <article class="card payment-form-card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Monto y vencimiento</h2>
+        <p class="card-subtitle">Define el monto de la cuota y su fecha límite.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}
+              <p class="auth-error" role="alert">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        <div class="payment-form-actions">
+          <button class="btn btn-primary" type="submit">Guardar cuota</button>
+          <a class="btn btn-light" href="{% url 'pagos:pagos' %}">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </article>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends 'gestion/base.html' %}
+{% load static l10n %}
+
+{% block title %}Pagos | Ayllu Basket{% endblock %}
+{% block topbar_title %}Tesorería del club{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'pagos/recursos/css/pagos.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión del club / Pagos</p>
+      <h1>Mensualidades y pagos</h1>
+      <p>Control de cuotas de los jugadores.</p>
+    </div>
+    <div class="actions">
+      <a href="{% url 'pagos:resumen_financiero' %}" class="btn btn-light">
+        <i class="bi bi-bar-chart-line"></i> Resumen financiero
+      </a>
+    </div>
+  </section>
+
+  <div class="payment-summary">
+    <article class="card payment-stat payment-stat--pending">
+      <div class="card-body">
+        <h2 class="card-title">{{ pendientes }}</h2>
+        <p class="card-subtitle">Cuotas pendientes según los filtros actuales</p>
+      </div>
+    </article>
+    <article class="card payment-stat payment-stat--paid">
+      <div class="card-body">
+        <h2 class="card-title">{{ pagadas }}</h2>
+        <p class="card-subtitle">Cuotas pagadas según los filtros actuales</p>
+      </div>
+    </article>
+  </div>
+
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Listado de cuotas</h2>
+        <p class="card-subtitle">Información financiera del club</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="payment-toolbar">
+        <form method="get" class="payment-filter">
+          <label class="payment-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input
+              class="field"
+              type="search"
+              name="q"
+              value="{{ query }}"
+              placeholder="Nombre o RUT del jugador..."
+              aria-label="Buscar cuotas">
+          </label>
+
+          <label class="visually-hidden" for="player-category-filter">Filtrar por categoría</label>
+          <select class="field" id="player-category-filter" name="categoria">
+            <option value="">Todas las categorías</option>
+            {% for categoria in categorias %}
+              <option value="{{ categoria.id }}" {% if categoria_id == categoria.id|stringformat:"s" %}selected{% endif %}>
+                {{ categoria.nombre_categoria }}
+              </option>
+            {% endfor %}
+          </select>
+
+          <button class="btn btn-primary btn-sm" type="submit">Buscar</button>
+          {% if query or categoria_id %}
+            <a class="btn btn-light btn-sm" href="{% url 'pagos:pagos' %}">Limpiar</a>
+          {% endif %}
+        </form>
+        <div class="payment-shortcut">
+          <a href="{% url 'pagos:deudores' %}" class="btn btn-light">
+            <i class="bi bi-exclamation-circle"></i> Ver cuotas vencidas
+          </a>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table payment-table">
+          <thead>
+            <tr>
+              <th>Jugador</th>
+              <th>Mensualidad</th>
+              <th>Monto (CLP)</th>
+              <th>Vencimiento</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in mensualidades %}
+            <tr>
+              <td class="payment-player"><strong>{{ m.jugador.nombre_completo }}</strong><br><small>{{ m.jugador.rut_jugador }}</small></td>
+              <td>{{ m.get_mes_display }} {{ m.anio }}</td>
+              <td>
+                {% if m.monto > 0 %}
+                  ${{ m.monto|localize }}
+                {% else %}
+                  <span class="muted">Monto pendiente de asignar</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if m.fecha_vencimiento %}
+                  {{ m.fecha_vencimiento|date:"d/m/Y" }}
+                {% else %}
+                  <span class="muted">Sin definir</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if m.esta_pagada %}
+                  <span class="badge bg-success">Pagada ({{ m.get_medio_pago_display|default:"medio no informado" }})</span>
+                {% elif m.fecha_vencimiento and m.fecha_vencimiento < hoy %}
+                  <span class="badge bg-danger">Vencida</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Pendiente</span>
+                {% endif %}
+              </td>
+              <td class="payment-actions-cell">
+                <div class="payment-row-actions">
+                  {% if not m.esta_pagada %}
+                    <a href="{% url 'pagos:editar_mensualidad' m.id %}" class="btn btn-light btn-sm">Configurar cuota</a>
+                    {% if m.monto > 0 %}
+                      <a href="{% url 'pagos:registrar_pago' m.id %}" class="btn btn-primary btn-sm">Registrar pago</a>
+                      {% if m.tiene_correo_contacto %}
+                        <form method="post" action="{% url 'pagos:enviar_recordatorio_pago' m.id %}" class="payment-reminder-form">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-light btn-sm">Enviar recordatorio</button>
+                        </form>
+                      {% else %}
+                        <span class="muted">Sin correo de contacto</span>
+                      {% endif %}
+                    {% endif %}
+                  {% else %}
+                    <span class="payment-date">
+                      {% if m.fecha_pago %}
+                        Pago registrado el {{ m.fecha_pago|date:"d/m/Y" }}
+                      {% else %}
+                        Pago registrado
+                      {% endif %}
+                    </span>
+                    {% if m.medio_pago == "webpay" and m.pago_webpay_aprobado %}
+                      <a
+                        href="{% url 'pagos:devolver_pago_webpay' m.id %}"
+                        class="btn btn-light btn-sm">
+                        Devolver pago
+                      </a>
+                    {% endif %}
+                  {% endif %}
+                  <a href="{% url 'pagos:historial_pagos_jugador' m.jugador.pk %}" class="btn btn-sm btn-light">
+                    <i class="bi bi-clock-history"></i> Ver historial
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td class="payment-empty" colspan="6">No se encontraron cuotas.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+{% endblock %}
