@@ -5,6 +5,7 @@
 
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'gestion/recursos/css/jugadores.css' %}">
+  <link rel="stylesheet" href="{% static 'cuentas/recursos/css/usuarios.css' %}">
 {% endblock %}
 
 {% block topbar_title %}Cambiar Estado de Usuario{% endblock %}
@@ -23,7 +24,7 @@
     </div>
   </section>
 
-  <article class="card player-form-card" style="max-width: 800px; margin: 0 auto;">
+  <article class="card account-status-card">
     <div class="card-head">
       <div>
         <h2 class="card-title">Confirmar Acción</h2>
@@ -33,31 +34,30 @@
     <div class="card-body">
       
       {% if perfil.usuario.is_active %}
-        <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
-          <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+        <div class="account-status-notice account-status-notice--disable" role="status">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
           <div>
-            <h5 class="alert-heading mb-1">Desactivar Cuenta</h5>
+            <h5>Desactivar cuenta</h5>
             <p class="mb-0">¿Estás seguro de que deseas <strong>desactivar</strong> la cuenta de <strong>{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</strong>?</p>
             <small>El usuario ya no podrá iniciar sesión en el sistema, pero todos sus datos e historial se conservarán intactos.</small>
           </div>
         </div>
       {% else %}
-        <div class="alert alert-success d-flex align-items-center mb-4" role="alert">
-          <i class="bi bi-check-circle-fill me-3 fs-4"></i>
+        <div class="account-status-notice account-status-notice--enable" role="status">
+          <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
           <div>
-            <h5 class="alert-heading mb-1">Activar Cuenta</h5>
+            <h5>Activar cuenta</h5>
             <p class="mb-0">¿Estás seguro de que deseas <strong>activar</strong> la cuenta de <strong>{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</strong>?</p>
             <small>El usuario podrá volver a iniciar sesión en el sistema con sus credenciales habituales.</small>
           </div>
         </div>
       {% endif %}
 
-      <form method="post">
+      <form method="post" class="account-status-form">
         {% csrf_token %}
-        <div class="player-form-actions">
+        <div class="account-status-actions">
           <a href="{% url 'cuentas:usuario-list' %}" class="btn btn-light">Cancelar</a>
-          <button type="submit" class="btn {% if perfil.usuario.is_active %}btn-warning{% else %}btn-primary{% endif %}">
-            <i class="bi bi-{% if perfil.usuario.is_active %}pause-circle{% else %}play-circle{% endif %}"></i>
+          <button type="submit" class="btn account-status-confirm {% if perfil.usuario.is_active %}btn-danger{% else %}btn-primary{% endif %}">
             Sí, {% if perfil.usuario.is_active %}desactivar{% else %}activar{% endif %} cuenta
           </button>
         </div>

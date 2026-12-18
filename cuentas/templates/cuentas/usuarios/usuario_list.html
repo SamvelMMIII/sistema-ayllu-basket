@@ -65,23 +65,18 @@
                     <td><span class="badge bg-info text-dark">{{ perfil.get_rol_display }}</span></td>
                     <td>
                         {% if perfil.usuario.is_active %}
-                            <span class="badge bg-success">Activo</span>
+                            <span class="badge badge-green">Activo</span>
                         {% else %}
-                            <span class="badge bg-danger">Inactivo</span>
+                            <span class="badge badge-red">Inactivo</span>
                         {% endif %}
                     </td>
-                    <td>
-                        <a href="{% url 'cuentas:usuario-update' perfil.pk %}" class="btn btn-sm btn-outline-primary" title="Editar">
-                            <i class="bi bi-pencil"></i>
+                    <td class="user-actions">
+                        <a href="{% url 'cuentas:usuario-update' perfil.pk %}" class="btn btn-light">
+                            Editar
                         </a>
-                        <a href="{% url 'cuentas:desactivar-cuenta' perfil.pk %}" 
-                           class="btn btn-sm {% if perfil.usuario.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}" 
-                           title="{% if perfil.usuario.is_active %}Desactivar{% else %}Activar{% endif %}">
-                            {% if perfil.usuario.is_active %}
-                                <i class="bi bi-person-x" style="font-size: 1.3rem;"></i>
-                            {% else %}
-                                <i class="bi bi-person-check" style="font-size: 1.3rem;"></i>
-                            {% endif %}
+                        <a href="{% url 'cuentas:desactivar-cuenta' perfil.pk %}"
+                           class="btn btn-light">
+                            {% if perfil.usuario.is_active %}Desactivar{% else %}Activar{% endif %}
                         </a>
                     </td>
                 </tr>
