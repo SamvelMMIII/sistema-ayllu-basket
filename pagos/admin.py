@@ -18,8 +18,6 @@ class PagoWebpayAdmin(admin.ModelAdmin):
         "monto",
         "estado",
         "fecha_creacion",
-        "fecha_devolucion",
-        "devuelto_por",
     )
     list_filter = ("estado",)
     search_fields = ("orden_compra", "mensualidad__jugador__nombre_completo")
@@ -34,7 +32,4 @@ class PagoWebpayAdmin(admin.ModelAdmin):
         "codigo_autorizacion",
         "fecha_creacion",
         "fecha_confirmacion",
-        "fecha_devolucion",
-        "tipo_devolucion",
-        "devuelto_por",
     )

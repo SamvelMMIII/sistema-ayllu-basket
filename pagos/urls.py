@@ -2,7 +2,6 @@ from django.urls import path
 
 from .views.administracion import (
     deudores,
-    devolver_pago_webpay,
     editar_mensualidad,
     enviar_recordatorio_pago,
     historial_pagos_jugador,
@@ -42,11 +41,6 @@ urlpatterns = [
         "pagos/<int:mensualidad_id>/recordatorio/",
         enviar_recordatorio_pago,
         name="enviar_recordatorio_pago",
-    ),
-    path(
-        "pagos/<int:mensualidad_id>/devolver-webpay/",
-        devolver_pago_webpay,
-        name="devolver_pago_webpay",
     ),
     path("pagos/webpay/retorno/", retorno_webpay, name="retorno_webpay"),
     path("mi-cuenta/pagos/", mis_pagos, name="mis_pagos"),

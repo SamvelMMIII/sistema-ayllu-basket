@@ -63,7 +63,7 @@ class PagoWebpay(models.Model):
         REVISION = "revision", "En revisión"
         ERROR = "error", "Error de inicio"
         DEVUELTO = "devuelto", "Devuelto"
-        DEVOLUCION_REVISION = "devolucion_revision", "Devoluci\u00f3n en revisi\u00f3n"
+        DEVOLUCION_REVISION = "devolucion_revision", "Devolución en revisión"
 
     mensualidad = models.ForeignKey(
         Mensualidad,
@@ -88,15 +88,6 @@ class PagoWebpay(models.Model):
     codigo_autorizacion = models.CharField(max_length=20, blank=True)
     fecha_creacion = models.DateTimeField(auto_now_add=True)
     fecha_confirmacion = models.DateTimeField(null=True, blank=True)
-    fecha_devolucion = models.DateTimeField(null=True, blank=True)
-    tipo_devolucion = models.CharField(max_length=10, blank=True)
-    devuelto_por = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="devoluciones_webpay",
-    )
 
     class Meta:
         ordering = ["-fecha_creacion"]

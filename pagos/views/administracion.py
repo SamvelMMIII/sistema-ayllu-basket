@@ -2,12 +2,11 @@ from smtplib import SMTPException
 
 from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
-from django.db import transaction
-from django.db.models import Count, Min, Prefetch, Q, Sum
+from django.db.models import Count, Min, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_POST
 
 from cuentas import notificaciones as messages
 from gestion.models import Categoria, Jugador
@@ -18,7 +17,6 @@ from ..permisos import (
     usuario_puede_ver_pagos,
     usuario_puede_ver_resumen_financiero,
 )
-from ..webpay import devolver_transaccion_webpay
 
 
 @login_required(login_url="cuentas:login")
@@ -60,16 +58,8 @@ def pagos(request):
         "jugador__apoderado",
         "jugador__perfil_usuario__usuario",
         "jugador__apoderado__perfil_usuario__usuario",
-    ).prefetch_related(
-        Prefetch(
-            "intentos_webpay",
-            queryset=PagoWebpay.objects.filter(
-                estado=PagoWebpay.Estado.APROBADO
-            ).order_by("-fecha_confirmacion"),
-            to_attr="pagos_webpay_aprobados",
-        )
     )
-    
+
     if query:
         mensualidades = mensualidades.filter(
             Q(jugador__nombre_completo__icontains=query) | 
@@ -85,11 +75,6 @@ def pagos(request):
     pagadas = mensualidades.filter(esta_pagada=True).count()
     mensualidades = list(mensualidades)
     for mensualidad in mensualidades:
-        mensualidad.pago_webpay_aprobado = (
-            mensualidad.pagos_webpay_aprobados[0]
-            if mensualidad.pagos_webpay_aprobados
-            else None
-        )
         jugador = mensualidad.jugador
         correo = jugador.correo_contacto
         if jugador.apoderado:
@@ -189,7 +174,7 @@ def historial_pagos_jugador(request, jugador_id):
     mensualidades = Mensualidad.objects.filter(jugador=jugador).order_by("-anio", "-mes")
     historial_webpay = PagoWebpay.objects.filter(
         mensualidad__jugador=jugador
-    ).select_related("usuario", "devuelto_por", "mensualidad").order_by(
+    ).select_related("usuario", "mensualidad").order_by(
         "-fecha_creacion"
     )
     
@@ -203,127 +188,6 @@ def historial_pagos_jugador(request, jugador_id):
         "total_pagado": total_pagado,
         "total_pendiente": total_pendiente,
     })
-
-
-@login_required(login_url="cuentas:login")
-@require_http_methods(["GET", "POST"])
-def devolver_pago_webpay(request, mensualidad_id):
-    if not usuario_puede_ver_pagos(request):
-        return redirect("cuentas:sin_permiso")
-
-    mensualidad = get_object_or_404(
-        Mensualidad.objects.select_related("jugador"),
-        pk=mensualidad_id,
-    )
-    if not mensualidad.esta_pagada or mensualidad.medio_pago != "webpay":
-        messages.warning(request, "Esta cuota no tiene un pago Webpay vigente para devolver.")
-        return redirect("pagos:pagos")
-
-    pago = PagoWebpay.objects.filter(
-        mensualidad=mensualidad,
-        estado=PagoWebpay.Estado.APROBADO,
-    ).order_by("-fecha_confirmacion").first()
-    if not pago or not pago.token:
-        messages.error(request, "No se encontró un pago Webpay aprobado para esta cuota.")
-        return redirect("pagos:pagos")
-
-    if request.method == "GET":
-        return render(
-            request,
-            "pagos/devolver_webpay.html",
-            {"mensualidad": mensualidad, "pago": pago},
-        )
-
-    with transaction.atomic():
-        mensualidad = Mensualidad.objects.select_for_update().get(
-            pk=mensualidad_id
-        )
-        pago = (
-            PagoWebpay.objects.select_for_update()
-            .filter(
-                mensualidad=mensualidad,
-                estado=PagoWebpay.Estado.APROBADO,
-            )
-            .order_by("-fecha_confirmacion")
-            .first()
-        )
-        if (
-            not mensualidad.esta_pagada
-            or mensualidad.medio_pago != "webpay"
-            or not pago
-            or not pago.token
-        ):
-            messages.warning(request, "El pago ya no está disponible para devolución.")
-            return redirect("pagos:pagos")
-        if mensualidad.monto != pago.monto:
-            messages.error(
-                request,
-                "El monto de la cuota no coincide con el pago Webpay. Contacta a soporte antes de continuar.",
-            )
-            return redirect("pagos:pagos")
-
-        pago.estado = PagoWebpay.Estado.DEVOLUCION_REVISION
-        pago.save(update_fields=["estado"])
-
-    try:
-        respuesta = devolver_transaccion_webpay(pago.token, int(pago.monto))
-    except Exception:
-        messages.error(
-            request,
-            "Transbank no confirmó la devolución. El pago quedó en revisión; consulta su estado antes de intentarlo de nuevo.",
-        )
-        return redirect("pagos:pagos")
-
-    tipo = respuesta.get("type", "")
-    respuesta_exitosa = (
-        tipo == "REVERSED"
-        or (tipo == "NULLIFIED" and respuesta.get("response_code") == 0)
-    )
-    if not respuesta_exitosa:
-        if tipo in ("NULLIFIED", "REVERSED"):
-            pago.estado = PagoWebpay.Estado.APROBADO
-            pago.save(update_fields=["estado"])
-            messages.error(
-                request,
-                "Transbank rechazó la devolución. El pago se mantiene registrado.",
-            )
-        else:
-            messages.error(
-                request,
-                "Transbank devolvió un resultado que requiere revisión. El pago no se modificó en el sistema.",
-            )
-        return redirect("pagos:pagos")
-
-    pago.estado = PagoWebpay.Estado.DEVUELTO
-    pago.fecha_devolucion = timezone.now()
-    pago.tipo_devolucion = tipo
-    pago.devuelto_por = request.user
-    pago.save(
-        update_fields=[
-            "estado",
-            "fecha_devolucion",
-            "tipo_devolucion",
-            "devuelto_por",
-        ]
-    )
-
-    mensualidad.esta_pagada = False
-    mensualidad.fecha_pago = None
-    mensualidad.medio_pago = None
-    mensualidad.registrado_por = None
-    mensualidad.save(
-        update_fields=[
-            "esta_pagada",
-            "fecha_pago",
-            "medio_pago",
-            "registrado_por",
-        ]
-    )
-    messages.success(
-        request,
-        f"La devolución Webpay de {mensualidad.jugador.nombre_completo} fue confirmada.",
-    )
-    return redirect("pagos:pagos")
 
 
 @login_required(login_url="cuentas:login")

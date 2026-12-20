@@ -142,13 +142,6 @@
                         Pago registrado
                       {% endif %}
                     </span>
-                    {% if m.medio_pago == "webpay" and m.pago_webpay_aprobado %}
-                      <a
-                        href="{% url 'pagos:devolver_pago_webpay' m.id %}"
-                        class="btn btn-light btn-sm">
-                        Devolver pago
-                      </a>
-                    {% endif %}
                   {% endif %}
                   <a href="{% url 'pagos:historial_pagos_jugador' m.jugador.pk %}" class="btn btn-sm btn-light">
                     <i class="bi bi-clock-history"></i> Ver historial
