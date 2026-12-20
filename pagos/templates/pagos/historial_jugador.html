@@ -93,7 +93,7 @@
     <div class="card-head">
       <div>
         <h2 class="card-title">Movimientos Webpay</h2>
-        <p class="card-subtitle">Pagos y devoluciones registrados</p>
+        <p class="card-subtitle">Transacciones de pago registradas</p>
       </div>
     </div>
     <div class="card-body">
@@ -105,8 +105,7 @@
               <th>Mensualidad</th>
               <th>Monto</th>
               <th>Estado</th>
-              <th>Devolución</th>
-              <th>Gestionada por</th>
+              <th>Autorización</th>
             </tr>
           </thead>
           <tbody>
@@ -116,18 +115,11 @@
                 <td>{{ pago.mensualidad.get_mes_display }} {{ pago.mensualidad.anio }}</td>
                 <td>${{ pago.monto|localize }} CLP</td>
                 <td>{{ pago.get_estado_display }}</td>
-                <td>
-                  {% if pago.fecha_devolucion %}
-                    {{ pago.fecha_devolucion|date:"d/m/Y H:i" }} ({{ pago.tipo_devolucion }})
-                  {% else %}
-                    —
-                  {% endif %}
-                </td>
-                <td>{{ pago.devuelto_por.get_full_name|default:"—" }}</td>
+                <td>{{ pago.codigo_autorizacion|default:"No informado" }}</td>
               </tr>
             {% empty %}
               <tr>
-                <td class="payment-empty" colspan="6">No hay movimientos Webpay para este jugador.</td>
+                <td class="payment-empty" colspan="5">No hay movimientos Webpay para este jugador.</td>
               </tr>
             {% endfor %}
           </tbody>

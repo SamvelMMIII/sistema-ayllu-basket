@@ -28,10 +28,3 @@ def crear_transaccion_webpay(orden_compra, sesion_id, monto, url_retorno):
 
 def confirmar_transaccion_webpay(token):
     return obtener_cliente_webpay().commit(token)
-
-
-def devolver_transaccion_webpay(token, monto):
-    if monto <= 0:
-        raise ValueError("El monto debe ser mayor que cero.")
-
-    return obtener_cliente_webpay().refund(token, monto)
